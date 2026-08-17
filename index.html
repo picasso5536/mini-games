@@ -493,6 +493,7 @@ b{color:var(--amber);font-weight:700;}
 
 .subj.target{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber), 0 0 20px rgba(255,176,32,.22);}
 .subj.holder{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 24px rgba(255,74,61,.35);}
+.subj.incoming{border-color:var(--steel);box-shadow:0 0 0 1px var(--steel), 0 0 18px rgba(127,166,196,.3);}
 .hold-badge{
   position:absolute;top:-13px;left:50%;transform:translateX(-50%);
   font-size:18px;filter:drop-shadow(0 0 8px rgba(255,74,61,.6));
@@ -514,6 +515,62 @@ b{color:var(--amber);font-weight:700;}
 .bomb-msg.warn{color:var(--red);}
 .bomb-sub{font-size:10px;letter-spacing:.12em;color:var(--muted);text-align:center;line-height:1.6;}
 .bomb-score{font-family:'Share Tech Mono',var(--mono);font-size:22px;color:var(--amber);text-shadow:0 0 12px rgba(255,176,32,.4);}
+
+/* ============================================================
+   M-04 두더지 잡기
+   ============================================================ */
+.mole-head{padding:9px 11px;flex:none;}
+.score-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sc-chip{
+  display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(38,44,48,.8),rgba(16,20,22,.8));
+  border:1px solid var(--line);min-width:0;transition:box-shadow .12s, opacity .12s;
+}
+.sc-chip.me{box-shadow:inset 0 0 0 1px rgba(255,176,32,.35);}
+.sc-chip.locked{opacity:.45;}
+.sc-chip .mnq{width:20px;height:26px;flex:none;}
+.sc-info{min-width:0;}
+.sc-nm{font-size:9px;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.sc-pt{font-family:'Share Tech Mono',var(--mono);font-size:13px;color:var(--amber);line-height:1.1;}
+
+.mole-grid{
+  flex:1;min-height:0;display:grid;gap:8px;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+}
+.mcell{
+  position:relative;border-radius:4px;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(60% 60% at 50% 35%, rgba(255,255,255,.04), transparent 70%),
+    linear-gradient(180deg,#1C2124,#0F1214);
+  border:1px solid var(--line);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.65);
+  transition:box-shadow .12s;
+}
+.mcell::after{
+  content:'';position:absolute;width:58%;aspect-ratio:1;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.06);pointer-events:none;
+}
+.mcell:active{box-shadow:inset 0 5px 14px rgba(0,0,0,.85);}
+.tgt{
+  font-size:34px;line-height:1;transform:scale(0);opacity:0;
+  transition:transform .12s cubic-bezier(.2,1.5,.4,1), opacity .12s;
+  z-index:2;
+}
+.tgt.on{transform:scale(1);opacity:1;}
+.tgt.valve{color:var(--green);text-shadow:0 0 12px rgba(79,221,134,.35);}
+.tgt.gold{color:var(--amber);text-shadow:0 0 18px rgba(255,176,32,.7);animation:ledBlink .4s steps(1) infinite;}
+.tgt.haz{color:var(--red);text-shadow:0 0 14px rgba(255,74,61,.6);}
+.cell-tag{
+  position:absolute;bottom:5px;left:0;right:0;text-align:center;
+  font-size:8px;letter-spacing:.12em;color:var(--muted);z-index:3;
+}
+
+.mole-console{
+  flex:none;padding:11px 12px;display:flex;align-items:center;gap:11px;min-height:86px;
+}
+.mole-console.locked{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 22px rgba(255,74,61,.2);}
+.mole-console .hammer{font-size:30px;flex:none;}
+.mole-console .myp{flex:none;}
 
 /* ============================================================
    5. 평가 리포트
@@ -919,14 +976,25 @@ const GAMES = {
     emoji: '💣', ready: true, duration: 40000,
     tagline: '내 손에서 터지면 끝',
     rules: [
-      '기폭 장치를 든 사람은 <b>다른 카드를 탭해</b> 넘긴다',
-      '받은 직후 <b>0.7초는 잠금</b> — 이때 터지면 그대로 폭발',
-      '퓨즈 길이는 장전마다 <b>무작위(6~14초)</b>다',
-      '생존 1초당 5점 · 전달 1회당 15점 · 최후 생존 +120점',
+      '장치를 <b>들고 있는 동안에는 점수가 멈춘다</b> — 빨리 넘겨라',
+      '전달에는 <b>0.35초</b>가 걸린다 · 그 사이 터지면 <b>보낸 쪽</b>이 폭발',
+      '임계 구간에서는 <b>과열</b>돼 전달이 0.8초로 느려진다',
+      '생존 1초당 5점 · 전달 15점 · 최후 생존 +120점',
     ],
     create: ctx => new BombGame(ctx),
   },
-  mole:   { id:'mole',   code:'M-04', name:'두더지 잡기',  en:'WHACK',      emoji:'🔨', ready:false, tagline:'가장 빠른 손가락' },
+  mole: {
+    id: 'mole', code: 'M-04', name: '두더지 잡기', en: 'WHACK',
+    emoji: '🔨', ready: true, duration: 40000,
+    tagline: '가장 빠른 손가락',
+    rules: [
+      '4명이 <b>같은 패널</b>을 본다 — 먼저 친 사람이 가져간다',
+      '정상 밸브 <b>+12</b> · 과압 밸브 <b>+30</b> (짧게 등장)',
+      '고전압 셀은 함정 — <b>-25점 + 해머 1초 잠금</b>',
+      '빈 칸 헛손질 0.4초 · 타격 후 회수 0.22초 잠금',
+    ],
+    create: ctx => new MoleGame(ctx),
+  },
   rhythm: { id:'rhythm', code:'M-05', name:'리듬 젓가락',  en:'RHYTHM',     emoji:'🥢', ready:false, tagline:'박자에 맞춰 타격' },
   balloon:{ id:'balloon',code:'M-06', name:'물풍선 피하기',en:'SPLASH',     emoji:'🎈', ready:false, tagline:'마지막까지 젖지 않기' },
 };
@@ -1368,13 +1436,24 @@ class BeanGame {
  * M-03 폭탄 돌리기 (HOT POTATO)
  *
  *  - 기폭 장치를 든 피험자는 다른 피험자 카드를 탭해 넘긴다
- *  - 받은 직후 0.7초는 잠금(전달 불가) — 이때 퓨즈가 끝나면 그대로 폭발
- *  - 퓨즈 길이는 장전마다 무작위(6~14초)라 언제 터질지 알 수 없다
+ *  - 퓨즈 길이는 장전마다 무작위(6~14초)
  *  - 폭발한 피험자는 탈락, 장치는 재장전되어 생존자 중 한 명에게 배정
+ *
+ *  [ v0.4 밸런스 ] "끝까지 들고 있다가 임계에서 던지기" 지배 전략 제거
+ *   (1) 장치를 든 동안에는 생존 점수가 오르지 않는다 → 보유 자체가 비용
+ *   (2) 전달에 시간이 걸린다(0.35초). 그 사이 퓨즈가 끝나면 보낸 쪽이 폭발
+ *   (3) 임계(30% 미만)에서는 장치가 과열돼 전달이 0.8초로 느려진다 → 막판 던지기는 도박
+ *   (4) 수령 잠금은 남은 퓨즈에 비례(최대 0.7초) → 임계에서 받으면 되던질 창이 열린다
+ *   (5) 임계 구간 게이지에 노이즈 → 정확한 초읽기 불가
  * ============================================================ */
 const FUSE_MIN = 6000, FUSE_MAX = 14000;
-const LOCK_MS = 700;        // 수령 직후 전달 잠금
-const REARM_MS = 1400;      // 폭발 후 재장전
+const LOCK_MAX = 700;        // 수령 직후 전달 잠금 상한
+const LOCK_RATE = 0.35;      // 잠금 = 남은 퓨즈 × 이 비율 (상한 LOCK_MAX)
+const LOCK_MIN = 140;
+const HANDOFF_MS = 350;      // 전달 소요 시간
+const HANDOFF_HOT = 800;     // 과열(임계) 상태에서의 전달 소요 시간
+const HOT_RATIO = 0.30;      // 임계 판정
+const REARM_MS = 1400;       // 폭발 후 재장전
 const PT_SEC = 5, PT_PASS = 15, PT_LAST = 120;
 
 class BombGame {
@@ -1398,6 +1477,7 @@ class BombGame {
     this.endAt = this.t0 + GAMES.bomb.duration;
     this.holder = null; this.rearmAt = this.t0;
     this.lockUntil = 0; this.fuseEnd = 0; this.fuseTotal = 1;
+    this.transfer = null;   // {from, to, end, total}
 
     this.buildDOM();
     this.onAction = a => this.applyAction(a);
@@ -1409,7 +1489,7 @@ class BombGame {
     return {
       label: '장치 배정 · DEVICE ASSIGNMENT',
       title: '기폭 장치 <b>무작위 배정</b>',
-      sub: '받는 즉시 다른 카드를 탭해 넘겨라<br>퓨즈 길이는 매번 달라진다',
+      sub: '들고 있는 동안에는 점수가 오르지 않는다<br>전달에도 시간이 걸린다 — 늦게 던지면 본인이 터진다',
     };
   }
 
@@ -1500,7 +1580,7 @@ class BombGame {
   /* ---------- 입력 ---------- */
   tryPass(toId) {
     if (this.ended || nowMs() < this.t0) return;
-    if (!this.holder || this.holder !== this.me.id) return;
+    if (!this.holder || this.holder !== this.me.id || this.transfer) return;
     if (nowMs() < this.lockUntil) { SFX.fail(); return; }
     const to = this.byId[toId];
     if (!to || to.out) return;
@@ -1511,24 +1591,42 @@ class BombGame {
     if (this.ended || a.type !== 'pass') return;
     const from = this.byId[a.playerId], to = this.byId[a.payload && a.payload.to];
     const t = nowMs();
-    if (!from || !to || to.out || from.out) return;
+    if (!from || !to || to.out || from.out || this.transfer) return;
     if (this.holder !== from.id || t < this.lockUntil) return;
 
+    /* (2)(3) 전달은 즉시가 아니라 시간이 걸린다. 과열 상태면 더 느리다. */
+    const hot = this.fuseRatio(t) < HOT_RATIO;
+    const dur = hot ? HANDOFF_HOT : HANDOFF_MS;
+    this.transfer = { from: from.id, to: to.id, end: t + dur, total: dur };
+    this.log(`SUBJ-${pad2(from.ref.no)} <em>→</em> SUBJ-${pad2(to.ref.no)} 전달 시도${hot ? ' <span class="bad">· 과열</span>' : ''}`);
+    if (from.id === this.me.id) { SFX.servo(); vibrate(10); }
+  }
+
+  finishTransfer(t) {
+    const tr = this.transfer; this.transfer = null;
+    const from = this.byId[tr.from], to = this.byId[tr.to];
+    if (!to || to.out) { return; }
     from.score += PT_PASS; from.passes++;
     this.setHolder(to.id, t);
-    this.log(`SUBJ-${pad2(from.ref.no)} <em>→</em> SUBJ-${pad2(to.ref.no)} 전달 <em>+${PT_PASS}</em>`);
-    if (from.id === this.me.id) { SFX.intake(); vibrate(12); }
-    else SFX.clack();
+    this.log(`SUBJ-${pad2(from.ref.no)} <em>→</em> SUBJ-${pad2(to.ref.no)} 전달 완료 <em>+${PT_PASS}</em>`);
+    if (from.id === this.me.id) SFX.intake(); else SFX.clack();
+  }
+
+  fuseRatio(t) {
+    if (!this.holder) return 0;
+    return clamp((this.fuseEnd - t) / this.fuseTotal, 0, 1);
   }
 
   /* ---------- 장치 상태 ---------- */
   setHolder(id, t) {
     this.holder = id;
-    this.lockUntil = t + LOCK_MS;
+    /* (4) 잠금은 남은 퓨즈에 비례 — 임계에서 받으면 곧바로 되던질 수 있다 */
+    const left = Math.max(0, this.fuseEnd - t);
+    this.lockUntil = t + clamp(left * LOCK_RATE, LOCK_MIN, LOCK_MAX);
     const p = this.byId[id];
     if (p.isBot) {
-      /* 봇: 잠금 해제 직후 ~ 1초 사이에 넘긴다 (실력 높을수록 빠름) */
-      p.passAt = this.lockUntil + rnd(120, 1000) * (1.5 - p.ref.skill);
+      /* 봇: 보유는 손해이므로 잠금이 풀리는 대로 던진다 (실력 높을수록 빠름) */
+      p.passAt = this.lockUntil + rnd(100, 700) * (1.5 - p.ref.skill);
     }
   }
 
@@ -1543,11 +1641,13 @@ class BombGame {
   }
 
   explode(t) {
+    const midTransfer = !!this.transfer;
     const p = this.byId[this.holder];
+    this.transfer = null;
     p.out = true;
     this.holder = null;
     this.rearmAt = t + REARM_MS;
-    this.log(`<span class="bad">■ 폭발</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 탈락`);
+    this.log(`<span class="bad">■ 폭발</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 탈락${midTransfer ? ' · 전달 실패' : ''}`);
     if (p.ui.mnq) p.ui.mnq.classList.add('dead');
     if (p.ui.no) p.ui.no.textContent = 'OFFLINE';
     const flash = el('div', 'boom-flash');
@@ -1568,25 +1668,25 @@ class BombGame {
     const left = Math.max(0, this.endAt - t);
     this.ctx.hud(left / GAMES.bomb.duration, Math.ceil(left / 1000));
 
-    /* 생존 점수 */
-    this.P.forEach(p => { if (!p.out) p.score += PT_SEC * dt / 1000; });
+    /* (1) 생존 점수 — 장치를 들고 있는 동안에는 오르지 않는다 */
+    this.P.forEach(p => { if (!p.out && p.id !== this.holder) p.score += PT_SEC * dt / 1000; });
 
     if (!this.holder) {
       if (t >= this.rearmAt) this.arm(t);
+    } else if (t >= this.fuseEnd) {
+      this.explode(t);                     // 전달 중이었다면 보낸 쪽이 터진다
     } else {
-      if (t >= this.fuseEnd) this.explode(t);
-      else {
-        const h = this.byId[this.holder];
-        const ratio = (this.fuseEnd - t) / this.fuseTotal;
-        if (h.isBot) {
-          if (ratio < .35) h.passAt = Math.min(h.passAt, this.lockUntil + 80);
-          if (t >= h.passAt && t >= this.lockUntil) {
-            const targets = this.P.filter(p => !p.out && p.id !== h.id);
-            if (targets.length) this.net.botSend(h.id, 'pass', { to: pick(targets).id });
-          }
+      if (this.transfer && t >= this.transfer.end) this.finishTransfer(t);
+      const h = this.byId[this.holder];
+      const ratio = this.fuseRatio(t);
+      if (h && h.isBot && !this.transfer) {
+        if (ratio < .5) h.passAt = Math.min(h.passAt, this.lockUntil + 60);
+        if (t >= h.passAt && t >= this.lockUntil) {
+          const targets = this.P.filter(p => !p.out && p.id !== h.id);
+          if (targets.length) this.net.botSend(h.id, 'pass', { to: pick(targets).id });
         }
-        $('#alarm').classList.toggle('on', ratio < .28);
       }
+      $('#alarm').classList.toggle('on', ratio < HOT_RATIO);
     }
 
     this.render(t);
@@ -1596,27 +1696,38 @@ class BombGame {
 
   render(t) {
     const h = this.holder ? this.byId[this.holder] : null;
-    const ratio = h ? clamp((this.fuseEnd - t) / this.fuseTotal, 0, 1) : 0;
+    const ratio = h ? this.fuseRatio(t) : 0;
+    const hot = !!h && ratio < HOT_RATIO;
+    const tr = this.transfer;
+
+    /* (5) 임계 구간에서는 게이지가 흔들려 정확한 초읽기를 막는다 */
+    const shown = hot
+      ? clamp(ratio + Math.sin(t / 55) * .05 + (Math.random() - .5) * .035, 0, 1)
+      : ratio;
 
     this.ui.name.textContent = h ? `${esc(h.ref.name)} (SUBJ-${pad2(h.ref.no)})` : '재장전';
-    this.ui.fuse.style.width = (ratio * 100) + '%';
+    this.ui.fuse.style.width = (shown * 100) + '%';
     this.ui.state.textContent = !h ? '재장전 중 · REARMING'
-      : ratio < .28 ? '임계 · 곧 폭발한다' : '카운트다운 · 전달하라';
-    this.ui.led.className = 'led ' + (!h ? 'a blink' : ratio < .28 ? 'r blink' : 'r');
-    this.ui.head.classList.toggle('hot', !!h && ratio < .28);
+      : tr ? `전달 중 · → SUBJ-${pad2(this.byId[tr.to].ref.no)}`
+      : hot ? '임계 · 과열 · 전달이 느려진다' : '카운트다운 · 전달하라';
+    this.ui.led.className = 'led ' + (!h ? 'a blink' : hot ? 'r blink' : 'r');
+    this.ui.head.classList.toggle('hot', hot);
 
     const iHold = h && h.id === this.me.id;
-    const canPass = iHold && t >= this.lockUntil;
+    const canPass = iHold && !tr && t >= this.lockUntil;
 
     this.P.filter(p => p.id !== this.me.id).forEach(p => {
       const u = p.ui; if (!u.root) return;
       u.root.classList.toggle('out', p.out);
       u.root.classList.toggle('holder', !!h && h.id === p.id);
       u.root.classList.toggle('target', !!canPass && !p.out);
+      u.root.classList.toggle('incoming', !!tr && tr.to === p.id);
       u.badge.style.display = (h && h.id === p.id) ? 'block' : 'none';
       u.score.textContent = Math.floor(p.score);
       u.hint.textContent = (canPass && !p.out) ? '탭하여 전달' : '';
-      u.stt.textContent = p.out ? 'OFFLINE' : (h && h.id === p.id) ? '장치 보유' : '안전';
+      u.stt.textContent = p.out ? 'OFFLINE'
+        : (tr && tr.to === p.id) ? '수신 중'
+        : (h && h.id === p.id) ? '장치 보유 (점수 정지)' : '안전';
     });
 
     /* 내 콘솔 */
@@ -1627,12 +1738,23 @@ class BombGame {
     this.ui.myFig.style.display = iHold ? 'none' : 'block';
     this.ui.myFig.classList.toggle('dead', this.me.out);
     if (iHold) {
-      const lockLeft = clamp((this.lockUntil - t) / LOCK_MS, 0, 1);
-      this.ui.myMsg.textContent = lockLeft > 0 ? '잠금 해제 중…' : '내가 들고 있다!';
-      this.ui.myMsg.className = 'bomb-msg warn';
-      this.ui.mySub.textContent = lockLeft > 0 ? '수령 직후에는 전달할 수 없다' : '위쪽 카드를 탭해 넘겨라';
-      this.ui.myLockBox.style.visibility = 'visible';
-      this.ui.myLock.style.width = (lockLeft * 100) + '%';
+      const lockSpan = Math.max(1, this.lockUntil - (this.lockUntil - LOCK_MAX));
+      const lockLeft = clamp((this.lockUntil - t) / LOCK_MAX, 0, 1);
+      if (tr) {
+        const prog = clamp(1 - (tr.end - t) / tr.total, 0, 1);
+        this.ui.myMsg.textContent = '전달 중…';
+        this.ui.myMsg.className = 'bomb-msg warn';
+        this.ui.mySub.textContent = hot ? '과열 — 전달이 느리다. 터지면 내 책임' : '손을 떠나기 전까지는 내 것이다';
+        this.ui.myLockBox.style.visibility = 'visible';
+        this.ui.myLock.style.width = (prog * 100) + '%';
+      } else {
+        this.ui.myMsg.textContent = lockLeft > 0 ? '잠금 해제 중…' : '내가 들고 있다!';
+        this.ui.myMsg.className = 'bomb-msg warn';
+        this.ui.mySub.textContent = lockLeft > 0 ? '수령 직후에는 전달할 수 없다'
+          : hot ? '과열 — 지금 던지면 0.8초가 걸린다' : '들고 있으면 점수가 멈춘다 · 빨리 넘겨라';
+        this.ui.myLockBox.style.visibility = lockLeft > 0 ? 'visible' : 'hidden';
+        this.ui.myLock.style.width = (lockLeft * 100) + '%';
+      }
     } else {
       this.ui.myMsg.textContent = this.me.out ? '탈락' : '안전';
       this.ui.myMsg.className = 'bomb-msg';
@@ -1662,6 +1784,288 @@ class BombGame {
 }
 
 /* ============================================================
+ * M-04 두더지 잡기 (WHACK) — 공용 정비 패널
+ *
+ *  - 4명이 같은 3x3 패널을 본다. 튀어나온 밸브를 <먼저 친 사람>이 가져간다
+ *  - 정상 밸브 +25 / 과압 밸브 +60 (짧게 등장)
+ *  - 고전압 셀은 함정: 치면 -20점 + 해머 1초 잠금
+ *  - 빈 칸을 치면 헛손질 — 해머 0.35초 잠금 (연타 난사 방지)
+ * ============================================================ */
+const M_COLS = 3, M_ROWS = 3, M_CELLS = M_COLS * M_ROWS;
+const PT_VALVE = 12, PT_GOLD = 30, PT_HAZ = -25;
+const HIT_LOCK = 220;        // 타격 성공 후 해머 회수 시간
+const STREAK_LOCK = 110;     // 연속 독식 시 회수 시간 가중 (해머 과열)
+const STREAK_MAX = 4;
+const MISS_LOCK = 400, HAZ_LOCK = 1000;
+const GLYPH = { valve: '✛', gold: '✦', haz: '⚡' };
+const LABEL = { valve: '밸브', gold: '과압 밸브', haz: '고전압' };
+
+class MoleGame {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.net = ctx.net;
+    this.raf = null;
+    this.ended = false;
+    this.seq = 0;
+  }
+
+  mount() {
+    const { players, you } = this.ctx;
+    this.P = players.map(p => ({
+      ref: p, id: p.id, isBot: p.isBot,
+      score: 0, hits: 0, golds: 0, hz: 0, miss: 0, lockUntil: 0, streak: 0, ui: {},
+    }));
+    this.byId = Object.fromEntries(this.P.map(p => [p.id, p]));
+    this.me = this.byId[you.id];
+
+    this.t0 = nowMs() + (this.ctx.delay || 0);
+    this.endAt = this.t0 + GAMES.mole.duration;
+    this.cells = new Array(M_CELLS).fill(null);
+    this.spawnAt = this.t0 + 700;
+
+    this.buildDOM();
+    this.onAction = a => this.applyAction(a);
+    this.net.on('action', this.onAction);
+    this.loop();
+  }
+
+  roleInfo() {
+    return {
+      label: '패널 배정 · PANEL ASSIGNMENT',
+      title: '공용 정비 패널 <b>선착순</b>',
+      sub: '먼저 친 사람이 가져간다<br>고전압 셀과 헛손질은 해머가 잠긴다',
+    };
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.net.off('action');
+    $('#alarm').classList.remove('on');
+  }
+
+  /* ---------- DOM ---------- */
+  buildDOM() {
+    const root = this.ctx.root;
+    root.innerHTML = '';
+    const stage = el('div', 'stage');
+
+    /* 헤더 : 4인 스코어 스트립 */
+    const head = el('div', 'panel screwed mole-head');
+    head.innerHTML = `<div class="label" style="margin-bottom:7px">정비 패널 UNIT-04 · 선착순 타격</div>
+      <div class="score-strip"></div>`;
+    const strip = $('.score-strip', head);
+    this.P.forEach(p => {
+      const c = el('div', 'sc-chip' + (p.id === this.me.id ? ' me' : ''));
+      c.innerHTML = `<svg class="mnq"></svg>
+        <div class="sc-info"><div class="sc-nm">${esc(p.ref.name)}</div><div class="sc-pt">0</div></div>`;
+      paintMnq($('.mnq', c), p.ref.colorIdx, p.ref.no);
+      p.ui.chip = c; p.ui.pt = $('.sc-pt', c);
+      strip.appendChild(c);
+    });
+    stage.appendChild(head);
+
+    /* 3x3 패널 */
+    const grid = el('div', 'mole-grid');
+    this.cellEls = [];
+    for (let i = 0; i < M_CELLS; i++) {
+      const c = el('div', 'mcell');
+      c.innerHTML = `<div class="tgt"></div><div class="cell-tag"></div>`;
+      c.addEventListener('pointerdown', e => { e.preventDefault(); this.tryWhack(i); });
+      this.cellEls.push({ root: c, tgt: $('.tgt', c), tag: $('.cell-tag', c) });
+      grid.appendChild(c);
+    }
+    stage.appendChild(grid);
+
+    /* 콘솔 */
+    const z = el('div', 'panel screwed mole-console');
+    z.innerHTML = `
+      <div class="hammer">🔨</div>
+      <div style="flex:1;min-width:0">
+        <div class="bomb-msg" style="text-align:left">해머 정상</div>
+        <div class="bomb-sub" style="text-align:left">밸브 칸을 탭 · 빈 칸은 헛손질</div>
+        <div class="gauge lock" style="margin-top:7px"><i style="width:100%"></i></div>
+      </div>
+      <div class="bomb-score myp">0</div>`;
+    this.ui = {
+      console: z, hammer: $('.hammer', z), msg: $('.bomb-msg', z),
+      sub: $('.bomb-sub', z), lock: $('.lock i', z), lockBox: $('.lock', z), score: $('.myp', z),
+    };
+    stage.appendChild(z);
+
+    root.appendChild(stage);
+  }
+
+  /* ---------- 입력 ---------- */
+  tryWhack(idx) {
+    if (this.ended || nowMs() < this.t0) return;
+    if (nowMs() < this.me.lockUntil) { SFX.fail(); return; }
+    this.net.send('whack', { cell: idx });
+  }
+
+  applyAction(a) {
+    if (this.ended || a.type !== 'whack') return;
+    const p = this.byId[a.playerId];
+    const idx = a.payload && a.payload.cell;
+    const t = nowMs();
+    if (!p || idx == null || t < p.lockUntil) return;
+
+    const c = this.cells[idx];
+    if (!c) {                                   /* 헛손질 */
+      p.miss++; p.lockUntil = t + MISS_LOCK;
+      this.flash(idx, p, '헛손질', true);
+      if (p.id === this.me.id) { SFX.fail(); vibrate(20); }
+      return;
+    }
+
+    this.cells[idx] = null;
+    if (c.type === 'haz') {
+      p.hz++; p.score = Math.max(0, p.score + PT_HAZ); p.lockUntil = t + HAZ_LOCK;
+      this.flash(idx, p, `${PT_HAZ}`, true);
+      this.log(`<span class="bad">■ 감전</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 해머 잠금 1.0초`);
+      if (p.id === this.me.id) { SFX.fail(); vibrate([25, 40, 25]); } else SFX.alarm();
+    } else {
+      const pts = c.type === 'gold' ? PT_GOLD : PT_VALVE;
+      p.hits++; if (c.type === 'gold') p.golds++;
+      /* 연속으로 독식하면 해머가 과열돼 회수가 느려진다 (따라잡기 장치) */
+      this.P.forEach(o => { if (o.id !== p.id) o.streak = 0; });
+      p.streak++;
+      p.score += pts;
+      p.lockUntil = t + HIT_LOCK + Math.min(STREAK_MAX, p.streak - 1) * STREAK_LOCK;
+      this.flash(idx, p, `+${pts}`);
+      this.log(`SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} ${LABEL[c.type]} 타격 <em>+${pts}</em>`);
+      if (p.id === this.me.id) { SFX.beep(); vibrate(10); } else SFX.clack();
+    }
+    this.paintCell(idx);
+  }
+
+  /* ---------- 표적 ---------- */
+  progress(t) { return clamp((t - this.t0) / GAMES.mole.duration, 0, 1); }
+
+  spawn(t) {
+    const empty = [];
+    this.cells.forEach((c, i) => { if (!c) empty.push(i); });
+    if (!empty.length) return;
+    const idx = pick(empty);
+    const r = Math.random();
+    const type = r < 0.10 ? 'gold' : r < 0.32 ? 'haz' : 'valve';
+    const life = type === 'gold' ? rnd(750, 1000) : rnd(1700, 2100) - this.progress(t) * 500;
+
+    this.cells[idx] = { id: ++this.seq, type, end: t + life };
+    this.paintCell(idx);
+    if (type === 'gold') SFX.beep();
+  }
+
+  /* 봇: 살아 있는 표적을 계속 노린다 (실력 = 반응 속도 · 함정 회피율) */
+  botThink(b, t) {
+    if (t < b.lockUntil) return;
+    if (b.pending) {
+      if (t < b.pending.at) return;
+      const c = this.cells[b.pending.cell];
+      /* 그 사이 다른 표적으로 바뀌었어도 안전하면 그대로 친다.
+         이미 사라졌으면 가끔 헛스윙(사람다운 실수). 고전압으로 바뀌었으면 멈춘다. */
+      if (c ? c.type !== 'haz' : Math.random() < 0.12) {
+        this.net.botSend(b.id, 'whack', { cell: b.pending.cell });
+      }
+      b.pending = null; b.cool = t + rnd(140, 260);        // 손 옮기는 시간
+      return;
+    }
+    if (t < (b.cool || 0)) return;
+    const live = [];
+    this.cells.forEach((c, i) => { if (c) live.push({ c, i }); });
+    if (!live.length) return;
+    const safe = live.filter(x => x.c.type !== 'haz');
+    const gold = live.filter(x => x.c.type === 'gold');
+    const target = gold.length ? gold[0] : (safe.length ? pick(safe) : live[0]);
+    if (target.c.type === 'haz' && Math.random() < 0.5 + b.ref.skill * 0.45) return;
+    b.pending = {
+      cell: target.i, cellId: target.c.id,
+      at: t + 300 + (1 - b.ref.skill) * 500 + rnd(0, 160),   // 사람 반응속도(0.3~0.5초)에 맞춤
+    };
+  }
+
+  paintCell(i) {
+    const c = this.cells[i], u = this.cellEls[i];
+    if (!c) { u.tgt.className = 'tgt'; u.tgt.textContent = ''; return; }
+    u.tgt.className = 'tgt on ' + c.type;
+    u.tgt.textContent = GLYPH[c.type];
+  }
+
+  flash(i, p, text, bad) {
+    const u = this.cellEls[i];
+    const col = PAINTS[p.ref.colorIdx % PAINTS.length].c;
+    u.root.style.boxShadow = `inset 0 0 0 2px ${col}, 0 0 18px ${col}55`;
+    setTimeout(() => { u.root.style.boxShadow = ''; }, 260);
+    const f = el('div', 'float' + (bad ? ' bad' : ''), text);
+    if (!bad) f.style.color = col;
+    u.root.appendChild(f);
+    setTimeout(() => f.remove(), 900);
+    u.tag.textContent = `SUBJ-${pad2(p.ref.no)}`;
+    setTimeout(() => { u.tag.textContent = ''; }, 500);
+  }
+
+  /* ---------- 루프 ---------- */
+  loop() {
+    this.raf = requestAnimationFrame(() => this.loop());
+    const t = nowMs();
+    if (this.ended) return;
+    if (t < this.t0) { this.ctx.hud(1, Math.ceil(GAMES.mole.duration / 1000)); this.render(t); return; }
+
+    const left = Math.max(0, this.endAt - t);
+    this.ctx.hud(left / GAMES.mole.duration, Math.ceil(left / 1000));
+
+    /* 스폰 — 후반으로 갈수록 빨라진다 */
+    if (t >= this.spawnAt) {
+      this.spawn(t);
+      if (this.progress(t) > .5 && Math.random() < .35) this.spawn(t);   // 후반 동시 다발
+      this.spawnAt = t + rnd(780, 1080) - this.progress(t) * 250;
+    }
+
+    /* 수명 종료 */
+    this.cells.forEach((c, i) => {
+      if (c && t >= c.end) { this.cells[i] = null; this.paintCell(i); }
+    });
+    /* 봇 */
+    this.P.forEach(b => { if (b.isBot) this.botThink(b, t); });
+
+    this.render(t);
+    if (left <= 0) this.end();
+  }
+
+  render(t) {
+    this.P.forEach(p => {
+      p.ui.pt.textContent = p.score;
+      p.ui.chip.classList.toggle('locked', t < p.lockUntil);
+    });
+    const lockLeft = clamp((this.me.lockUntil - t) / HAZ_LOCK, 0, 1);
+    const locked = t < this.me.lockUntil;
+    this.ui.console.classList.toggle('locked', locked);
+    this.ui.hammer.style.filter = locked ? 'grayscale(1) brightness(.6)' : '';
+    this.ui.msg.textContent = locked ? '해머 잠김' : '해머 정상';
+    this.ui.msg.className = 'bomb-msg' + (locked ? ' warn' : '');
+    this.ui.sub.textContent = locked
+      ? '잠금이 풀릴 때까지 칠 수 없다'
+      : '밸브 칸을 탭 · 빈 칸은 헛손질';
+    this.ui.lockBox.style.visibility = locked ? 'visible' : 'hidden';
+    this.ui.lock.style.width = (lockLeft * 100) + '%';
+    this.ui.score.textContent = this.me.score;
+  }
+
+  log(msg) { this.ctx.log(msg); }
+
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    cancelAnimationFrame(this.raf);
+    const scores = this.P.map(p => ({
+      playerId: p.id,
+      score: p.score,
+      detail: `타격 ${p.hits} · 과압 ${p.golds} · 감전 ${p.hz} · 헛손질 ${p.miss}`,
+    }));
+    setTimeout(() => this.ctx.onEnd(scores), 700);
+  }
+}
+
+/* ============================================================
  * 6) 앱 흐름 : 부팅 → 타이틀 → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
  * ============================================================ */
 const BOOT_LINES = [
@@ -1669,9 +2073,9 @@ const BOOT_LINES = [
   '[ OK ] 시험대 UNIT-04 연결 ............. LINK',
   '[ OK ] 피험자 베이 점검 ................ 4 / 4',
   '[ !! ] 안전 프로토콜 검증 .............. SKIP',
-  '[ OK ] 모듈 M-01 / M-03 적재 .......... READY',
+  '[ OK ] 모듈 M-01/03/04 적재 ........... READY',
   '',
-  'KONG//PARTY  v0.2   콩 시험동 제어 단말',
+  'KONG//PARTY  v0.4   콩 시험동 제어 단말',
 ];
 
 const App = {
@@ -1764,7 +2168,8 @@ const App = {
       <div style="font-size:12.5px;line-height:1.75;color:var(--ink-2)">
         피험자 <b>4명</b>이 미니게임 모듈 <b>3개</b>를 순서대로 통과하고,
         각 시험에서 획득한 점수를 <b>합산</b>해 최종 순위를 산출한다.<br><br>
-        현재 가동 중인 모듈은 <b>M-01 몰래 콩 먹기</b>와 <b>M-03 폭탄 돌리기</b>이며,
+        현재 가동 중인 모듈은 <b>M-01 몰래 콩 먹기</b>, <b>M-03 폭탄 돌리기</b>,
+        <b>M-04 두더지 잡기</b>이며,
         나머지 모듈은 순차적으로 설치될 예정이다.
       </div>`);
   },
