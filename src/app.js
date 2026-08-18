@@ -496,6 +496,9 @@ const App = {
   onSnap(m) {
     if (!this.view) return;
     this.view.applySnap(m.s);
+    /* 남은 시간이 의미 없는 모듈이 있다 — M-02 는 최후 1인이 남으면 끝나므로
+       시계에 50초가 남은 채 라운드가 끝난다. 그런 모듈은 뷰가 HUD 를 직접 그린다. */
+    if (this.view.hud) return this.view.hud(m, { gauge: $('#hudGauge'), bar: $('#hudGauge i'), time: $('#hudTime') });
     const mod = MODULES[this.moduleId];
     const ratio = clamp(m.left / mod.duration, 0, 1);
     $('#hudGauge i').style.width = (ratio * 100) + '%';

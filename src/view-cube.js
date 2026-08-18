@@ -123,6 +123,11 @@ class CubeView extends ViewBase {
   onEvent(e) {
     if (e.k === 'puzzle') { SFX.servo(); this.ctx.log(`문항 ${e.n + 1} · 결손 <em>${e.need}</em>개`); }
     if (e.k === 'solve') SFX.alarm();
+    if (e.k === 'over') {
+      const mine = e.winner === this.ctx.youId;
+      this.ctx.log(e.winner ? `<span class="${mine ? 'good' : ''}">■ 최후 생존</span> ${this.name(e.winner)}` : '시간 종료');
+      if (mine) SFX.done();
+    }
     if (e.k === 'bust') {
       this.ctx.log(`<span class="bad">■ 탈락</span> ${this.name(e.p)} · ${e.rank}위`);
       if (this.isMe(e.p)) { SFX.fail(); vibrate([30, 40, 60]); } else SFX.alarm();
@@ -132,6 +137,18 @@ class CubeView extends ViewBase {
       this.ctx.log(`${this.name(e.p)} 제출 · ${tag} <em>${e.pts >= 0 ? '+' : ''}${e.pts}</em>`);
       if (this.isMe(e.p)) { e.perfect ? SFX.done() : SFX.clack(); } else SFX.beep();
     }
+  }
+
+  /* HUD — 라운드 남은 시간이 아니라 "몇 명 남았나" 를 보여준다.
+     이 모듈은 최후 1인이 남으면 끝나므로, 시계를 그대로 두면 50초가 남은 채
+     라운드가 끝나 게임이 고장난 것처럼 보인다. */
+  hud(m, el) {
+    const s = m.s, total = this.ctx.players.length;
+    const ratio = clamp((s.alive - 1) / Math.max(1, total - 1), 0, 1);
+    el.bar.style.width = (ratio * 100) + '%';
+    el.gauge.classList.toggle('warn', s.alive <= 2);
+    el.time.textContent = String(s.alive);
+    el.time.title = '남은 인원';
   }
 
   /* ---------- 그리기 ---------- */
@@ -160,7 +177,7 @@ class CubeView extends ViewBase {
     this.ui.box.className = 'cube-box ' + s.phase;
     this.ui.msg.textContent = s.phase === 'show' ? '빠진 칸을 기억하라'
       : s.phase === 'solve' ? '아래 격자에 찍어라' : '정답';
-    this.ui.need.textContent = `생존 ${s.alive}명 · 결손 ${s.need}개 · 표시 ${this.marks.size}개 · ${(left / 1000).toFixed(1)}초`;
+    this.ui.need.textContent = `결손 ${s.need}개 · 표시 ${this.marks.size}개 · ${(left / 1000).toFixed(1)}초`;
 
     /* 남들이 제출하며 공개된 오답 — 이 게임의 상호작용 */
     const leak = new Map();
@@ -193,12 +210,16 @@ class CubeView extends ViewBase {
     this.ui.cover.style.display = iAmOut ? 'grid' : 'none';
     const canSubmit = s.phase === 'solve' && !iAmOut && !(me && me.sub) && !this.submitted;
     this.ui.btn.disabled = !canSubmit;
-    this.ui.state.textContent = s.phase === 'show' ? '블록을 기억하라'
-      : s.phase === 'grade' ? '채점'
+    /* 승패는 단계 문구보다 우선한다 — 마지막 탈락이 '채점' 중에 일어나므로
+       단계를 먼저 보면 우승자가 "채점" 만 보고 라운드가 끝난다. */
+    this.ui.state.textContent = (s.alive === 1 && !iAmOut) ? '최후 생존 · 우승'
       : iAmOut ? `탈락 · ${me.rank}위`
+      : s.phase === 'show' ? '블록을 기억하라'
+      : s.phase === 'grade' ? '채점'
       : (me && me.sub) ? `제출 완료 · 적중 ${me.sub.hit} · 오답 ${me.sub.wrong}`
       : `표시 ${this.marks.size} / ${s.need}`;
     this.ui.console.classList.toggle('done', !!(me && me.sub));
+    this.ui.console.classList.toggle('win', s.alive === 1 && !iAmOut);
   }
 }
 

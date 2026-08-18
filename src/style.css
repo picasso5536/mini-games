@@ -685,6 +685,9 @@ b{color:var(--amber);font-weight:700;}
   display:flex;align-items:center;gap:10px;
 }
 .cube-console.done{opacity:.75;}
+/* 최후 1인 */
+.cube-console.win{border-color:var(--green);box-shadow:0 0 0 1px var(--green), 0 0 26px rgba(79,221,134,.3);}
+.cube-console.win .cube-state{color:var(--green);}
 .cube-state{flex:1;min-width:0;font-size:10.5px;letter-spacing:.06em;color:var(--ink-2);}
 .cube-console .act-btn{flex:none;width:132px;padding:13px 8px;}
 
