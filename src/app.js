@@ -3,12 +3,22 @@
  *   부팅 → 타이틀(개설/입장/연습) → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
  * ============================================================ */
 import { MODULES, READY_MODULES } from '../shared/modules.js';
-import { $, $$, clamp, esc, el, show, wait, pad2, PAINTS, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, show, wait, vibrate, pad2, PAINTS, paintMnq, SFX } from './core.js';
 import { SocketNet, LocalRoom, serverURL } from './net.js';
 import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
 import { MoleView } from './view-mole.js';
 import { CubeView } from './view-cube.js';
+import { BeatView } from './view-beat.js';
+
+/* 기기별 오디오·터치 지연 보정값 (M-05 리듬 모듈에서 쓴다).
+   소리가 스피커로 나오기까지, 손가락이 화면에 닿아 이벤트가 되기까지 기기마다 40~200ms 가 든다.
+   이 값을 재두지 않으면 "정확히 쳤는데 늦었다" 는 판정이 계속 나온다. */
+const calib = {
+  get() { const v = Number(store.get('kp.calib')); return Number.isFinite(v) ? clamp(v, -100, 250) : 0; },
+  set(v) { store.set('kp.calib', String(Math.round(clamp(v, -100, 250)))); },
+  has() { return store.get('kp.calib') != null; },
+};
 
 /* 복귀 토큰 저장소 — 앱이 완전히 종료됐다 다시 떠도 90초 안이면 복귀할 수 있어야 하므로
    sessionStorage(탭이 닫히면 사라진다) 가 아니라 localStorage 를 쓴다. */
@@ -19,7 +29,7 @@ const store = {
 };
 
 /* 모듈 id → 뷰. 새 미니게임을 붙일 때 여기에 한 줄 추가한다. */
-const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, cube: CubeView };
+const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, cube: CubeView, beat: BeatView };
 const BOOT_LINES = [
   '[ OK ] 전원 계통 안정화 ................ 220V',
   '[ OK ] 시험대 UNIT-04 연결 ............. LINK',
@@ -61,6 +71,7 @@ const App = {
     $('#btnJoin').onclick = () => this.connect('join');
     $('#btnSolo').onclick = () => this.connect('offline');
     $('#btnHowto').onclick = () => this.howto();
+    $('#btnCalib').onclick = () => this.calibrate();
     $('#lobbyBack').onclick = () => { SFX.clack(); this.leave(); };
     $('#btnCopy').onclick = () => this.copyCode();
     $('#btnRandom').onclick = () => this.randomPicks();
@@ -106,6 +117,75 @@ const App = {
     $('#app').appendChild(t);
     setTimeout(() => t.remove(), 1900);
   },
+  /* 박자 보정 — 기기마다 소리가 스피커로 나오기까지, 손가락이 화면에 닿아
+     이벤트가 되기까지 걸리는 시간이 다르다(40~200ms). 재두지 않으면 M-05 에서
+     정확히 쳐도 늦게 찍힌다. 메트로놈에 맞춰 여덟 번 치게 하고 중앙값을 쓴다.
+     평균이 아니라 중앙값인 이유는 한두 번 크게 빗나간 탭이 값을 통째로 흔들기 때문이다. */
+  calibrate() {
+    SFX.init();
+    const cur = calib.get();
+    const w = el('div', 'overlay'); w.style.zIndex = 200;
+    const c = el('div', 'panel screwed calib');
+    c.innerHTML = `
+      <div class="label">박자 보정 · AUDIO CALIBRATION</div>
+      <div class="hr"></div>
+      <div class="calib-msg">소리가 날 때마다 아래 버튼을 눌러라<br><span class="dim">여덟 번 치면 끝난다</span></div>
+      <div class="calib-dots"></div>
+      <div class="calib-val">현재 보정값 <b>${cur}</b> ms</div>
+      <button class="btn calib-tap">치 기</button>
+      <div class="calib-act">
+        <button class="btn dark sm calib-reset">0 으로</button>
+        <button class="btn dark sm calib-close">닫기</button>
+      </div>`;
+    w.appendChild(c); $('#app').appendChild(w);
+
+    const dots = $('.calib-dots', c), val = $('.calib-val b', c), msg = $('.calib-msg', c);
+    const N = 8, PERIOD = 900;
+    let beats = [], taps = [], timer = null, started = 0;
+    for (let i = 0; i < N; i++) dots.appendChild(el('i', 'cd'));
+
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => {
+      stop(); beats = []; taps = []; started = performance.now();
+      $$('.cd', dots).forEach(d => { d.className = 'cd'; });
+      let i = 0;
+      const tick = () => {
+        if (i >= N + 1) { stop(); finish(); return; }
+        if (i < N) { beats.push(performance.now()); SFX.beep(); $$('.cd', dots)[i].classList.add('on'); }
+        i++;
+      };
+      tick();
+      timer = setInterval(tick, PERIOD);
+    };
+    const finish = () => {
+      if (taps.length < 3) { msg.innerHTML = '탭이 너무 적다 · 다시 시도하라'; return start(); }
+      /* 각 탭에서 가장 가까운 박자를 찾아 그 차이를 모은다 */
+      const offs = taps.map(tp => {
+        let best = Infinity;
+        beats.forEach(b => { if (Math.abs(tp - b) < Math.abs(best)) best = tp - b; });
+        return best;
+      }).filter(v => Math.abs(v) < PERIOD / 2).sort((x, y) => x - y);
+      if (!offs.length) { msg.innerHTML = '측정 실패 · 다시 시도하라'; return start(); }
+      const med = offs[Math.floor(offs.length / 2)];
+      calib.set(med);
+      val.textContent = calib.get();
+      msg.innerHTML = `보정 완료 · <b>${calib.get()}ms</b><br><span class="dim">다시 치면 새로 측정한다</span>`;
+      SFX.done();
+    };
+
+    $('.calib-tap', c).addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!timer && !taps.length) return start();
+      taps.push(performance.now());
+      const i = Math.min(N - 1, taps.length - 1);
+      const d = $$('.cd', dots)[i]; if (d) d.classList.add('tapped');
+      vibrate(6);
+    });
+    $('.calib-reset', c).onclick = () => { calib.set(0); val.textContent = '0'; msg.innerHTML = '0 으로 되돌렸다'; };
+    $('.calib-close', c).onclick = () => { stop(); w.remove(); SFX.clack(); };
+    msg.innerHTML = '버튼을 눌러 시작한다<br><span class="dim">소리가 날 때마다 같이 친다</span>';
+  },
+
   howto() {
     this.modal(`
       <div class="label">시험 개요 · OVERVIEW</div>
@@ -438,7 +518,8 @@ const App = {
       root: $('#gameRoot'),
       players: this.players, byId: this.byId, youId: this.you.id, role: this.role,
       serverNow: () => this.net.serverNow(),
-      input: (it, payload) => this.net.input(it, payload),
+      input: (it, payload, lag) => this.net.input(it, payload, lag),
+      calib: () => calib.get(),
       log: msg => { $('#logLine').innerHTML = `<div>${msg}</div>`; },
     });
     this.view.mount();
@@ -475,6 +556,11 @@ const App = {
       label: '시험 개시 · TABLE MANNERS',
       title: '전원 <b>피험자</b>',
       sub: '감독관은 무작위로 검사한다<br>돌아보는 짧은 모션이 유일한 예고다',
+    };
+    if (r.kind === 'beat') return {
+      label: '합주 개시 · OVERDRIVE',
+      title: '전원 <b>같은 박자</b>',
+      sub: '정확히 칠수록 과열이 찬다<br>과열이 꽉 차면 모두의 템포가 빨라진다',
     };
     if (r.kind === 'cube') return {
       label: '검사 개시 · DEFECT SCAN',

@@ -696,6 +696,123 @@ b{color:var(--amber);font-weight:700;}
 /* 탈락한 사람 */
 .sc-chip.bust{opacity:.38;filter:grayscale(1);border-color:var(--red-dim);}
 
+/* ============================================================
+   M-05 과열 젓가락 — 노트 레인 + 과열 게이지
+   ============================================================ */
+.beat-stage{gap:6px;}
+.beat-head{flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:7px;
+  transition:border-color .18s, box-shadow .18s;}
+.beat-head.hot{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 24px rgba(255,74,61,.22);}
+.beat-top{display:flex;align-items:center;gap:8px;}
+.beat-top .bpm{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);white-space:nowrap;}
+
+/* 공용 과열 게이지 — 이 게임의 핵심 장치 */
+.heat{position:relative;height:14px;border-radius:2px;overflow:hidden;
+  background:#0C0F10;border:1px solid var(--line-2);}
+.heat i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#C07A0C,#FFB020 60%,#FF6A3D);
+  box-shadow:0 0 12px rgba(255,140,40,.6);transition:width .12s;}
+.heat-tag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:8.5px;letter-spacing:.16em;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.9);}
+
+/* 노트 레인 */
+.beat-lane{
+  position:relative;flex:1 1 0;min-height:200px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255,176,32,.05) 0%, transparent 34%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 46px),
+    linear-gradient(180deg,#151A1D 0%, #0E1214 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -18px 30px rgba(0,0,0,.6);
+}
+.beat-lane.surge{animation:surge .5s ease-out;}
+@keyframes surge{
+  0%{box-shadow:inset 0 0 0 2px var(--red), inset 0 0 60px rgba(255,74,61,.5);}
+  100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -18px 30px rgba(0,0,0,.6);}
+}
+.lane-notes{position:absolute;inset:0;}
+.note{
+  position:absolute;left:50%;width:74px;height:16px;margin-left:-37px;margin-top:-8px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#9AD07E,#4F7E3E);
+  border:1px solid #3C6030;box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+/* 쉼표 — 치면 안 되는 노트 */
+.note.rest{
+  background:repeating-linear-gradient(45deg,#3A2A2A 0 5px,#241A1A 5px 10px);
+  border-color:var(--red-dim);box-shadow:none;
+}
+.note.near{box-shadow:0 0 14px rgba(154,208,126,.8), 0 2px 6px rgba(0,0,0,.5);}
+.note.done{opacity:.18;}
+
+/* 판정선 */
+.lane-line{position:absolute;left:0;right:0;top:78%;height:3px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
+  box-shadow:0 0 14px rgba(255,176,32,.6);}
+.lane-line i{position:absolute;left:50%;top:50%;width:96px;height:26px;margin:-13px 0 0 -48px;
+  border:1px solid var(--amber-dim);border-radius:4px;opacity:.5;}
+.lane-line.hit i{animation:lineHit .22s ease-out;}
+@keyframes lineHit{
+  0%{opacity:1;box-shadow:0 0 0 0 rgba(255,176,32,.7);}
+  100%{opacity:.5;box-shadow:0 0 0 14px rgba(255,176,32,0);}
+}
+
+/* 판정 문구 */
+.judge{
+  position:absolute;left:0;right:0;top:60%;text-align:center;
+  font-size:19px;letter-spacing:.12em;opacity:0;pointer-events:none;
+}
+.judge.show{animation:judgePop .42s ease-out;}
+.judge.perfect{color:var(--amber);text-shadow:0 0 16px rgba(255,176,32,.7);}
+.judge.good{color:var(--steel);}
+.judge.bad{color:var(--red);}
+@keyframes judgePop{
+  0%{opacity:0;transform:scale(.8)}
+  25%{opacity:1;transform:scale(1.05)}
+  100%{opacity:0;transform:scale(1)}
+}
+
+/* 콤보 */
+.combo-big{
+  position:absolute;left:0;right:0;top:14%;text-align:center;
+  font-family:'Share Tech Mono',var(--mono);font-size:44px;line-height:1;
+  color:rgba(215,211,202,.20);pointer-events:none;transition:color .15s;
+}
+.combo-big.on{color:rgba(215,211,202,.34);}
+.combo-big.hot{color:rgba(255,176,32,.5);text-shadow:0 0 22px rgba(255,176,32,.35);}
+
+/* 점수 칩의 배수 */
+.sc-chip .cmb{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11px;color:var(--muted);}
+.sc-chip.hot .cmb{color:var(--amber);}
+.sc-chip.hot{border-color:var(--amber-dim);}
+
+/* 하단 탭 버튼 — 손가락이 크게 닿아야 한다 */
+.beat-console{flex:none;padding:8px 10px calc(9px + var(--safe-b));}
+.tap-btn{
+  width:100%;padding:20px 8px;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(180deg,#2C3337,#191E21 65%,#101416);
+  border:1px solid var(--line-2);
+  box-shadow:0 5px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .04s, box-shadow .04s;
+}
+.tap-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
+.tap-btn .chop{font-size:26px;}
+.tap-btn .cap{font-size:17px;letter-spacing:.14em;color:var(--ink);}
+
+/* ---------- 박자 보정 화면 ---------- */
+.calib{padding:18px 16px;max-width:330px;margin:0 18px;display:flex;flex-direction:column;gap:12px;}
+.calib-msg{font-size:12.5px;line-height:1.7;color:var(--ink-2);text-align:center;}
+.calib-dots{display:flex;gap:6px;justify-content:center;}
+.cd{width:14px;height:14px;border-radius:50%;background:#0C0F10;border:1px solid var(--line-2);transition:.1s;}
+.cd.on{background:var(--amber-dim);border-color:var(--amber);}
+.cd.tapped{background:var(--green);border-color:var(--green);box-shadow:0 0 10px rgba(79,221,134,.6);}
+.calib-val{text-align:center;font-size:11px;letter-spacing:.1em;color:var(--muted);}
+.calib-val b{font-family:'Share Tech Mono',var(--mono);font-size:15px;color:var(--amber);}
+.calib-tap{width:100%;padding:20px 12px;font-size:16px;letter-spacing:.16em;}
+.calib-act{display:flex;gap:8px;}
+.calib-act .btn{flex:1;}
+
 /* 플로팅 수치 */
 .float{
   position:absolute;left:50%;top:8%;transform:translateX(-50%);

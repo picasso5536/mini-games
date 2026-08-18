@@ -80,10 +80,11 @@ class SocketNet extends BaseNet {
   ready(v) { this.send({ t: 'ready', v }); }
   seq(picks) { this.send({ t: 'seq', picks }); }
   start() { this.send({ t: 'start' }); }
-  /* 탭한 "그 순간"의 서버 추정 시각을 함께 보낸다 → 서버가 되감아 판정 */
-  input(it, payload) {
+  /* 탭한 "그 순간"의 서버 추정 시각을 함께 보낸다 → 서버가 되감아 판정.
+     lag 은 기기별 오디오·터치 지연 보정값이다(M-05). 그만큼 빼야 실제로 친 순간이 된다. */
+  input(it, payload, lag) {
     this.sq = (this.sq || 0) + 1;
-    this.send({ t: 'input', it, payload, ct: Math.round(this.serverNow()), sq: this.sq });
+    this.send({ t: 'input', it, payload, ct: Math.round(this.serverNow() - (lag || 0)), sq: this.sq });
   }
   next() { this.send({ t: 'next' }); }
   leave() { this.send({ t: 'leave' }); try { this.ws.close(); } catch (e) {} }
@@ -171,9 +172,9 @@ class LocalRoom extends BaseNet {
     if (this.core.over()) this.endRound();
   }
 
-  input(it, payload) {
+  input(it, payload, lag) {
     const t = Date.now();
-    if (this.core) this.core.applyAction(this.you.id, it, payload, t, t);
+    if (this.core) this.core.applyAction(this.you.id, it, payload, t, t - (lag || 0));
   }
 
   endRound() {
