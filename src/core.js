@@ -38,60 +38,6 @@ const PAINTS = [
   { id: 5, c: '#D9D9D2', name: 'BONE'  },
 ];
 
-/* 무표정 실험체 마네킨. 앞면엔 광학 센서, 뒷면엔 이음선과 케이블. */
-function mnqSVG(paintIdx, no = 1) {
-  const p = PAINTS[paintIdx % PAINTS.length].c;
-  const uid = 'g' + paintIdx + '_' + no + '_' + Math.floor(Math.random() * 1e6);
-  return `
-  <svg viewBox="0 0 80 104" style="width:100%;height:100%;overflow:visible">
-    <defs>
-      <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#A7ADB1"/><stop offset=".55" stop-color="#787F84"/><stop offset="1" stop-color="#4E5559"/>
-      </linearGradient>
-    </defs>
-    <ellipse cx="40" cy="99" rx="24" ry="4" fill="rgba(0,0,0,.55)"/>
-
-    <g class="limb arm-l">
-      <rect x="9" y="58" width="10" height="30" rx="5" fill="url(#${uid})" stroke="#2B3033" stroke-width="1.5"/>
-      <circle cx="14" cy="60" r="4" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
-    </g>
-    <g class="limb arm-r">
-      <rect x="61" y="58" width="10" height="30" rx="5" fill="url(#${uid})" stroke="#2B3033" stroke-width="1.5"/>
-      <circle cx="66" cy="60" r="4" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
-    </g>
-
-    <g class="torso">
-      <path d="M20 96 v-26 q0-16 20-16 q20 0 20 16 v26 z" fill="url(#${uid})" stroke="#2B3033" stroke-width="2"/>
-      <path d="M40 56 v40" stroke="#3A4145" stroke-width="1.4" opacity=".8"/>
-      <rect x="20" y="62" width="40" height="4" fill="${p}" opacity=".9"/>
-      <rect x="29" y="72" width="22" height="13" rx="2" fill="#0D1011" stroke="#3A4145" stroke-width="1"/>
-      <text x="40" y="82" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="10" fill="${p}">${pad2(no)}</text>
-    </g>
-
-    <rect x="35" y="44" width="10" height="12" rx="3" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
-
-    <g class="head">
-      <ellipse cx="40" cy="28" rx="17" ry="19" fill="url(#${uid})" stroke="#2B3033" stroke-width="2"/>
-      <g class="head-front">
-        <circle cx="40" cy="27" r="7.5" fill="#0D1011" stroke="#3A4145" stroke-width="1.5"/>
-        <circle class="optic" cx="40" cy="27" r="4" fill="${p}"/>
-        <rect x="32" y="39" width="16" height="3" rx="1.5" fill="#0D1011" opacity=".85"/>
-      </g>
-      <g class="head-back">
-        <ellipse cx="40" cy="28" rx="17" ry="19" fill="#6B7276" stroke="#2B3033" stroke-width="2"/>
-        <path d="M40 10 v36" stroke="#3A4145" stroke-width="1.6"/>
-        <path d="M40 44 q6 8 2 14" stroke="#3A4145" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <circle cx="40" cy="28" r="4" fill="#4E5559" stroke="#2B3033" stroke-width="1.2"/>
-      </g>
-    </g>
-  </svg>`;
-}
-
-function paintMnq(host, paintIdx, no) {
-  host.innerHTML = mnqSVG(paintIdx, no);
-  return host;
-}
-
 /* ---------- 1-2) 파티 크리터 ----------
  * 콩 시험동 피험자 — 토끼 · 곰 · 여우 세 종. 도안의 그림을 그대로 옮겼다.
  * 펭귄은 피험자가 아니라 진행자(감독관)라 여기 없다 → hostSVG 참조.
@@ -376,5 +322,5 @@ const SFX = {
 
 export {
   $, $$, rnd, rndInt, pick, clamp, nowMs, wait, esc, el, show, vibrate, pad2,
-  PAINTS, mnqSVG, paintMnq, CRITTERS, critterSVG, paintCritter, HOSTS, hostSVG, paintHost, SFX,
+  PAINTS, CRITTERS, critterSVG, paintCritter, HOSTS, hostSVG, paintHost, SFX,
 };

@@ -13,7 +13,7 @@
  * 정확도는 서버가 책임지고, 화면은 손맛만 담당한다.
  * ============================================================ */
 import { W_GOOD } from '../shared/forge-core.js';
-import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, vibrate, pad2, paintCritter, SFX } from './core.js';
 import { ViewBase } from './view-bean.js';
 
 const SLOTS = ['far', 'left', 'right', 'near'];
@@ -70,18 +70,19 @@ class ForgeView extends ViewBase {
   }
 
   buildSmith(p, slot) {
-    const back = slot === 'near';
+    /* 크리터는 앞/뒤통수가 없다 — 뒤돌아 세우는 대신 모루 쪽을 보게 방향을 준다 */
+    const dir = slot === 'right' ? 'l' : 'r';
     const d = el('div', 'smith smith-' + slot + (this.isMe(p.id) ? ' is-me' : ''));
     d.innerHTML = `
       <div class="fig">
-        <svg class="mnq${back ? ' away' : ''}"></svg>
+        <svg class="mnq"></svg>
         <div class="hammer">🔨</div>
       </div>
       <div class="anvil"><i class="blade"></i></div>
       <div class="plaque"><span class="nm">${esc(p.name)}</span><span class="cmb">0</span></div>
       <div class="pt">0</div>`;
     const mnq = $('.mnq', d);
-    paintMnq(mnq, p.colorIdx, p.no);
+    paintCritter(mnq, p.colorIdx, p.no, dir);
     this.smiths[p.id] = {
       root: d, slot, mnq, blade: $('.blade', d), anvil: $('.anvil', d),
       hammer: $('.hammer', d), cmb: $('.cmb', d), pt: $('.pt', d),

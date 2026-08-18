@@ -2,7 +2,7 @@
  * M-04 두더지 잡기 — 뷰
  * ============================================================ */
 import { HAZ_LOCK as HAZ_LOCK_V } from '../shared/mole-core.js';
-import { $, clamp, esc, el, vibrate, PAINTS, paintMnq, SFX } from './core.js';
+import { $, clamp, esc, el, vibrate, PAINTS, paintCritter, SFX } from './core.js';
 import { ViewBase } from './view-bean.js';
 
 const GLYPH_V = { valve: '✛', gold: '✦', haz: '⚡' };
@@ -23,7 +23,7 @@ class MoleView extends ViewBase {
       const c = el('div', 'sc-chip' + (this.isMe(p.id) ? ' me' : ''));
       c.innerHTML = `<svg class="mnq"></svg>
         <div class="sc-info"><div class="sc-nm">${esc(p.name)}</div><div class="sc-pt">0</div></div>`;
-      paintMnq($('.mnq', c), p.colorIdx, p.no);
+      paintCritter($('.mnq', c), p.colorIdx, p.no);
       this.chips[p.id] = { root: c, pt: $('.sc-pt', c) };
       strip.appendChild(c);
     });

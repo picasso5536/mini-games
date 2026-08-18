@@ -2,7 +2,7 @@
  * M-03 폭탄 돌리기 — 뷰
  * ============================================================ */
 import { HOT_RATIO as HOT_R, LOCK_MAX as LOCK_MAXV } from '../shared/bomb-core.js';
-import { $, clamp, esc, el, vibrate, pad2, paintMnq, SFX } from './core.js';
+import { $, clamp, esc, el, vibrate, pad2, paintCritter, SFX } from './core.js';
 import { ViewBase } from './view-bean.js';
 
 class BombView extends ViewBase {
@@ -46,7 +46,7 @@ class BombView extends ViewBase {
       console: z, myBig: $('.bomb-big', z), myFig: $('.myfig', z), myMsg: $('.bomb-msg', z),
       mySub: $('.bomb-sub', z), myLock: $('.lock i', z), myLockBox: $('.lock', z), myScore: $('.bomb-score', z),
     });
-    paintMnq(this.ui.myFig, me.colorIdx, me.no);
+    paintCritter(this.ui.myFig, me.colorIdx, me.no);
     this.ui.cover = el('div', 'dead-cover', '폭발 · 탈락<small>SUBJECT DESTROYED</small>');
     this.ui.cover.style.display = 'none';
     z.appendChild(this.ui.cover);
@@ -68,7 +68,7 @@ class BombView extends ViewBase {
       root: s, mnq: $('.mnq', s), badge: $('.hold-badge', s), score: $('.sc', s),
       hint: $('.tap-hint', s), stt: $('.stt', s),
     };
-    paintMnq(u.mnq, p.colorIdx, p.no);
+    paintCritter(u.mnq, p.colorIdx, p.no);
     s.addEventListener('pointerdown', e => { e.preventDefault(); this.ctx.input('pass', { to: p.id }); });
     this.seats[p.id] = u;
     return s;

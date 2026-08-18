@@ -15,7 +15,7 @@
  * 한 번에 보내고, 채점은 서버가 한다 — 정답은 입력 중에 클라이언트로 오지 않는다.
  * ============================================================ */
 import { CELLS, SIDE } from '../shared/cube-core.js';
-import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, vibrate, pad2, paintCritter, SFX } from './core.js';
 import { ViewBase } from './view-bean.js';
 
 const LAYER_NAME = ['아래층', '중간층', '위층'];
@@ -41,7 +41,7 @@ class CubeView extends ViewBase {
       const c = el('div', 'sc-chip' + (this.isMe(p.id) ? ' me' : ''));
       c.innerHTML = `<svg class="mnq"></svg>
         <div class="sc-info"><div class="sc-nm">${esc(p.name)}</div><div class="sc-pt">0</div></div>`;
-      paintMnq($('.mnq', c), p.colorIdx, p.no);
+      paintCritter($('.mnq', c), p.colorIdx, p.no);
       this.chips[p.id] = { root: c, pt: $('.sc-pt', c) };
       strip.appendChild(c);
     });

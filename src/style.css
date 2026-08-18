@@ -371,7 +371,7 @@ b{color:var(--amber);font-weight:700;}
 .subj.out{opacity:.4;filter:grayscale(1);}
 
 /* ============================================================
-   M-01 몰래 콩 먹기 — 긴 식탁을 머리맡에서 내려다보는 1점 투시
+   M-01 몰래 열매 먹기 — 풀밭 동산의 긴 소풍상, 머리맡에서 보는 1점 투시
    화면을 나누지 않는다. 누가 지금 손을 움직이는지가 이 게임의 전부라
    네 사람의 동작이 같은 화면에 동시에 보여야 한다.
 
@@ -381,119 +381,131 @@ b{color:var(--amber);font-weight:700;}
    ============================================================ */
 .bean-stage{gap:6px;}
 
-/* ---------- 배급소 내부 ---------- */
+/* ---------- 풀밭 동산 ---------- */
 .bean-room{
   /* 기기마다 화면 크기가 다르므로 고정 px 를 쓰지 않는다.
-     좌석·감독관 크기를 화면 폭에 연동하고 상·하한만 둔다. */
+     좌석·진행자 크기를 화면 폭에 연동하고 상·하한만 둔다.
+     vw 로만 재면 넓은 화면에서 어긋난다 — #app 이 480px 에서 잘리므로
+     방은 그 이상 넓어지지 않는다. 67px = 480px 의 14%, 53px = 11%. */
   --seat-w:clamp(40px, min(14vw, 67px, 8vh), 72px);
   --ov-w:clamp(34px, min(11vw, 53px), 48px);
-  /* 배급소 색 — 곰팡이 낀 콘크리트의 탁한 녹회색. HUD 의 호박/적색과 섞이지 않게 채도를 낮춘다. */
-  --rm-wall:#2B2F29; --rm-wall-lo:#0E110D; --rm-line:#3B4037;
-  --rm-plate:#D8D4C6; --rm-pea:#8CBB4A; --rm-can:#5C6A4C; --rm-label:#A8412E;
+  /* 늦은 오후의 동산 — 채도를 낮춘 초록에 따뜻한 햇빛.
+     열매(빨강)와 HUD(호박·적색)가 위에 올라가므로 배경 초록은 눌러 둔다. */
+  --gr-sky-hi:#BFE0EA; --gr-sky-lo:#E7F0DA;
+  --gr-hill:#6E9E52;   --gr-hill-lo:#4E7D3C;
+  --gr-grass:#5E9146;  --gr-grass-lo:#3C6630;
+  --gr-wood:#C09262;   --gr-wood-lo:#7C5533; --gr-wood-hi:#DDB489;
+  --gr-plate:#F2EFE4;  --gr-berry:#D8433C;   --gr-berry2:#8E4FA8;
   position:relative;flex:1 1 0;min-height:230px;border-radius:var(--r);overflow:hidden;
   border:1px solid var(--line);
-  background:linear-gradient(180deg,#171A16 0%, #0F1210 58%, #090B09 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -30px 46px rgba(0,0,0,.7);
+  background:linear-gradient(180deg, var(--gr-sky-hi) 0%, var(--gr-sky-lo) 26%, var(--gr-grass) 27%, var(--gr-grass-lo) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 -30px 46px rgba(20,40,16,.35);
   transition:box-shadow .18s;
 }
-.bean-room.watching{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 64px rgba(255,74,61,.17), inset 0 -30px 46px rgba(0,0,0,.7);}
-/* 방 전체 비네트 — 참고 구도의 눅눅한 지하 느낌을 만드는 마지막 한 겹 */
+/* 진행자가 볼 때 — 동산 전체에 붉은 기가 돈다. 유일한 경고이므로 배경까지 반응한다. */
+.bean-room.watching{box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 70px rgba(214,54,44,.34), inset 0 -30px 46px rgba(20,40,16,.35);}
+/* 가장자리를 눌러 시선을 식탁으로 모은다 */
 .bean-room::after{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:7;
-  background:radial-gradient(120% 78% at 50% 42%, transparent 34%, rgba(0,0,0,.58) 100%);
+  background:radial-gradient(122% 80% at 50% 44%, transparent 40%, rgba(24,44,20,.46) 100%);
 }
 
-/* 뒷벽 — 얼룩진 콘크리트. 배급 선반과 관측창이 여기 붙는다. */
-.rm-wall{
-  position:absolute;left:0;right:0;top:0;height:26%;z-index:1;overflow:hidden;
-  background:
-    radial-gradient(80% 120% at 50% 100%, rgba(255,196,120,.10), transparent 64%),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 1px, transparent 1px 46px),
-    linear-gradient(180deg, var(--rm-wall-lo) 0%, var(--rm-wall) 62%, #23261F 100%);
-  box-shadow:inset 0 -12px 20px rgba(0,0,0,.55);
+/* 하늘 — 동산 능선까지 */
+.rm-sky{
+  position:absolute;left:0;right:0;top:0;height:30%;z-index:1;overflow:hidden;
+  background:linear-gradient(180deg, var(--gr-sky-hi) 0%, #D8EAE2 58%, var(--gr-sky-lo) 100%);
 }
+.rm-sun{
+  position:absolute;left:64%;top:-26%;width:46%;height:110%;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(255,246,205,.95) 0 16%, rgba(255,238,178,.5) 30%, transparent 66%);
+}
+.rm-cloud{
+  position:absolute;height:12%;border-radius:999px;background:rgba(255,255,255,.82);
+  box-shadow:0 3px 6px rgba(120,150,120,.18);
+}
+.rm-cloud.c1{left:8%;top:16%;width:22%;}
+.rm-cloud.c1::after,.rm-cloud.c2::after{
+  content:'';position:absolute;left:26%;top:-58%;width:52%;height:116%;border-radius:999px;background:inherit;
+}
+.rm-cloud.c2{left:38%;top:38%;width:16%;height:9%;opacity:.72;}
 
-/* 배급 선반 — 통조림이 줄지어 있다. 배경 소품이라 규칙과 무관하다. */
-.rm-shelf{
-  position:absolute;bottom:16%;height:34%;display:flex;align-items:flex-end;gap:3%;
-  padding:0 3%;border-bottom:2px solid #171A15;
-  background:linear-gradient(180deg, transparent 62%, rgba(0,0,0,.4) 100%);
-}
-.rm-shelf.s1{left:2%;width:27%;}
-.rm-shelf.s2{right:2%;width:27%;bottom:44%;height:26%;}
-.rm-shelf i{
-  flex:1;height:calc(var(--h) * .72);opacity:.62;border-radius:1px;
-  background:linear-gradient(90deg,#2E362A 0%, var(--rm-can) 42%, #38412F 100%);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.10);
-}
-.rm-shelf i::after{
-  content:'';display:block;margin-top:34%;height:26%;
-  background:var(--rm-label);opacity:.55;
-}
+/* 능선 — 겹친 타원 두 겹이 동산을 만든다 */
+.rm-hill{position:absolute;border-radius:50% 50% 0 0 / 100% 100% 0 0;}
+.rm-hill.h1{left:-16%;bottom:0;width:78%;height:62%;background:linear-gradient(180deg,#7FAF60,var(--gr-hill));}
+.rm-hill.h2{right:-20%;bottom:0;width:86%;height:48%;background:linear-gradient(180deg,var(--gr-hill),var(--gr-hill-lo));}
 
-/* 구석 소품 — 안전 고깔과 철제 침상. 참고 구도의 배경을 그대로 옮긴 장식이다. */
-.rm-cone{
-  position:absolute;left:3%;bottom:2%;width:7%;height:26%;
-  background:linear-gradient(180deg,#B4642A,#7C3F18);
-  clip-path:polygon(50% 0, 100% 100%, 0 100%);
-  opacity:.7;
+/* 나무 — 줄기와 잎 두 덩이. 배경 소품이라 규칙과 무관하다. */
+.rm-tree{position:absolute;bottom:2%;width:11%;height:56%;}
+.rm-tree::before{                       /* 줄기 */
+  content:'';position:absolute;left:44%;bottom:0;width:12%;height:44%;
+  background:linear-gradient(90deg,#6B4A2C,#8C6540 60%,#5A3D24);border-radius:1px;
 }
-.rm-cone::after{
-  content:'';position:absolute;left:0;right:0;top:46%;height:16%;
-  background:rgba(226,222,206,.55);
+.rm-tree::after{                        /* 잎 */
+  content:'';position:absolute;left:0;top:0;width:100%;height:66%;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #7CB65C, #3F7233 78%);
+  box-shadow:inset -3px -4px 8px rgba(20,50,18,.4);
 }
-.rm-bunk{
-  position:absolute;right:4%;bottom:0;width:22%;height:22%;opacity:.34;
-  background:
-    repeating-linear-gradient(90deg, #5A6154 0 2px, transparent 2px 13%),
-    linear-gradient(180deg, transparent 0 18%, #4C534700 18%);
-  border-top:2px solid #5A6154;
-}
+.rm-tree.t1{left:2%;height:64%;}
+.rm-tree.t2{left:16%;height:44%;opacity:.9;}
+.rm-tree.t3{right:3%;height:58%;}
 
-/* 감독관 관측창 — 식탁 정면, 소실점 자리에 박혀 있다.
-   검사 예고는 이 안의 모션 하나뿐이라 시선이 늘 닿는 한가운데에 둔다. */
+/* 진행자 무대 — 동산 위 나무 단상. 돌아보는 모션이 유일한 예고라
+   시선이 늘 닿는 한가운데(식탁 정면)에 둔다. */
 .ov-window{
   position:absolute;left:50%;top:6%;transform:translateX(-50%);
-  width:clamp(88px, 32%, 168px);height:clamp(46px, 56%, 88px);z-index:6;overflow:hidden;
-  border:1px solid var(--line-2);border-radius:2px;
-  background:linear-gradient(180deg,#0A0D0F 0%,#12171A 60%,#0C1012 100%);
-  box-shadow:inset 0 -8px 16px rgba(0,0,0,.6), 0 0 0 3px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.6);
+  width:clamp(88px, 32%, 168px);height:clamp(46px, 74%, 92px);z-index:6;overflow:visible;
+  border:2px solid #7C5533;border-radius:4px 4px 2px 2px;
+  background:linear-gradient(180deg, rgba(255,252,232,.42) 0%, rgba(255,246,206,.16) 58%, rgba(120,150,110,.14) 100%);
+  box-shadow:0 6px 14px rgba(30,60,26,.34);
   transition:box-shadow .16s, border-color .16s;
 }
-.ov-window .ov-mnq{
-  position:absolute;left:50%;top:4px;
-  width:var(--ov-w);height:calc(var(--ov-w) * 1.23);
-  transform-origin:50% 50%;margin-left:calc(var(--ov-w) / -2);
+.ov-window::after{                      /* 단상 바닥 널 */
+  content:'';position:absolute;left:-6%;right:-6%;bottom:-7px;height:8px;border-radius:2px;
+  background:linear-gradient(180deg,var(--gr-wood-hi),var(--gr-wood-lo));
+  box-shadow:0 3px 6px rgba(30,60,26,.4);
 }
-.ov-glass{
-  position:absolute;inset:0;pointer-events:none;
-  background:
-    linear-gradient(105deg, rgba(255,255,255,.07) 0 22%, transparent 22% 46%, rgba(255,255,255,.045) 46% 58%, transparent 58%),
-    repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 2px, transparent 2px 4px);
+.ov-window .ov-mnq{
+  position:absolute;left:50%;bottom:2px;
+  width:var(--ov-w);height:calc(var(--ov-w) * 1.23);
+  transform-origin:50% 100%;margin-left:calc(var(--ov-w) / -2);
+}
+.ov-glass{                              /* 단상 뒤 현수막 결 */
+  position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 6px, transparent 6px 13px);
 }
 .ov-label{
-  position:absolute;left:5px;bottom:5px;font-size:7px;letter-spacing:.16em;color:var(--muted);
+  position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
+  padding:2px 8px;border-radius:2px;white-space:nowrap;
+  font-size:7.5px;letter-spacing:.16em;color:#F6EBD6;
+  background:linear-gradient(180deg,#7C5533,#553A1E);
+  border:1px solid #4A331C;box-shadow:0 2px 5px rgba(24,48,20,.45);
 }
-.ov-window.turning{border-color:var(--amber);box-shadow:inset 0 0 26px rgba(255,176,32,.28), 0 0 22px rgba(255,176,32,.35);}
-.ov-window.watching{border-color:var(--red);box-shadow:inset 0 0 30px rgba(255,74,61,.34), 0 0 26px rgba(255,74,61,.42);}
+.ov-window.turning{border-color:var(--amber);box-shadow:0 0 22px rgba(255,176,32,.55), 0 6px 14px rgba(30,60,26,.34);}
+.ov-window.watching{border-color:var(--red);box-shadow:0 0 26px rgba(255,74,61,.62), 0 6px 14px rgba(30,60,26,.34);}
 /* 예고 띠 — 남은 시간이 줄어든다. 이게 유일한 경고다. */
 .tell{position:absolute;left:0;right:0;bottom:0;height:4px;opacity:0;transition:opacity .1s;}
 .tell i{display:block;height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0);
   box-shadow:0 0 12px rgba(255,176,32,.7);}
 
-/* 바닥 — 식탁 아래로 깔린다 */
+/* 잔디 — 식탁 아래로 깔린다 */
 .rm-floor{
-  position:absolute;left:0;right:0;top:26%;bottom:0;z-index:0;
+  position:absolute;left:0;right:0;top:30%;bottom:0;z-index:0;overflow:hidden;
   background:
-    radial-gradient(70% 46% at 50% 0%, rgba(255,196,120,.07), transparent 70%),
-    linear-gradient(180deg,#1A1E18 0%, #101310 52%, #080A08 100%);
+    radial-gradient(64% 44% at 50% 0%, rgba(255,246,200,.24), transparent 68%),
+    repeating-linear-gradient(84deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--gr-grass) 0%, #4E7C3B 46%, var(--gr-grass-lo) 100%);
 }
+/* 들꽃 */
+.bloom{position:absolute;width:5px;height:5px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.5);}
+.bloom.b0{background:#F2E36A;}
+.bloom.b1{background:#EE8FB4;}
+.bloom.b2{background:#FFFFFF;}
 
-/* 천장 조명 — 식탁 위에 하나 걸려 있다 */
+/* 햇살 — 식탁 위로 떨어진다 */
 .room-lamp{
-  position:absolute;left:50%;top:12%;transform:translateX(-50%);
-  width:74%;height:64%;pointer-events:none;z-index:1;
-  background:radial-gradient(ellipse at 50% 0%, rgba(255,206,132,.19), rgba(255,188,98,.055) 44%, transparent 74%);
+  position:absolute;left:50%;top:16%;transform:translateX(-50%);
+  width:78%;height:64%;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,248,210,.30), rgba(255,240,180,.09) 46%, transparent 76%);
 }
 
 /* ---------- 긴 식탁 (사다리꼴 · 1점 투시) ---------- */
@@ -512,25 +524,22 @@ b{color:var(--amber);font-weight:700;}
   clip-path:polygon(var(--far-l) var(--top-far), var(--far-r) var(--top-far),
                     var(--near-r) var(--top-near), var(--near-l) var(--top-near));
   background:
-    radial-gradient(46% 54% at 50% 32%, rgba(255,222,164,.34) 0%, rgba(255,208,140,.12) 46%, transparent 78%),
-    radial-gradient(22% 30% at 22% 74%, rgba(0,0,0,.34), transparent 70%),
-    radial-gradient(22% 30% at 78% 76%, rgba(0,0,0,.34), transparent 70%),
-    linear-gradient(180deg,#2F332A 0%, #474939 24%, #55523E 54%, #3C3A2E 82%, #232419 100%);
+    radial-gradient(48% 40% at 50% 24%, rgba(255,250,214,.36) 0%, transparent 76%),
+    linear-gradient(180deg, #DDB584 0%, var(--gr-wood) 24%, #B88954 58%, #96693C 84%, #74502B 100%);
 }
-/* 상판 결 — 긁힌 자국이 원근을 만든다 */
 .tbl-surface::after{
   content:'';position:absolute;inset:0;
   background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 18px),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 22px);
-  opacity:.7;
+    repeating-linear-gradient(90deg, rgba(90,58,28,.30) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 30px);
+  opacity:.6;
 }
 /* 식탁 앞 모서리의 두께 — 여기서부터 아래는 그늘진 앞바닥이다 */
 .tbl-side{
   position:absolute;left:0;right:0;top:100%;height:14%;pointer-events:none;
   clip-path:polygon(var(--near-l) 0, var(--near-r) 0, calc(var(--near-r) - 4%) 100%, calc(var(--near-l) + 4%) 100%);
-  background:linear-gradient(180deg,#4A4B3D 0 6%, #2A2C22 22%, #0B0D09 100%);
-  box-shadow:0 12px 26px rgba(0,0,0,.78);
+  background:linear-gradient(180deg,#C79A66 0 8%, #8B6238 30%, #4E351B 100%);
+  box-shadow:0 12px 26px rgba(24,48,20,.6);
 }
 .tbl-top{position:absolute;inset:0;}
 .tbl-sheen{
@@ -538,23 +547,23 @@ b{color:var(--amber);font-weight:700;}
   background:linear-gradient(180deg, rgba(255,255,255,.10), transparent);
   pointer-events:none;
 }
-.tbl-tag{
+.tbl-tag{display:none;
   position:absolute;left:50%;bottom:2%;transform:translateX(-50%);
   font-size:6.5px;letter-spacing:.2em;color:rgba(255,255,255,.20);white-space:nowrap;
 }
 
 /* ---------- 식탁 소품 (통조림 · 포크) ---------- */
 .prop{position:absolute;transform:translate(-50%,-50%) scale(var(--s,1));z-index:3;pointer-events:none;}
-.prop-can{
-  width:clamp(9px, 2.6vw, 13px);height:clamp(13px, 3.7vw, 19px);border-radius:1px;
-  background:linear-gradient(90deg,#2C3327 0%, var(--rm-can) 44%, #39422F 100%);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 2px 4px rgba(0,0,0,.6);
+.prop-cup{
+  width:clamp(9px, 2.6vw, 13px);height:clamp(11px, 3.2vw, 16px);border-radius:1px 1px 3px 3px;
+  background:linear-gradient(90deg,#8C6540 0%, var(--gr-wood-hi) 42%, #7C5533 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3), 0 2px 4px rgba(40,60,30,.5);
 }
-.prop-can b{position:absolute;left:0;right:0;top:34%;height:30%;background:var(--rm-label);opacity:.72;}
+.prop-cup b{position:absolute;left:0;right:0;top:26%;height:22%;background:#6B4A2C;opacity:.5;}
 .prop-fork{
   width:clamp(12px, 3.4vw, 17px);height:2px;border-radius:1px;
-  background:linear-gradient(90deg,#9AA0A4,#5C6367);
-  box-shadow:0 1px 2px rgba(0,0,0,.6);
+  background:linear-gradient(90deg,#C9CDD0,#7C8388);
+  box-shadow:0 1px 2px rgba(40,60,30,.55);
   transform:translate(-50%,-50%) scale(var(--s,1)) rotate(-16deg);
 }
 
@@ -562,19 +571,27 @@ b{color:var(--amber);font-weight:700;}
 /* 좌표는 상판(.tbl-top) 기준이다 — 방 기준으로 두면 식탁을 옮길 때마다 어긋난다 */
 .dish{
   position:absolute;width:20%;height:17%;border-radius:50%;z-index:4;
-  background:radial-gradient(ellipse at 50% 30%, #EFEBDE 0%, var(--rm-plate) 46%, #8E8A7C 100%);
-  border:1px solid #6A665D;
+  background:radial-gradient(ellipse at 50% 30%, #FBF9F1 0%, var(--gr-plate) 46%, #B5AE99 100%);
+  border:1px solid #8E876F;
   box-shadow:inset 0 -2px 4px rgba(0,0,0,.32), 0 3px 6px rgba(0,0,0,.6);
 }
 /* 접시 안쪽 우묵한 면 — 콩이 여기 담긴다 */
 .dish u{
   position:absolute;inset:16% 14%;border-radius:50%;
-  background:radial-gradient(ellipse at 50% 34%, #C9C4B4, #A6A192);
+  background:radial-gradient(ellipse at 50% 34%, #E3DECB, #C3BCA2);
 }
+/* 열매 — 접시에 담긴 목표물. 둥글고 붉게, 위쪽에 반사광 하나. */
 .dish i{
-  position:absolute;width:14%;height:22%;border-radius:50% 50% 45% 45%;
-  background:linear-gradient(180deg, #A6D667, var(--rm-pea) 55%, #4C7A32);
-  box-shadow:0 1px 1px rgba(0,0,0,.5);
+  position:absolute;width:15%;height:23%;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #FF8E7E 0%, var(--gr-berry) 46%, #942019 100%);
+  box-shadow:0 1px 2px rgba(60,20,16,.55);
+}
+.dish i::after{                          /* 꼭지 */
+  content:'';position:absolute;left:38%;top:-16%;width:24%;height:26%;border-radius:1px;
+  background:#4E7C33;transform:rotate(-18deg);
+}
+.dish i:nth-of-type(2),.dish i:nth-of-type(5){
+  background:radial-gradient(circle at 34% 28%, #C88FDC 0%, var(--gr-berry2) 48%, #5B2C6E 100%);
 }
 .dish i:nth-of-type(1){left:24%;top:26%;}
 .dish i:nth-of-type(2){left:46%;top:18%;}

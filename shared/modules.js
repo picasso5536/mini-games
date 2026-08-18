@@ -10,13 +10,15 @@ import { ForgeCore } from './forge-core.js';
 
 export const MODULES = {
   bean: {
-    id: 'bean', code: 'M-01', name: '몰래 콩 먹기', en: 'TABLE MANNERS',
-    emoji: '🫘', ready: true, duration: 45000,
-    tagline: '감독관이 볼 때 멈춰라',
+    /* id 는 'bean' 그대로다 — 서버·프로토콜·저장된 시퀀스가 이 문자열을 쓴다.
+       바뀐 것은 표기(콩 → 열매)와 그림뿐이다. */
+    id: 'bean', code: 'M-01', name: '몰래 열매 먹기', en: 'TABLE MANNERS',
+    emoji: '🍒', ready: true, duration: 45000,
+    tagline: '진행자가 볼 때 멈춰라',
     rules: [
-      '<b>콩 집기</b>를 연타해 포크에 콩을 모은다 (최대 5)',
-      '<b>먹기</b>로 포크의 콩을 전부 섭취 — 콩 1개당 10점',
-      '감독관이 검사하는 순간 <b>동작 중이면 탈락</b>',
+      '<b>열매 집기</b>를 연타해 포크에 열매를 모은다 (최대 5)',
+      '<b>먹기</b>로 포크의 열매를 전부 섭취 — 열매 1개당 10점',
+      '진행자가 돌아보는 순간 <b>동작 중이면 탈락</b>',
       '<b>돌아보는 짧은 모션</b>이 유일한 예고 · 갈수록 짧아진다',
     ],
     create: opts => new BeanCore(opts),

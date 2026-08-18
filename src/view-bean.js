@@ -1,8 +1,8 @@
 /* ============================================================
- * M-01 몰래 콩 먹기 — 뷰 (서버 스냅샷을 그리기만 한다)
+ * M-01 몰래 열매 먹기 — 뷰 (서버 스냅샷을 그리기만 한다)
  *
- * 하나의 식탁을 4명이 둘러앉고 네 명 모두 콩을 먹는다.
- * 감독관은 플레이어가 아니라 상단 관측창 뒤의 NPC 다.
+ * 하나의 식탁을 4명이 둘러앉고 네 명 모두 열매를 먹는다.
+ * 진행자는 플레이어가 아니라 동산 위 무대에 선 펭귄이다.
  *
  * 화면에 구호 문구는 띄우지 않는다. 검사가 온다는 것을 알리는 신호는
  * **감독관이 돌아보는 짧은 모션 하나뿐**이고, 그 길이는 라운드가 갈수록 짧아진다.
@@ -39,17 +39,17 @@ const FACING = s => (s.endsWith('L') ? 'r' : 'l');
 /* 식탁에 얹는 소품 — 통조림과 포크. 좌표는 상판(.tbl-top) 기준 % 다.
    d 는 깊이(0 = 먼 쪽, 1 = 가까운 쪽) — 원근에 맞춰 크기를 준다. */
 const PROPS = [
-  { k: 'can',  x: 50, y:  8, d: .06 },
-  { k: 'can',  x: 44, y: 20, d: .16 },
+  { k: 'cup',  x: 50, y:  8, d: .06 },
+  { k: 'cup',  x: 44, y: 20, d: .16 },
   { k: 'fork', x: 57, y: 22, d: .18 },
-  { k: 'can',  x: 39, y: 32, d: .28 },
-  { k: 'can',  x: 61, y: 36, d: .32 },
+  { k: 'cup',  x: 39, y: 32, d: .28 },
+  { k: 'cup',  x: 61, y: 36, d: .32 },
   { k: 'fork', x: 33, y: 44, d: .40 },
-  { k: 'can',  x: 52, y: 48, d: .44 },
-  { k: 'can',  x: 68, y: 54, d: .50 },
+  { k: 'cup',  x: 52, y: 48, d: .44 },
+  { k: 'cup',  x: 68, y: 54, d: .50 },
   { k: 'fork', x: 44, y: 66, d: .62 },
-  { k: 'can',  x: 50, y: 74, d: .70 },
-  { k: 'can',  x: 22, y: 82, d: .78 },
+  { k: 'cup',  x: 50, y: 74, d: .70 },
+  { k: 'cup',  x: 22, y: 82, d: .78 },
   { k: 'fork', x: 78, y: 88, d: .84 },
 ];
 
@@ -77,15 +77,19 @@ class BeanView extends ViewBase {
   buildRoom() {
     const room = el('div', 'bean-room');
     room.innerHTML = `
-      <div class="rm-wall">
-        <div class="rm-shelf s1"></div>
-        <div class="rm-shelf s2"></div>
-        <div class="rm-cone"></div>
-        <div class="rm-bunk"></div>
+      <div class="rm-sky">
+        <div class="rm-sun"></div>
+        <div class="rm-cloud c1"></div>
+        <div class="rm-cloud c2"></div>
+        <div class="rm-hill h1"></div>
+        <div class="rm-hill h2"></div>
+        <div class="rm-tree t1"></div>
+        <div class="rm-tree t2"></div>
+        <div class="rm-tree t3"></div>
         <div class="ov-window">
           <svg class="mnq ov-mnq away"></svg>
           <div class="ov-glass"></div>
-          <div class="ov-label">감독관 · OVERSEER</div>
+          <div class="ov-label">진행자 · HOST</div>
           <div class="tell"><i></i></div>
         </div>
       </div>
@@ -107,7 +111,7 @@ class BeanView extends ViewBase {
       tellBar: $('.tell i', room),
     });
     paintHost(this.ui.ovMnq, 0);                   /* 진행자는 펭퀸 — 피험자가 아니다 */
-    fillShelves(room);
+    fillMeadow(room);
 
     /* 접시·소품·먼 좌석은 "식탁의 자식" 이다.
        방 기준 퍼센트로 두면 화면 비율이 달라질 때마다 식탁과 어긋난다
@@ -127,7 +131,7 @@ class BeanView extends ViewBase {
     return room;
   }
 
-  /* 배급 접시 — 각자 앞에 하나씩 놓인다 (콩을 집는 목표 지점) */
+  /* 배급 접시 — 각자 앞에 하나씩 놓인다 (열매를 집는 목표 지점) */
   buildDish(slot) {
     const d = el('div', 'dish dish-' + slot);
     d.innerHTML = '<u></u><i></i><i></i><i></i><i></i><i></i><i></i>';
@@ -179,7 +183,7 @@ class BeanView extends ViewBase {
         <div class="mypt">0</div>
       </div>
       <div class="btnrow">
-        <button class="act-btn pick"><span class="cap">콩 집기</span><span class="sub">PICK</span><i class="cool"></i></button>
+        <button class="act-btn pick"><span class="cap">열매 집기</span><span class="sub">PICK</span><i class="cool"></i></button>
         <button class="act-btn eat"><span class="cap">먹 기</span><span class="sub">EAT</span><i class="cool"></i></button>
       </div>`;
     const cover = el('div', 'dead-cover', '적발 · 탈락<small>SUBJECT DISQUALIFIED</small>');
@@ -289,7 +293,7 @@ class BeanView extends ViewBase {
     }
     u.root.classList.toggle('acting', !!type);
     u.root.classList.toggle('act-eat', type === 'eat');
-    /* 먹기는 포크의 콩을 "전부" 한 번에 섭취하는 동작이다.
+    /* 먹기는 포크의 열매를 "전부" 한 번에 섭취하는 동작이다.
        하나씩 줄어드는 것처럼 보이면 규칙을 잘못 읽게 되므로,
        동작 내내 그대로 두었다가 끝나는 순간 통째로 비운다(서버가 fork 를 0 으로 준다). */
     return fork;
@@ -382,23 +386,28 @@ function buildProp({ k, x, y, d }) {
   n.style.left = x + '%';
   n.style.top = y + '%';
   n.style.setProperty('--s', (0.62 + 0.38 * d).toFixed(3));
-  if (k === 'can') n.innerHTML = '<b></b>';
+  if (k === 'cup') n.innerHTML = '<b></b>';
   return n;
 }
 
-/* 뒷벽 배급 선반 — 통조림을 줄지어 채운다. 배경 소품이라 규칙과 무관하다. */
-function fillShelves(room) {
-  $$('.rm-shelf', room).forEach((sh, row) => {
-    const n = row === 0 ? 9 : 7;
-    for (let i = 0; i < n; i++) {
-      const c = el('i');
-      c.style.setProperty('--h', (58 + ((i * 37 + row * 13) % 34)) + '%');
-      sh.appendChild(c);
-    }
+/* 들꽃 — 잔디밭에 흩뿌린다. 배경 소품이라 규칙과 무관하다.
+   좌표는 고정값이다. 매번 무작위로 뿌리면 라운드마다 배경이 튀어 산만하다. */
+const FLOWERS = [
+  [6, 12], [17, 34], [31, 8], [44, 26], [58, 14], [72, 36], [86, 10], [94, 30],
+  [11, 62], [23, 84], [38, 70], [52, 92], [64, 76], [79, 88], [91, 66], [3, 46],
+];
+function fillMeadow(room) {
+  const g = $('.rm-floor', room);
+  if (!g) return;
+  FLOWERS.forEach(([x, y], i) => {
+    const f = el('i', 'bloom b' + (i % 3));
+    f.style.left = x + '%';
+    f.style.top = y + '%';
+    g.appendChild(f);
   });
 }
 
-/* 포크에 찍힌 콩 개수 표시 */
+/* 포크에 찍힌 열매 개수 표시 */
 function fillPips(row, n) {
   if (!row) return;
   row.innerHTML = '';
