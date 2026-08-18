@@ -319,20 +319,6 @@ b{color:var(--amber);font-weight:700;}
 
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;}
 
-/* 감독관 유닛 */
-.overseer{position:relative;padding:9px 11px;display:flex;gap:11px;align-items:center;flex:none;
-  transition:border-color .15s, box-shadow .15s;}
-.overseer .mnq{width:50px;height:62px;flex:none;}
-.ov-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
-.ov-top{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);}
-.ov-top b{font-size:13px;}
-.ov-score{margin-left:auto;font-family:'Share Tech Mono',var(--mono);color:var(--amber);font-size:13px;}
-.ov-state{font-size:10px;letter-spacing:.12em;color:var(--muted);display:flex;align-items:center;gap:6px;}
-.overseer.turning{border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim), 0 0 22px rgba(255,176,32,.16);}
-.overseer.watching{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 30px rgba(255,74,61,.26);}
-.overseer.watching .ticker{color:var(--red);}
-.overseer.watching .ov-state{color:var(--red);}
-
 /* 시험대 */
 .table-area{
   position:relative;flex:1.5 1 0;min-height:170px;padding:11px 9px 20px;border-radius:var(--r);
@@ -353,19 +339,6 @@ b{color:var(--amber);font-weight:700;}
   background:radial-gradient(ellipse at 50% 0%, rgba(255,200,120,.20), transparent 70%);
 }
 .table-tag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:8.5px;letter-spacing:.24em;color:var(--muted);}
-.table-center{
-  position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);
-  text-align:center;font-size:9.5px;letter-spacing:.16em;color:var(--muted);
-}
-.table-center .pot{
-  font-size:40px;filter:grayscale(.4) brightness(.9) drop-shadow(0 6px 10px rgba(0,0,0,.7));
-  display:block;margin-bottom:6px;
-}
-.table-center::after{
-  content:'';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);
-  width:150px;height:70px;border-radius:50%;z-index:-1;
-  background:radial-gradient(ellipse,rgba(255,200,120,.13),transparent 70%);
-}
 .near-seat{
   position:absolute;left:50%;bottom:32px;transform:translateX(-50%);
   width:76%;padding-top:9px;text-align:center;
@@ -396,65 +369,206 @@ b{color:var(--amber);font-weight:700;}
 .subj .sc{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);}
 .subj.moving{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 18px rgba(255,74,61,.28);}
 .subj.out{opacity:.4;filter:grayscale(1);}
-.motion{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:3px;font-size:7.5px;letter-spacing:.08em;color:var(--muted);}
-.subj.moving .motion{color:var(--red);}
 
-/* 트레이 */
-.tray{
-  position:relative;width:100%;max-width:86px;aspect-ratio:1.5;border-radius:4px;
-  background:linear-gradient(180deg,#3A4247,#242A2E 60%,#1A1F22);
-  border:1px solid #454E53;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 2px 4px rgba(0,0,0,.6);
+/* ============================================================
+   M-01 몰래 콩 먹기 — 하나의 식탁을 4명이 둘러앉는다
+   화면을 나누지 않는다. 누가 지금 손을 움직이는지가 이 게임의 전부라
+   네 사람의 동작이 같은 화면에 동시에 보여야 한다.
+   ============================================================ */
+.bean-stage{gap:6px;}
+
+/* 감독관 구호 표시기 */
+.ov-strip{
+  flex:none;display:flex;align-items:center;gap:8px;padding:7px 11px;
+  transition:border-color .15s, box-shadow .15s;
 }
-.tray .beans{position:absolute;inset:3px;}
-.tray .bean{
-  position:absolute;width:9px;height:11px;border-radius:50% 50% 45% 45%;
-  background:linear-gradient(180deg,#9AD07E,#5B8B48);
-  border:1px solid #3C6030;box-shadow:0 1px 2px rgba(0,0,0,.5);
-  transition:opacity .2s, transform .2s;
+.ov-strip .ov-who{font-size:10.5px;color:var(--ink-2);white-space:nowrap;}
+.ov-strip .ov-who b{font-size:12px;color:var(--ink);}
+.ov-strip .ticker{flex:1;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ov-strip .ov-pt{font-family:'Share Tech Mono',var(--mono);font-size:13px;color:var(--amber);}
+.ov-strip.turning{border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim), 0 0 20px rgba(255,176,32,.16);}
+.ov-strip.watching{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.26);}
+.ov-strip.watching .ticker{color:var(--red);}
+
+/* ---------- 식탁이 놓인 방 ---------- */
+.bean-room{
+  position:relative;flex:1 1 0;min-height:248px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(140% 62% at 50% -14%, rgba(255,186,80,.10) 0%, transparent 62%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 62px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 54px),
+    linear-gradient(180deg,#1B2024 0%, #14181B 46%, #0C0F11 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045), inset 0 -26px 40px rgba(0,0,0,.62);
+  transition:box-shadow .18s;
 }
-.tray .bean.gone{opacity:0;transform:scale(.3) translateY(-10px);}
+.bean-room.watching{box-shadow:inset 0 1px 0 rgba(255,255,255,.045), inset 0 0 60px rgba(255,74,61,.16), inset 0 -26px 40px rgba(0,0,0,.62);}
 
-/* 포크 게이지 */
-.fork-row{display:flex;gap:3px;height:11px;align-items:center;}
-.fork-cell{width:9px;height:11px;border-radius:1px;background:#0C0F10;border:1px solid var(--line-2);transition:.12s;}
-.fork-cell.on{background:linear-gradient(180deg,#9AD07E,#5B8B48);border-color:#3C6030;box-shadow:0 0 6px rgba(120,200,110,.45);}
+/* 천장 조명 */
+.room-lamp{
+  position:absolute;left:50%;top:-12%;transform:translateX(-50%);
+  width:62%;height:52%;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,205,130,.20), rgba(255,190,100,.06) 45%, transparent 72%);
+}
 
-/* 내 콘솔 */
-.console{position:relative;flex:1 1 0;padding:12px;display:flex;gap:9px;align-items:stretch;min-height:132px;max-height:230px;}
-.console.moving{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.22);}
-.big-btn{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  padding:10px 6px;border-radius:4px;
+/* ---------- 타원 식탁 ---------- */
+.tbl{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:80%;height:46%;z-index:2;}
+.tbl-side{
+  position:absolute;left:1.5%;right:1.5%;top:12%;height:100%;border-radius:50%;
+  background:linear-gradient(180deg,#191E21,#0A0D0E);
+  box-shadow:0 10px 22px rgba(0,0,0,.66);
+}
+.tbl-top{
+  position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(60% 52% at 50% 30%, rgba(255,214,150,.16) 0%, transparent 68%),
+    linear-gradient(180deg,#4A5257 0%, #383F44 34%, #262C30 72%, #1B2023 100%);
+  border:1px solid #565F65;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.16),
+    inset 0 -12px 22px rgba(0,0,0,.5),
+    0 4px 0 #0E1113;
+}
+.tbl-sheen{
+  position:absolute;left:8%;right:8%;top:7%;height:34%;border-radius:50%;
+  background:linear-gradient(180deg, rgba(255,255,255,.11), transparent);
+  pointer-events:none;
+}
+.tbl-tag{
+  position:absolute;left:50%;bottom:9%;transform:translateX(-50%);
+  font-size:7.5px;letter-spacing:.22em;color:rgba(255,255,255,.22);white-space:nowrap;
+}
+
+/* ---------- 배급 접시 ---------- */
+.dish{
+  position:absolute;width:21%;height:13%;border-radius:50%;z-index:3;
+  background:radial-gradient(ellipse at 50% 34%, #E6E2D8 0%, #BDB8AC 52%, #8C887E 100%);
+  border:1px solid #6E6A62;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 2px 5px rgba(0,0,0,.55);
+}
+.dish i{
+  position:absolute;width:15%;height:26%;border-radius:50% 50% 45% 45%;
+  background:linear-gradient(180deg,#8FC873,#4F7E3E);
+  box-shadow:0 1px 1px rgba(0,0,0,.45);
+}
+.dish i:nth-child(1){left:22%;top:24%;}
+.dish i:nth-child(2){left:46%;top:16%;}
+.dish i:nth-child(3){left:68%;top:30%;}
+.dish i:nth-child(4){left:30%;top:52%;}
+.dish i:nth-child(5){left:56%;top:56%;}
+.dish i:nth-child(6){left:44%;top:38%;}
+.dish.hit{animation:dishHit .34s ease-out;}
+@keyframes dishHit{
+  0%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 0 rgba(255,176,32,.55);}
+  40%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 5px rgba(255,176,32,.32);}
+  100%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 9px rgba(255,176,32,0);}
+}
+.dish-far  {left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);}
+.dish-left {left:29%;top:53%;transform:translate(-50%,-50%);}
+.dish-right{left:71%;top:53%;transform:translate(-50%,-50%);}
+.dish-near {left:50%;top:74%;transform:translate(-50%,-50%) scale(1.1);}
+
+/* ---------- 좌석 ---------- */
+.seat{
+  position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:78px;transition:filter .3s, opacity .3s;
+}
+.seat .fig{position:relative;}
+.seat .mnq{width:46px;height:58px;}
+.seat .plaque{
+  display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:2px;
+  background:rgba(8,10,11,.82);border:1px solid var(--line);max-width:100%;
+  transition:border-color .12s, box-shadow .12s;
+}
+.seat .nm{font-size:9.5px;color:var(--ink-2);max-width:42px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.seat .no{font-size:7.5px;letter-spacing:.1em;color:var(--muted);white-space:nowrap;}
+.seat .pt{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);line-height:1;}
+.seat .pips{gap:2px;}
+.seat .pip{width:7px;height:9px;}
+.seat .stamp{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-14deg);
+  font-size:13px;letter-spacing:.1em;color:var(--red);border:2px solid var(--red);
+  padding:1px 6px;border-radius:2px;opacity:0;transition:opacity .25s;white-space:nowrap;
+  background:rgba(10,6,6,.6);
+}
+.seat.out{opacity:.42;filter:grayscale(1);}
+.seat.out .stamp{opacity:1;}
+
+/* 동작 중 — 이 게임에서 제일 중요한 신호라 좌석 전체가 붉게 선다 */
+.seat.acting .fig::after{
+  content:'';position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  width:76px;height:76px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(255,74,61,.30), transparent 68%);
+  animation:actPulse .5s ease-out infinite alternate;
+}
+@keyframes actPulse{from{opacity:.5;}to{opacity:1;}}
+.seat.acting .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.35);}
+.seat.act-eat .fig::after{background:radial-gradient(circle, rgba(255,176,32,.30), transparent 68%);}
+.seat.act-eat .plaque{border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,32,.3);}
+
+.seat-far  {left:50%;top:1%;transform:translateX(-50%) scale(.84);z-index:1;}
+.seat-left {left:1%;top:40%;transform:scale(.95);z-index:4;}
+.seat-right{right:1%;top:40%;transform:scale(.95);z-index:4;}
+.seat-near {left:50%;bottom:1%;transform:translateX(-50%) scale(1.14);z-index:5;}
+.seat-near .mnq{width:52px;height:64px;}
+.seat.is-seeker.watching .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.4);}
+.seat.is-seeker.turning .plaque{border-color:var(--amber-dim);}
+.seat.is-me .plaque{border-color:var(--amber-dim);}
+
+/* 좌석의 마네킨은 JS 가 매 프레임 자세를 준다 — 전환 효과가 있으면 서버 판정과 어긋난다 */
+.seat .mnq .limb,.seat .mnq .torso,.seat .mnq .head{transition:none;}
+.seat .mnq .torso{transform-origin:50% 92%;}
+.seat .mnq .head{transform-origin:50% 46%;}
+
+/* ---------- 포크 게이지 ---------- */
+.pips{display:flex;gap:3px;align-items:center;}
+.pip{width:9px;height:11px;border-radius:1px;background:#0C0F10;border:1px solid var(--line-2);transition:background .1s, box-shadow .1s;}
+.pip.on{background:linear-gradient(180deg,#9AD07E,#5B8B48);border-color:#3C6030;box-shadow:0 0 6px rgba(120,200,110,.45);}
+.pips.big .pip{width:14px;height:17px;border-radius:2px;}
+
+/* ---------- 내 콘솔 ---------- */
+.bean-console{
+  position:relative;flex:none;padding:9px 10px calc(10px + var(--safe-b));
+  display:flex;flex-direction:column;gap:8px;
+  transition:border-color .12s, box-shadow .12s;
+}
+.bean-console.moving{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 22px rgba(255,74,61,.2);}
+.myrow{display:flex;align-items:center;gap:10px;}
+.mystate{
+  font-size:9.5px;letter-spacing:.12em;padding:3px 8px;border-radius:2px;
+  background:#0C0F10;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap;
+}
+.mystate.move{color:#1A0906;background:var(--red);border-color:var(--red);animation:ledBlink .4s steps(1) infinite;}
+.mystate.dead{color:var(--muted);}
+.mypt{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:20px;color:var(--amber);text-shadow:0 0 12px rgba(255,176,32,.4);}
+.btnrow{display:flex;gap:9px;}
+.act-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:15px 8px;border-radius:4px;
   background:linear-gradient(180deg,#2C3337,#191E21 65%,#101416);
   border:1px solid var(--line-2);
   box-shadow:0 4px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.08);
-  transition:transform .05s, box-shadow .05s;
+  transition:transform .05s, box-shadow .05s, opacity .12s;
 }
-.big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
-.big-btn .cap{font-size:12px;letter-spacing:.1em;color:var(--ink-2);}
-.big-btn .sub{font-size:8.5px;letter-spacing:.14em;color:var(--muted);}
-.big-btn.eat{border-color:#4A3C1B;background:linear-gradient(180deg,#38301F,#221D14 65%,#14110C);}
-.big-btn .mnq{width:50px;height:62px;}
-.console-mid{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
-.my-score{font-family:'Share Tech Mono',var(--mono);font-size:22px;color:var(--amber);text-shadow:0 0 12px rgba(255,176,32,.4);}
-.my-state{
-  font-size:9px;letter-spacing:.12em;padding:3px 7px;border-radius:2px;
-  background:#0C0F10;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap;
-}
-.my-state.move{color:#1A0906;background:var(--red);border-color:var(--red);animation:ledBlink .4s steps(1) infinite;}
-.my-state.dead{color:var(--muted);}
+.act-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
+.act-btn:disabled{opacity:.4;box-shadow:0 4px 0 #05080A;}
+.act-btn .cap{font-size:15px;letter-spacing:.1em;color:var(--ink);}
+.act-btn .sub{font-size:8px;letter-spacing:.18em;color:var(--muted);}
+.act-btn.eat{border-color:#4A3C1B;background:linear-gradient(180deg,#38301F,#221D14 65%,#14110C);}
+.act-btn.eat .cap{color:var(--amber);}
+
+/* 감독관 콘솔 */
+.bean-console.seeker{gap:11px;padding:13px 12px calc(14px + var(--safe-b));}
+.scan-btn{width:100%;padding:20px 16px;border-radius:4px;font-size:16px;letter-spacing:.16em;font-weight:700;}
+.ov-hint{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.6;letter-spacing:.04em;}
+
+/* 탈락 커버 (M-01 · M-03 공용) */
 .dead-cover{
   position:absolute;inset:0;border-radius:var(--r);z-index:6;
   background:rgba(8,9,10,.88);display:grid;place-items:center;text-align:center;
   font-size:14px;letter-spacing:.14em;color:var(--red);
 }
 .dead-cover small{display:block;font-size:9.5px;color:var(--muted);margin-top:5px;letter-spacing:.14em;}
-
-/* 감독관 콘솔 */
-.ov-console{flex:1 1 0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:11px;justify-content:center;min-height:120px;max-height:210px;}
-.scan-btn{width:100%;padding:22px 16px;border-radius:4px;font-size:16px;letter-spacing:.16em;font-weight:700;}
-.ov-hint{font-size:10px;color:var(--muted);text-align:center;line-height:1.6;letter-spacing:.05em;}
 
 /* 플로팅 수치 */
 .float{
