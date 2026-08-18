@@ -28,7 +28,13 @@ const PT_BEAN = 4, PT_SURVIVE = 40;
 /* ---- 감독관 난이도 곡선 (라운드 시작 → 종료) ----
    너무 쉬우면 아무도 안 걸려서 긴장이 없고, 너무 어려우면 초반에 전멸한다.
    시작은 넉넉하게, 끝은 빡빡하게 간다. */
-const AWAY_0 = [1000, 2100], AWAY_1 = [500, 1100];     // 등 돌리고 있는 시간
+/* 등 돌리고 있는 시간 — 평균만 정하고 실제 간격은 지수분포에서 뽑는다.
+   균등분포로 뽑으면 폭이 좁아 "이쯤이면 올 때가 됐다" 가 통하고,
+   평균이 매 턴 줄어드는 것까지 리듬으로 읽힌다.
+   지수분포는 메모리리스다 — 지금까지 안 왔다는 사실이 다음을 전혀 알려주지 않는다.
+   난이도는 평균으로만 조이고, 개별 타이밍은 끝까지 예측 불가능하게 둔다. */
+const AWAY_MEAN_0 = 1350, AWAY_MEAN_1 = 500;
+const AWAY_MIN = 420, AWAY_MAX = 4600;               // 즉시 연타·무한 대기 방지
 const TELL_0 = 700, TELL_1 = 300;                    // 검사 직전 경고 모션 (예고)
 const SCAN_0 = [900, 1400], SCAN_1 = [1300, 2100];   // 감시 지속 시간
 
@@ -108,7 +114,14 @@ class BeanCore extends GameCore {
     this.phase = 'away';
     this.awayStart = Math.max(t, this.t0);
     const k = this.ramp(this.awayStart);
-    this.awayDur = this.rnd(lerp(AWAY_0[0], AWAY_1[0], k), lerp(AWAY_0[1], AWAY_1[1], k));
+    /* 지수분포: -ln(U) * 평균. 표준편차가 평균과 같아 간격이 크게 흔들린다.
+       하한은 잘라내지 않고 더한다 — 잘라내면 그 값에 표본이 쌓여
+       "가장 흔한 간격" 이 생기고, 그게 다시 읽히는 리듬이 된다.
+       상한은 드물게만 걸리므로 다시 뽑는다. */
+    const mean = lerp(AWAY_MEAN_0, AWAY_MEAN_1, k);
+    let d, guard = 0;
+    do { d = AWAY_MIN - Math.log(1 - this.rng()) * mean; } while (d > AWAY_MAX && guard++ < 8);
+    this.awayDur = Math.min(d, AWAY_MAX);
     this.tellDur = lerp(TELL_0, TELL_1, k);   // 이번 검사의 예고 길이
     this.phaseEnd = this.awayStart + this.awayDur;
   }
@@ -157,10 +170,10 @@ class BeanCore extends GameCore {
     const timeLeft = this.endAt - t;
     const wantEat = p.fork >= p.greed || p.fork >= MAX_FORK || (timeLeft < 4000 && p.fork > 0);
 
-    /* 오래 안 걸렸으면 슬슬 불안해진다 — 실력이 좋을수록 일찍 사린다 */
-    const waited = t - this.awayStart;
-    const nervous = waited / 900 * p.skill;
-    if (this.chance(clamp(nervous - 0.35, 0, 0.7))) return;
+    /* 오래 안 걸렸으면 슬슬 불안해진다. 지수분포에서는 사실 비합리적인 직감이지만
+       사람은 그렇게 느끼므로 봇도 그렇게 둔다 — 다만 예전보다 약하게. */
+    const nervous = (t - this.awayStart) / 1600 * p.skill;
+    if (this.chance(clamp(nervous - 0.30, 0, 0.45))) return;
 
     this.applyAction(p.id, wantEat ? 'eat' : 'stab', null, t, t);
   }
@@ -227,5 +240,5 @@ class BeanCore extends GameCore {
 
 export {
   BeanCore, MAX_FORK, STAB_MS, EAT_MS, PT_BEAN, PT_SURVIVE,
-  AWAY_0, AWAY_1, TELL_0, TELL_1, SCAN_0, SCAN_1,
+  AWAY_MEAN_0, AWAY_MEAN_1, AWAY_MIN, AWAY_MAX, TELL_0, TELL_1, SCAN_0, SCAN_1,
 };
