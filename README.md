@@ -452,6 +452,25 @@ location / {
 }
 ```
 
+### 연습 모드만 정적 호스팅
+
+`npm run build` 결과는 **의존성이 없는 단일 파일** `dist/index.html` 하나다.
+연습 모드(`btnSolo` → `LocalRoom`)는 코어를 브라우저 안에서 직접 돌리므로
+**서버 없이 이 파일만으로 완결된다** — 페이지를 열 때 WebSocket 을 붙지 않는다.
+
+따라서 연습 모드만 공개할 거라면 Node 상주 프로세스 없이 정적 호스팅으로 끝난다.
+
+```bash
+npm run build
+# dist/index.html 을 GitHub Pages · Netlify · S3 · 사내 웹서버 어디든 올린다
+```
+
+바깥으로 나가는 요청은 Google Fonts 하나뿐이고, 그마저 막혀도 대체 글꼴로 뜬다.
+
+이 방식의 한계는 하나다 — **방 코드로 붙는 실멀티는 안 된다.**
+`btnHost` · `btnJoin` 은 `wss://<페이지를 서빙한 호스트>` 로 붙으므로
+(`src/net.js` `serverURL()`) 위의 서버 배포가 있어야 동작한다.
+
 ### 지연 보정 (v0.6)
 
 입력을 **도착 시각이 아니라 "탭한 순간"으로 되감아** 판정한다.
