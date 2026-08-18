@@ -18,16 +18,18 @@ const STAB_MS = 150;
 /* 먹기 동작 시간. 포크에 든 콩이 많을수록 길어진다 — 한 번에 많이 먹는 대신
    그만큼 오래 노출되는 것이 이 게임의 트레이드오프다.
    다만 예고 모션(최소 260ms)에 비해 지나치게 길면 도박이 아니라 그냥 손해라
-   집기(150ms)를 줄인 비율에 맞춰 함께 줄였다. (5개 기준 1080 → 640ms) */
-const EAT_MS = n => 240 + 80 * n;
+   집기(150ms)를 줄인 비율에 맞춰 함께 줄였다. (5개 기준 1080 → 640 → 320ms) */
+const EAT_MS = n => 120 + 40 * n;
 const MAX_FORK = 5;
-const PT_BEAN = 10, PT_SURVIVE = 40;
+/* 먹기가 빨라져 섭취량이 두 배가 됐다. 콩 값을 낮춰 모듈 간 점수 범위를 맞춘다 —
+   최종 순위가 모듈 점수 합산이라 한 모듈만 커지면 나머지가 무의미해진다. */
+const PT_BEAN = 4, PT_SURVIVE = 40;
 
 /* ---- 감독관 난이도 곡선 (라운드 시작 → 종료) ----
    너무 쉬우면 아무도 안 걸려서 긴장이 없고, 너무 어려우면 초반에 전멸한다.
    시작은 넉넉하게, 끝은 빡빡하게 간다. */
-const AWAY_0 = [900, 1900], AWAY_1 = [450, 1000];    // 등 돌리고 있는 시간
-const TELL_0 = 520, TELL_1 = 220;                    // 검사 직전 경고 모션 (예고)
+const AWAY_0 = [1000, 2100], AWAY_1 = [500, 1100];     // 등 돌리고 있는 시간
+const TELL_0 = 700, TELL_1 = 300;                    // 검사 직전 경고 모션 (예고)
 const SCAN_0 = [900, 1400], SCAN_1 = [1300, 2100];   // 감시 지속 시간
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -135,25 +137,32 @@ class BeanCore extends GameCore {
     this.emit('catch', { p: p.id });
   }
 
-  /* ---------- 봇 ---------- */
+  /* ---------- 봇 ----------
+     사람과 같은 정보만 준다. 예전 봇은 감독관이 언제 돌아볼지(awayDur)를 알고 피했는데,
+     사람은 예고 모션밖에 못 본다. 그 차이 때문에 봇 기준 밸런스가 실제 체감과 어긋났다.
+     지금 봇은 (1) 등 돌린 동안 계속 손을 대고 (2) 예고를 본 뒤 반응 시간이 지나야 멈춘다. */
   botThink(p, t) {
     if (p.out || p.act || t < p.nextThink) return;
-    p.nextThink = t + this.rnd(70, 200);
-    if (this.phase !== 'away') return;
 
-    const trueLeft = (this.awayStart + this.awayDur) - t;
-    const err = 1 + this.rnd(-0.5, 0.35) * (1.15 - p.skill);
-    const felt = trueLeft * err;
+    if (this.phase === 'turning') {
+      /* 예고를 봤다 — 반응 시간 안에는 아직 손이 멈추지 않는다 */
+      const react = 110 + (1 - p.skill) * 260;
+      if (t - (this.phaseEnd - this.tellDur) >= react) return;
+    } else if (this.phase !== 'away') {
+      return;                                   // 감시 중에는 아무도 움직이지 않는다
+    }
+
+    p.nextThink = t + this.rnd(60, 170);
 
     const timeLeft = this.endAt - t;
-    const wantEat = p.fork >= p.greed || p.fork >= MAX_FORK || (timeLeft < 6000 && p.fork > 0);
-    const cost = wantEat ? EAT_MS(p.fork) : STAB_MS;
-    const margin = 50 + (1 - p.skill) * 180;
-    const impulse = this.chance(0.05 * (1.25 - p.skill));
+    const wantEat = p.fork >= p.greed || p.fork >= MAX_FORK || (timeLeft < 4000 && p.fork > 0);
 
-    if (impulse || felt > cost + this.tellDur * 0.5 + margin) {
-      this.applyAction(p.id, wantEat ? 'eat' : 'stab', null, t, t);
-    }
+    /* 오래 안 걸렸으면 슬슬 불안해진다 — 실력이 좋을수록 일찍 사린다 */
+    const waited = t - this.awayStart;
+    const nervous = waited / 900 * p.skill;
+    if (this.chance(clamp(nervous - 0.35, 0, 0.7))) return;
+
+    this.applyAction(p.id, wantEat ? 'eat' : 'stab', null, t, t);
   }
 
   /* ---------- 진행 ---------- */
