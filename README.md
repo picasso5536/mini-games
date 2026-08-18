@@ -60,6 +60,7 @@ VITE_SERVER_URL=wss://kong.example.com npm run build
 ├── vite.config.js       단일 파일(dist/index.html) 로 묶는 설정
 ├── package.json         빌드 도구 · 스크립트
 ├── shared/              ★ 규칙은 여기 한 벌만 존재 (서버 = 클라이언트, ESM)
+│   ├── protocol.js      와이어 프로토콜 버전 + 호환 판정
 │   ├── core-util.js     시드 RNG · GameCore 공통 뼈대 · MAX_REWIND
 │   ├── bean-core.js     M-01 규칙 (+ 밸런스 상수 export)
 │   ├── bomb-core.js     M-03 규칙
@@ -347,10 +348,11 @@ npx cap sync && npx cap open android
   가로모드 잠금, 화면 꺼짐 방지, 햅틱(`@capacitor/haptics` 로 `navigator.vibrate` 교체),
   사운드는 첫 터치 이후 재생(현재도 `SFX.init()` 이 첫 입력 때 호출됨).
 - 푸시/친구 초대 딥링크는 나중에.
-- **스토어에 올리기 전에 프로토콜 버전 협상을 넣을 것.** 웹은 새로고침하면 최신이지만
-  앱은 구버전 클라이언트가 최신 서버에 붙는다(심사·배포 지연 동안 공존한다).
-  `join` 에 버전을 실어 보내고 서버가 거부하거나 경고하는 장치가 없으면,
-  스냅샷 형식을 한 번 바꾸는 순간 구버전 앱이 조용히 오작동한다.
+- **프로토콜 버전 협상은 들어가 있다**(`shared/protocol.js`). 앱은 구버전 클라이언트가
+  최신 서버에 붙는 상황을 피할 수 없으므로(심사·배포 지연, 업데이트를 미루는 사용자),
+  접속 시점에 버전을 맞춰보고 어긋나면 "버전 불일치" 화면을 띄운다.
+  **와이어 형식을 바꿀 때 `PROTOCOL_VERSION` 을 올리는 것을 잊지 말 것** — 자세한 규칙은
+  `server/protocol.md` 참조. 배포는 **서버 먼저, 앱 나중** 순서다.
 
 ## 7. 밸런스 상수 (`shared/*-core.js` 상단)
 

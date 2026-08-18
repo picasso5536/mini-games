@@ -143,13 +143,30 @@ const App = {
       try { sessionStorage.setItem('kp', JSON.stringify({ code: r.code, token: r.token })); } catch (e) {}
       this.afterJoin();
     } catch (e) {
-      this.toast('연결 실패 · ' + (e.message || '서버를 확인하라'));
-      this.modal(`<div class="label">연결 실패</div><div class="hr"></div>
-        <div style="font-size:12px;line-height:1.7;color:var(--ink-2)">
-        서버에 닿지 못했다. 서버를 켠 뒤 다시 시도하거나,
-        <b>연습 모드</b>로 봇과 플레이할 수 있다.<br><br>
-        <span class="dim">서버 실행: <b>cd server && npm start</b></span></div>`);
+      if (e.code === 'client_old' || e.code === 'server_old') this.versionModal(e);
+      else {
+        this.toast('연결 실패 · ' + (e.message || '서버를 확인하라'));
+        this.modal(`<div class="label">연결 실패</div><div class="hr"></div>
+          <div style="font-size:12px;line-height:1.7;color:var(--ink-2)">
+          서버에 닿지 못했다. 서버를 켠 뒤 다시 시도하거나,
+          <b>연습 모드</b>로 봇과 플레이할 수 있다.<br><br>
+          <span class="dim">서버 실행: <b>npm start</b></span></div>`);
+      }
     } finally { this.connecting = false; }
+  },
+
+  /* 프로토콜 버전이 어긋난 경우 — "서버가 죽었나" 로 오해하지 않게 원인을 분명히 말한다.
+     앱은 새로고침으로 해결되지 않으므로 스토어 업데이트를 안내한다. */
+  versionModal(e) {
+    const old = e.code === 'client_old';
+    this.toast(old ? '클라이언트가 오래됐다' : '서버가 아직 갱신되지 않았다');
+    this.modal(`<div class="label">버전 불일치 · VERSION MISMATCH</div><div class="hr"></div>
+      <div style="font-size:12px;line-height:1.7;color:var(--ink-2)">
+      ${old
+        ? '이 클라이언트는 서버보다 <b>오래된 형식</b>을 쓴다.<br>앱이면 <b>스토어에서 업데이트</b>하고, 웹이면 <b>새로고침</b>하라.'
+        : '서버가 이 클라이언트보다 <b>오래된 형식</b>을 쓴다.<br>서버 배포가 끝나면 정상 접속된다.'}
+      <br><br>그동안 <b>연습 모드</b>는 서버 없이 그대로 된다.<br><br>
+      <span class="dim">클라이언트 v${e.clientVersion ?? '?'} · 서버 v${e.serverVersion ?? '?'}</span></div>`);
   },
 
   afterJoin() {

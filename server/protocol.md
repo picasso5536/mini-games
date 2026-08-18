@@ -7,13 +7,37 @@ WebSocket · JSON 한 줄 메시지. 모든 시각은 **서버 시계 기준 ms(
 서버 시각 ≈ 클라이언트 시각 + offset,   offset = s + rtt/2 - c
 ```
 
+## 프로토콜 버전 협상
+
+`shared/protocol.js` 에 **와이어 형식 전용 정수** `PROTOCOL_VERSION` 이 있다. 앱 버전(`0.6.0`)과 별개다 —
+밸런스·문구·화면을 아무리 고쳐도 메시지 형식이 그대로면 올리지 않는다.
+
+```
+클라 → create/join/rejoin { v: PROTOCOL_VERSION, ... }
+서버   checkVersion(v)
+         v < MIN_CLIENT        → err{code:'client_old'}   접속 거부
+         v > PROTOCOL_VERSION  → err{code:'server_old'}   접속 거부
+         그 사이               → 입장 허용
+```
+
+- `v` 가 아예 없으면 **0** 으로 본다(버전 개념이 없던 시절의 클라이언트).
+- 현재 값: `PROTOCOL_VERSION = 1`, `MIN_CLIENT = 1`.
+- 배포된 서버 값은 `GET /health` 의 `protocol` · `minClient` 로 확인한다.
+
+**올려야 하는 때** — 메시지 종류(`t`) 추가·삭제·의미 변경, `snap`/`ev` 의 필드 변경, `input` 페이로드 변경.
+
+**배포 순서는 서버가 먼저다.** 서버를 올려도 구버전 클라이언트가 `MIN_CLIENT` 이상이면 계속 붙는다.
+반대로 앱을 먼저 배포하면 그 사용자들이 `server_old` 로 막힌다.
+구버전을 더는 받아줄 수 없을 때만 `MIN_CLIENT` 를 올리는데, 이는 **그 이전 앱 사용자를 끊는다**는 뜻이라
+스토어 업데이트가 충분히 퍼진 뒤에 한다.
+
 ## 클라이언트 → 서버
 
 | t | 필드 | 설명 |
 |---|---|---|
-| `create` | `name`, `colorIdx` | 방 개설 후 입장 |
-| `join` | `code`, `name`, `colorIdx` | 방 코드로 입장 |
-| `rejoin` | `code`, `token` | 끊긴 세션 복귀 (90초 이내) |
+| `create` | `v`, `name`, `colorIdx` | 방 개설 후 입장 |
+| `join` | `v`, `code`, `name`, `colorIdx` | 방 코드로 입장 |
+| `rejoin` | `v`, `code`, `token` | 끊긴 세션 복귀 (90초 이내) |
 | `ready` | `v` (bool) | 준비 상태 토글 |
 | `seq` | `picks` (모듈 id 3개) | 시퀀스 편성 — **호스트만** |
 | `start` | — | 시험 개시 — **호스트만** |
@@ -65,14 +89,14 @@ core.applyAction(playerId, it, payload, now, at)
 
 | t | 필드 | 설명 |
 |---|---|---|
-| `joined` | `you`, `token`, `code` | 입장 성공. `token` 은 재접속용 |
+| `joined` | `you`, `token`, `code`, `v` | 입장 성공. `token` 은 재접속용, `v` 는 서버 프로토콜 버전 |
 | `room` | `code`, `host`, `state`, `picks`, `totals`, `players[]` | 로비 상태 전체 |
 | `roundStart` | `roundIdx`, `module`, `briefUntil`, `startAt`, `role`, `players[]` | 브리핑 시작. `startAt` 에 실제 개시 |
 | `snap` | `s`(스냅샷), `now`, `left` | 15Hz 상태 스냅샷 |
 | `ev` | `e[]`, `now` | 이벤트(연출·로그용). 아래 참조 |
 | `roundEnd` | `results[]`, `totals`, `history`, `final`, `nextAt` | 라운드 종료 |
 | `matchEnd` | `totals`, `history` | 3판 종료 → 로비 복귀 |
-| `err` | `m` | 오류 메시지 |
+| `err` | `m`, `code?`, `server?`, `client?` | 오류 메시지. 버전 거부면 `code` 가 `client_old` / `server_old` |
 | `pong` | `c`, `s` | 시계 동기화 응답 |
 | `probe` | `s` (서버 시각) | 서버가 왕복 시간을 재는 신호 (2초 주기) |
 

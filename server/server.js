@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { Room, MAX_PLAYERS, LAGCOMP } from './room.js';
+import { PROTOCOL_VERSION, MIN_CLIENT, checkVersion } from '../shared/protocol.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,7 +50,10 @@ const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, up: Math.round(process.uptime()) }));
+    return res.end(JSON.stringify({
+      ok: true, rooms: rooms.size, up: Math.round(process.uptime()),
+      protocol: PROTOCOL_VERSION, minClient: MIN_CLIENT,   // 배포된 서버 버전 확인용
+    }));
   }
   const name = PUBLIC[url];
   if (!name) { res.writeHead(404); return res.end('not found'); }
@@ -112,9 +116,20 @@ wss.on('connection', ws => {
       return ws.send(JSON.stringify({ t: 'pong', c: m.c, s: Date.now() }));
     }
 
-    /* 한 연결은 방 하나에만 들어간다 — 중복 개설을 허용하면 아무도 없는 방이 쌓인다 */
-    if ((m.t === 'create' || m.t === 'join' || m.t === 'rejoin') && room) {
-      return fail('이미 방에 들어와 있다');
+    if (m.t === 'create' || m.t === 'join' || m.t === 'rejoin') {
+      /* 한 연결은 방 하나에만 들어간다 — 중복 개설을 허용하면 아무도 없는 방이 쌓인다 */
+      if (room) return fail('이미 방에 들어와 있다');
+
+      /* 프로토콜 버전 협상 — 형식이 어긋난 클라이언트는 붙기 전에 돌려보낸다.
+         붙여놓고 나중에 깨지면 원인을 알 수 없는 오작동으로 보인다. */
+      const vc = checkVersion(m.v);
+      if (!vc.ok) {
+        log(`version 거부 (${vc.code}): 클라 ${vc.client} / 서버 ${PROTOCOL_VERSION}`);
+        return ws.send(JSON.stringify({
+          t: 'err', code: vc.code, m: vc.message,
+          server: PROTOCOL_VERSION, min: MIN_CLIENT, client: vc.client,
+        }));
+      }
     }
 
     if (m.t === 'create') {
@@ -162,5 +177,5 @@ wss.on('connection', ws => {
 });
 
 server.listen(PORT, () => {
-  log(`KONG//PARTY server on http://localhost:${PORT}  (최대 ${MAX_PLAYERS}인 / 방, 지연보정 ${LAGCOMP ? 'ON' : 'OFF'}${ORIGINS.length ? ', origin 제한 ON' : ''})`);
+  log(`KONG//PARTY server on http://localhost:${PORT}  (프로토콜 v${PROTOCOL_VERSION}, 최소 수용 v${MIN_CLIENT}, 최대 ${MAX_PLAYERS}인 / 방, 지연보정 ${LAGCOMP ? 'ON' : 'OFF'}${ORIGINS.length ? ', origin 제한 ON' : ''})`);
 });

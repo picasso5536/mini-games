@@ -9,6 +9,7 @@
 import crypto from 'node:crypto';
 import { MODULES } from '../shared/modules.js';
 import { MAX_REWIND } from '../shared/core-util.js';
+import { PROTOCOL_VERSION } from '../shared/protocol.js';
 
 const TICK_MS = 33;             // 30Hz 시뮬레이션
 const SNAP_EVERY = 2;           // 스냅샷은 15Hz
@@ -87,7 +88,7 @@ class Room {
     this.players.push(p);
     this.reassignHost();
     this.totals[p.id] = this.totals[p.id] || 0;
-    this.send(p, { t: 'joined', you: this.pub(p), token: p.token, code: this.code });
+    this.send(p, { t: 'joined', you: this.pub(p), token: p.token, code: this.code, v: PROTOCOL_VERSION });
     this.broadcastRoom();
     return { player: p };
   }
@@ -102,7 +103,7 @@ class Room {
     p.lastSeq = null;
     this.reassignHost();
     if (this.core && this.core.byId[p.id]) this.core.byId[p.id].isBot = false;
-    this.send(p, { t: 'joined', you: this.pub(p), token: p.token, code: this.code, rejoined: true });
+    this.send(p, { t: 'joined', you: this.pub(p), token: p.token, code: this.code, rejoined: true, v: PROTOCOL_VERSION });
     this.broadcastRoom();
     if (this.state === 'play' && this.core) {
       this.send(p, {

@@ -8,6 +8,7 @@
  *   공통 메서드 : ready(v) · seq(picks) · start() · input(it,payload) · next() · leave()
  * ============================================================ */
 import { MODULES } from '../shared/modules.js';
+import { PROTOCOL_VERSION } from '../shared/protocol.js';
 import { PAINTS, rnd, rndInt } from './core.js';
 
 /* 서버 주소 — 빌드 타임에 VITE_SERVER_URL 을 주면 그것을 쓴다.
@@ -36,9 +37,10 @@ class SocketNet extends BaseNet {
       const timeout = setTimeout(() => reject(new Error('서버 응답 없음')), 8000);
 
       ws.onopen = () => {
-        this.send(mode === 'join' ? { t: 'join', code, name, colorIdx }
-          : token ? { t: 'rejoin', code, token }
-          : { t: 'create', name, colorIdx });
+        /* v = 와이어 프로토콜 버전. 서버가 맞춰보고 어긋나면 붙기 전에 돌려보낸다. */
+        this.send(mode === 'join' ? { t: 'join', v: PROTOCOL_VERSION, code, name, colorIdx }
+          : token ? { t: 'rejoin', v: PROTOCOL_VERSION, code, token }
+          : { t: 'create', v: PROTOCOL_VERSION, name, colorIdx });
         this.pingTimer = setInterval(() => this.send({ t: 'ping', c: Date.now(), r: this.rtt }), 3000);
         this.send({ t: 'ping', c: Date.now() });
       };
@@ -59,7 +61,13 @@ class SocketNet extends BaseNet {
           return;
         }
         if (m.t === 'joined') { clearTimeout(timeout); resolve(m); }
-        if (m.t === 'err' && !this.joined) { clearTimeout(timeout); reject(new Error(m.m)); }
+        if (m.t === 'err' && !this.joined) {
+          clearTimeout(timeout);
+          const err = new Error(m.m);
+          err.code = m.code;                 /* client_old / server_old 는 화면을 달리 띄운다 */
+          err.serverVersion = m.server; err.clientVersion = m.client;
+          reject(err);
+        }
         if (m.t === 'joined') this.joined = true;
         this.emit(m.t, m);
       };
