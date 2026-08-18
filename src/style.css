@@ -377,17 +377,19 @@ b{color:var(--amber);font-weight:700;}
    ============================================================ */
 .bean-stage{gap:6px;}
 
-/* 감독관 관측창 — 상단에 붙박이. 검사 예고는 이 안의 모션 하나뿐이다. */
+/* 감독관 관측창 — 상단에 붙박이. 검사 예고는 이 안의 모션 하나뿐이다.
+   높이는 방에 비례하되 상·하한을 둔다(작은 기기에서 창이 화면을 먹지 않게). */
 .ov-window{
-  position:absolute;left:0;right:0;top:0;height:86px;z-index:6;overflow:hidden;
+  position:absolute;left:0;right:0;top:0;height:clamp(62px, 13%, 96px);z-index:6;overflow:hidden;
   border-bottom:1px solid var(--line-2);
   background:linear-gradient(180deg,#0A0D0F 0%,#12171A 60%,#0C1012 100%);
   box-shadow:inset 0 -8px 16px rgba(0,0,0,.6);
   transition:box-shadow .16s, border-color .16s;
 }
 .ov-window .ov-mnq{
-  position:absolute;left:50%;top:6px;width:52px;height:64px;
-  transform-origin:50% 50%;margin-left:-26px;
+  position:absolute;left:50%;top:5px;
+  width:var(--ov-w);height:calc(var(--ov-w) * 1.23);
+  transform-origin:50% 50%;margin-left:calc(var(--ov-w) / -2);
 }
 .ov-glass{
   position:absolute;inset:0;pointer-events:none;
@@ -406,7 +408,11 @@ b{color:var(--amber);font-weight:700;}
   box-shadow:0 0 12px rgba(255,176,32,.7);}
 /* ---------- 식탁이 놓인 방 ---------- */
 .bean-room{
-  position:relative;flex:1 1 0;min-height:248px;border-radius:var(--r);overflow:hidden;
+  /* 기기마다 화면 크기가 다르므로 고정 px 를 쓰지 않는다.
+     좌석·감독관 크기를 화면 폭에 연동하고 상·하한만 둔다. */
+  --seat-w:clamp(36px, 11.6vw, 50px);
+  --ov-w:clamp(40px, 13vw, 56px);
+  position:relative;flex:1 1 0;min-height:210px;border-radius:var(--r);overflow:hidden;
   border:1px solid var(--line);
   background:
     radial-gradient(140% 62% at 50% -14%, rgba(255,186,80,.10) 0%, transparent 62%),
@@ -426,7 +432,9 @@ b{color:var(--amber);font-weight:700;}
 }
 
 /* ---------- 타원 식탁 ---------- */
-.tbl{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:80%;height:40%;z-index:2;}
+/* 관측창(86px) 아래로 맞은편 좌석이 들어가고, 그 밑에 식탁이 온다 */
+.tbl{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);
+  width:82%;height:clamp(104px, 31%, 224px);z-index:2;}
 .tbl-side{
   position:absolute;left:1.5%;right:1.5%;top:12%;height:100%;border-radius:50%;
   background:linear-gradient(180deg,#191E21,#0A0D0E);
@@ -454,8 +462,9 @@ b{color:var(--amber);font-weight:700;}
 }
 
 /* ---------- 배급 접시 ---------- */
+/* 좌표는 식탁(.tbl-top) 기준이다 — 방 기준으로 두면 식탁을 옮길 때마다 어긋난다 */
 .dish{
-  position:absolute;width:21%;height:13%;border-radius:50%;z-index:3;
+  position:absolute;width:26%;height:20%;border-radius:50%;z-index:3;
   background:radial-gradient(ellipse at 50% 34%, #E6E2D8 0%, #BDB8AC 52%, #8C887E 100%);
   border:1px solid #6E6A62;
   box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 2px 5px rgba(0,0,0,.55);
@@ -477,18 +486,18 @@ b{color:var(--amber);font-weight:700;}
   40%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 5px rgba(255,176,32,.32);}
   100%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 9px rgba(255,176,32,0);}
 }
-.dish-far  {left:50%;top:28%;transform:translate(-50%,-50%) scale(.86);}
-.dish-left {left:29%;top:53%;transform:translate(-50%,-50%);}
-.dish-right{left:71%;top:53%;transform:translate(-50%,-50%);}
-.dish-near {left:50%;top:76%;transform:translate(-50%,-50%) scale(1.1);}
+.dish-far  {left:50%;top:21%;transform:translate(-50%,-50%) scale(.82);}
+.dish-left {left:22%;top:50%;transform:translate(-50%,-50%) scale(.94);}
+.dish-right{left:78%;top:50%;transform:translate(-50%,-50%) scale(.94);}
+.dish-near {left:50%;top:79%;transform:translate(-50%,-50%) scale(1.06);}
 
 /* ---------- 좌석 ---------- */
 .seat{
   position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;
-  width:78px;transition:filter .3s, opacity .3s;
+  width:calc(var(--seat-w) * 1.7);transition:filter .3s, opacity .3s;
 }
 .seat .fig{position:relative;}
-.seat .mnq{width:46px;height:58px;}
+.seat .mnq{width:var(--seat-w);height:calc(var(--seat-w) * 1.26);}
 .seat .plaque{
   display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:2px;
   background:rgba(8,10,11,.82);border:1px solid var(--line);max-width:100%;
@@ -520,11 +529,17 @@ b{color:var(--amber);font-weight:700;}
 .seat.act-eat .fig::after{background:radial-gradient(circle, rgba(255,176,32,.30), transparent 68%);}
 .seat.act-eat .plaque{border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,32,.3);}
 
-.seat-far  {left:50%;top:96px;transform:translateX(-50%) scale(.84);z-index:1;}
-.seat-left {left:1%;top:47%;transform:scale(.95);z-index:4;}
-.seat-right{right:1%;top:47%;transform:scale(.95);z-index:4;}
+/* 좌석은 식탁에 "앉아" 보여야 한다 — 맞은편은 식탁 위쪽 테두리에 하반신이 가리고,
+   좌우는 식탁 중심 높이에 온다. 화면 높이가 달라져도 유지되도록 % 로 잡는다. */
+/* 맞은편 좌석은 식탁의 자식이라 좌표가 식탁을 따라간다 —
+   bottom:100% 가 식탁 윗변이고, 거기서 조금 내려 앉혀 상판에 하반신이 가리게 한다. */
+.seat-far  {left:50%;bottom:100%;transform:translate(-50%,18px);}
+.seat-far .mnq{width:calc(var(--seat-w) * .86);height:calc(var(--seat-w) * 1.08);}
+/* 좌우는 방 가장자리에 두되 세로 중심을 식탁 중심(56%)에 맞춘다 */
+.seat-left {left:0;top:56%;transform:translateY(-50%) scale(.92);z-index:4;}
+.seat-right{right:0;top:56%;transform:translateY(-50%) scale(.92);z-index:4;}
 .seat-near {left:50%;bottom:1%;transform:translateX(-50%) scale(1.14);z-index:5;}
-.seat-near .mnq{width:52px;height:64px;}
+.seat-near .mnq{width:calc(var(--seat-w) * 1.13);height:calc(var(--seat-w) * 1.42);}
 .seat.is-seeker.watching .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.4);}
 .seat.is-seeker.turning .plaque{border-color:var(--amber-dim);}
 .seat.is-me .plaque{border-color:var(--amber-dim);}

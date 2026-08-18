@@ -12,10 +12,12 @@
     "start": "npm run build && node server/server.js",
     "test:core": "node test-lagcomp-unit.mjs",
     "app:sync": "npm run build && cap sync",
-    "app:android": "npm run app:sync && cap open android"
+    "app:android": "npm run app:sync && cap open android",
+    "test:layout": "node test-layout.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.0",
+    "playwright": "^1.62.1",
     "vite": "^7.1.0",
     "vite-plugin-singlefile": "^2.3.0"
   },

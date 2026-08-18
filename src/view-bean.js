@@ -76,12 +76,19 @@ class BeanView extends ViewBase {
     });
     paintMnq(this.ui.ovMnq, 5, 0);                 /* 감독관은 무채색 도색 */
 
+    /* 접시와 맞은편 좌석은 "식탁의 자식" 이다.
+       방 기준 퍼센트로 두면 화면 비율이 달라질 때마다 식탁과 어긋난다
+       (실제로 iPad 세로에서 맞은편 좌석이 식탁에서 23px 떠버렸다).
+       맞은편 좌석은 식탁보다 먼저 넣어야 식탁 상판에 하반신이 가린다. */
+    const tbl = $('.tbl', room), top = $('.tbl-top', room);
     const plan = this.seatPlan();
     SLOTS.forEach(slot => {
       const p = plan[slot];
       if (!p) return;
-      room.appendChild(this.buildDish(slot));
-      room.appendChild(this.buildSeat(p, slot));
+      top.appendChild(this.buildDish(slot));
+      const seat = this.buildSeat(p, slot);
+      if (slot === 'far') tbl.insertBefore(seat, tbl.firstChild);
+      else room.appendChild(seat);
     });
     return room;
   }

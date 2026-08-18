@@ -421,6 +421,9 @@ node test-lagcomp-unit.mjs   # 지연 보정 단위 검증 — 브라우저·의
 node test-mash.mjs           # M-01 연타 간격 — STAB_MS 보다 벌어지면 회귀다
 node sim-bean.mjs            # M-01 밸런스 — 봇 4명 60판 평균 (적발·점수·섭취)
 
+# 반응형 레이아웃 — 기기 7종을 순회하며 좌표로 검증한다 (서버를 먼저 띄운다)
+PORT=8787 node test-layout.mjs
+
 npm i -D playwright && npx playwright install chromium
 npm run build                # 브라우저 테스트는 dist/index.html 을 연다
 
