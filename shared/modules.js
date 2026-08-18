@@ -1,0 +1,51 @@
+/* ============================================================
+ * 모듈(미니게임) 레지스트리 — 메타데이터 + 코어 팩토리
+ * 서버와 클라이언트가 같은 정의를 본다.
+ * ============================================================ */
+import { BeanCore } from './bean-core.js';
+import { BombCore } from './bomb-core.js';
+import { MoleCore } from './mole-core.js';
+
+export const MODULES = {
+  bean: {
+    id: 'bean', code: 'M-01', name: '몰래 콩 먹기', en: 'TABLE MANNERS',
+    emoji: '🫘', ready: true, duration: 45000,
+    tagline: '감독관이 볼 때 멈춰라',
+    rules: [
+      '트레이를 <b>연타</b>해 포크에 콩을 찍는다 (최대 5)',
+      '삼키기 버튼으로 <b>입에 넣는다</b> — 콩 1개당 10점',
+      '감독관이 스캔하는 순간 <b>동작 중이면 무효 처리</b>',
+      '감독관은 적발 1건당 100점 · 전원 적발 시 추가 60점',
+    ],
+    create: opts => new BeanCore(opts),
+  },
+  tower: { id:'tower', code:'M-02', name:'접시 탑 쌓기', en:'STACK', emoji:'🍽️', ready:false, tagline:'흔들리는 탑을 높이' },
+  bomb: {
+    id: 'bomb', code: 'M-03', name: '폭탄 돌리기', en: 'HOT POTATO',
+    emoji: '💣', ready: true, duration: 40000,
+    tagline: '내 손에서 터지면 끝',
+    rules: [
+      '장치를 <b>들고 있는 동안에는 점수가 멈춘다</b> — 빨리 넘겨라',
+      '전달에는 <b>0.35초</b>가 걸린다 · 그 사이 터지면 <b>보낸 쪽</b>이 폭발',
+      '임계 구간에서는 <b>과열</b>돼 전달이 0.8초로 느려진다',
+      '생존 1초당 5점 · 전달 15점 · 최후 생존 +120점',
+    ],
+    create: opts => new BombCore(opts),
+  },
+  mole: {
+    id: 'mole', code: 'M-04', name: '두더지 잡기', en: 'WHACK',
+    emoji: '🔨', ready: true, duration: 40000,
+    tagline: '가장 빠른 손가락',
+    rules: [
+      '4명이 <b>같은 패널</b>을 본다 — 먼저 친 사람이 가져간다',
+      '정상 밸브 <b>+12</b> · 과압 밸브 <b>+30</b> (짧게 등장)',
+      '고전압 셀은 함정 — <b>-25점 + 해머 1초 잠금</b>',
+      '빈 칸 헛손질 0.4초 · 타격 후 회수 0.22초 잠금',
+    ],
+    create: opts => new MoleCore(opts),
+  },
+  rhythm:  { id:'rhythm',  code:'M-05', name:'리듬 젓가락',  en:'RHYTHM', emoji:'🥢', ready:false, tagline:'박자에 맞춰 타격' },
+  balloon: { id:'balloon', code:'M-06', name:'물풍선 피하기', en:'SPLASH', emoji:'🎈', ready:false, tagline:'마지막까지 젖지 않기' },
+};
+
+export const READY_MODULES = () => Object.values(MODULES).filter(m => m.ready);

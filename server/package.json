@@ -1,0 +1,16 @@
+{
+  "name": "kongparty-server",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "KONG//PARTY 실멀티 권위 서버",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": { "node": ">=18" }
+}

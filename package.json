@@ -1,0 +1,20 @@
+{
+  "name": "kongparty",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "description": "KONG//PARTY — 콩 시험동 (모바일 웹 파티 게임)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/server.js",
+    "start": "npm run build && node server/server.js",
+    "test:core": "node test-lagcomp-unit.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,9 @@
+node_modules
+server/node_modules
+dist
+*.png
+*.zip
+template.v1.html
+test-*.mjs
+sim-*.mjs
+lib-*.mjs
