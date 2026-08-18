@@ -697,108 +697,150 @@ b{color:var(--amber);font-weight:700;}
 .sc-chip.bust{opacity:.38;filter:grayscale(1);border-color:var(--red-dim);}
 
 /* ============================================================
-   M-05 과열 젓가락 — 노트 레인 + 과열 게이지
+   M-05 대장간 망치질 — 가운데 화로 + 네 명의 모루
+   식탁은 없다. 화로가 시범을 내고, 그 불빛이 곧 공용 과열 게이지다.
    ============================================================ */
-.beat-stage{gap:6px;}
-.beat-head{flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:7px;
+.forge-stage{gap:6px;}
+.forge-head{flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:7px;
   transition:border-color .18s, box-shadow .18s;}
-.beat-head.hot{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 24px rgba(255,74,61,.22);}
-.beat-top{display:flex;align-items:center;gap:8px;}
-.beat-top .bpm{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);white-space:nowrap;}
+.forge-head.hot{border-color:#FF7A2A;box-shadow:0 0 0 1px #FF7A2A, 0 0 24px rgba(255,122,42,.28);}
+.forge-top{display:flex;align-items:center;gap:8px;}
+.forge-bpm{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);white-space:nowrap;}
 
-/* 공용 과열 게이지 — 이 게임의 핵심 장치 */
-.heat{position:relative;height:14px;border-radius:2px;overflow:hidden;
-  background:#0C0F10;border:1px solid var(--line-2);}
-.heat i{display:block;height:100%;width:0;
-  background:linear-gradient(90deg,#C07A0C,#FFB020 60%,#FF6A3D);
-  box-shadow:0 0 12px rgba(255,140,40,.6);transition:width .12s;}
-.heat-tag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:8.5px;letter-spacing:.16em;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.9);}
-
-/* 노트 레인 */
-.beat-lane{
-  position:relative;flex:1 1 0;min-height:200px;border-radius:var(--r);overflow:hidden;
+/* 대장간 바닥 */
+.forge-room{
+  --smith-w:clamp(36px, 11.6vw, 50px);
+  position:relative;flex:1 1 0;min-height:230px;border-radius:var(--r);overflow:hidden;
   border:1px solid var(--line);
   background:
-    linear-gradient(180deg, rgba(255,176,32,.05) 0%, transparent 34%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 46px),
-    linear-gradient(180deg,#151A1D 0%, #0E1214 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -18px 30px rgba(0,0,0,.6);
+    radial-gradient(46% 30% at 50% 46%, rgba(255,120,30,.16) 0%, transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 58px),
+    linear-gradient(180deg,#1A1614 0%, #14100E 48%, #0C0A09 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -24px 40px rgba(0,0,0,.66);
+  transition:box-shadow .2s;
 }
-.beat-lane.surge{animation:surge .5s ease-out;}
-@keyframes surge{
-  0%{box-shadow:inset 0 0 0 2px var(--red), inset 0 0 60px rgba(255,74,61,.5);}
-  100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -18px 30px rgba(0,0,0,.6);}
-}
-.lane-notes{position:absolute;inset:0;}
-.note{
-  position:absolute;left:50%;width:74px;height:16px;margin-left:-37px;margin-top:-8px;
-  border-radius:3px;
-  background:linear-gradient(180deg,#9AD07E,#4F7E3E);
-  border:1px solid #3C6030;box-shadow:0 2px 6px rgba(0,0,0,.5);
-}
-/* 쉼표 — 치면 안 되는 노트 */
-.note.rest{
-  background:repeating-linear-gradient(45deg,#3A2A2A 0 5px,#241A1A 5px 10px);
-  border-color:var(--red-dim);box-shadow:none;
-}
-.note.near{box-shadow:0 0 14px rgba(154,208,126,.8), 0 2px 6px rgba(0,0,0,.5);}
-.note.done{opacity:.18;}
-
-/* 판정선 */
-.lane-line{position:absolute;left:0;right:0;top:78%;height:3px;
-  background:linear-gradient(90deg,transparent,var(--amber),transparent);
-  box-shadow:0 0 14px rgba(255,176,32,.6);}
-.lane-line i{position:absolute;left:50%;top:50%;width:96px;height:26px;margin:-13px 0 0 -48px;
-  border:1px solid var(--amber-dim);border-radius:4px;opacity:.5;}
-.lane-line.hit i{animation:lineHit .22s ease-out;}
-@keyframes lineHit{
-  0%{opacity:1;box-shadow:0 0 0 0 rgba(255,176,32,.7);}
-  100%{opacity:.5;box-shadow:0 0 0 14px rgba(255,176,32,0);}
+.forge-room.echoing{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 40px rgba(255,176,32,.10), inset 0 -24px 40px rgba(0,0,0,.66);}
+.forge-room.quench{box-shadow:inset 0 0 46px rgba(110,180,255,.22), inset 0 -24px 40px rgba(0,0,0,.66);}
+.forge-room.surge{animation:forgeSurge .6s ease-out;}
+@keyframes forgeSurge{
+  0%{box-shadow:inset 0 0 0 3px #FF7A2A, inset 0 0 70px rgba(255,122,42,.55);}
+  100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -24px 40px rgba(0,0,0,.66);}
 }
 
-/* 판정 문구 */
-.judge{
-  position:absolute;left:0;right:0;top:60%;text-align:center;
-  font-size:19px;letter-spacing:.12em;opacity:0;pointer-events:none;
+/* 화로 — 시범을 내는 곳이자 공용 과열의 실물 */
+.hearth{
+  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+  width:34%;aspect-ratio:1.25;border-radius:8px;z-index:2;
+  background:linear-gradient(180deg,#2A2320,#15100E);
+  border:1px solid #4A3A30;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.08), 0 6px 16px rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;
 }
-.judge.show{animation:judgePop .42s ease-out;}
-.judge.perfect{color:var(--amber);text-shadow:0 0 16px rgba(255,176,32,.7);}
-.judge.good{color:var(--steel);}
-.judge.bad{color:var(--red);}
-@keyframes judgePop{
-  0%{opacity:0;transform:scale(.8)}
-  25%{opacity:1;transform:scale(1.05)}
-  100%{opacity:0;transform:scale(1)}
+.hearth.bang{animation:hearthBang .18s ease-out;}
+@keyframes hearthBang{0%{transform:translate(-50%,-50%) scale(1.07)}100%{transform:translate(-50%,-50%) scale(1)}}
+.fire{
+  position:absolute;left:8%;right:8%;bottom:10%;height:56%;border-radius:50% 50% 30% 30%;
+  background:radial-gradient(ellipse at 50% 100%, #FFD07A 0%, #FF7A2A 35%, #B93A0A 65%, transparent 78%);
+  filter:saturate(1);transition:opacity .2s, filter .2s;
+}
+.master-anvil{position:relative;z-index:2;font-size:30px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.8));}
+.hearth-tag{position:absolute;left:0;right:0;bottom:3px;text-align:center;
+  font-size:7.5px;letter-spacing:.2em;color:rgba(255,200,150,.5);}
+
+/* 불똥 */
+.sparks{position:absolute;left:50%;top:44%;width:0;height:0;z-index:3;}
+.spark{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:#FFD07A;box-shadow:0 0 6px #FF9A3C;
+  animation:sparkFly .44s ease-out forwards;
+  transform:rotate(var(--a)) translateY(0);
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}
+  100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.4)}
 }
 
-/* 콤보 */
-.combo-big{
-  position:absolute;left:0;right:0;top:14%;text-align:center;
-  font-family:'Share Tech Mono',var(--mono);font-size:44px;line-height:1;
-  color:rgba(215,211,202,.20);pointer-events:none;transition:color .15s;
+/* 단계 문구 · 판정 */
+.phase-tag{
+  position:absolute;left:0;right:0;top:6px;text-align:center;
+  font-size:10.5px;letter-spacing:.16em;color:var(--muted);z-index:6;pointer-events:none;
 }
-.combo-big.on{color:rgba(215,211,202,.34);}
-.combo-big.hot{color:rgba(255,176,32,.5);text-shadow:0 0 22px rgba(255,176,32,.35);}
+.phase-tag.judge{font-size:17px;letter-spacing:.1em;animation:judgePop .5s ease-out;}
+.phase-tag.perfect{color:#FFB020;text-shadow:0 0 16px rgba(255,176,32,.7);}
+.phase-tag.good{color:var(--steel);}
+.phase-tag.bad{color:var(--red);}
 
-/* 점수 칩의 배수 */
-.sc-chip .cmb{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11px;color:var(--muted);}
-.sc-chip.hot .cmb{color:var(--amber);}
-.sc-chip.hot{border-color:var(--amber-dim);}
+/* 대장장이 네 명 */
+.smith{
+  position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:calc(var(--smith-w) * 1.75);
+}
+.smith .fig{position:relative;}
+.smith .mnq{width:var(--smith-w);height:calc(var(--smith-w) * 1.26);}
+.smith .hammer{
+  position:absolute;right:-6px;top:38%;font-size:15px;transform-origin:80% 90%;
+  transform:rotate(-14deg);transition:transform .06s;
+}
+.smith.swing .hammer{animation:swing .19s ease-out;}
+@keyframes swing{
+  0%{transform:rotate(-58deg) translateY(-5px)}
+  55%{transform:rotate(16deg) translateY(3px)}
+  100%{transform:rotate(-14deg) translateY(0)}
+}
+.smith.swing .anvil{animation:anvilHit .19s ease-out;}
+@keyframes anvilHit{0%{transform:translateY(0)}40%{transform:translateY(2px)}100%{transform:translateY(0)}}
+.anvil{
+  width:calc(var(--smith-w) * 1.15);height:11px;border-radius:2px;
+  background:linear-gradient(180deg,#4A5257,#23282B);
+  border:1px solid #2B3033;box-shadow:0 2px 4px rgba(0,0,0,.6);
+  display:flex;align-items:center;justify-content:center;
+}
+.blade{display:block;width:78%;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,#5A6165,#7A8288);transition:background .3s, box-shadow .3s;}
+.smith .plaque{
+  display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:2px;
+  background:rgba(8,6,5,.82);border:1px solid var(--line);max-width:100%;
+}
+.smith .nm{font-size:9.5px;color:var(--ink-2);max-width:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.smith .cmb{font-size:9px;font-family:'Share Tech Mono',var(--mono);color:var(--muted);}
+.smith.hot .cmb{color:#FF9A3C;}
+.smith.hot .plaque{border-color:#7A4416;}
+.smith .pt{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);line-height:1;}
 
-/* 하단 탭 버튼 — 손가락이 크게 닿아야 한다 */
-.beat-console{flex:none;padding:8px 10px calc(9px + var(--safe-b));}
-.tap-btn{
-  width:100%;padding:20px 8px;border-radius:5px;
+.smith-far  {left:50%;top:3%;transform:translateX(-50%) scale(.86);z-index:1;}
+.smith-left {left:1%;top:47%;transform:translateY(-50%) scale(.94);z-index:4;}
+.smith-right{right:1%;top:47%;transform:translateY(-50%) scale(.94);z-index:4;}
+.smith-near {left:50%;bottom:2%;transform:translateX(-50%) scale(1.12);z-index:5;}
+.smith.is-me .plaque{border-color:var(--amber-dim);}
+
+/* 박자 칸 — 시범 때는 타격 박이 켜지고, 복창 때는 커서만 흐른다 */
+.beat-strip{flex:none;display:flex;gap:5px;padding:0 2px;}
+.bslot{
+  flex:1;height:22px;border-radius:3px;
+  background:#14100E;border:1px solid var(--line-2);
+  transition:background .08s, box-shadow .08s, border-color .08s;
+}
+.bslot.hit{background:linear-gradient(180deg,#FF9A3C,#B93A0A);border-color:#FFB870;
+  box-shadow:0 0 10px rgba(255,122,42,.5);}
+.bslot.now{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+.bslot.m-p{background:linear-gradient(180deg,#FFC24D,#C07A0C);border-color:#FFD98A;}
+.bslot.m-g{background:linear-gradient(180deg,#7FA6C4,#3C5A70);border-color:#A8C8E0;}
+.bslot.m-x{background:linear-gradient(180deg,#7A231C,#3A100C);border-color:var(--red);}
+.bslot.m-q{background:linear-gradient(180deg,#63E29A,#1F6B41);border-color:#8CF0B8;}
+
+/* 망치 버튼 */
+.forge-console{flex:none;padding:8px 10px calc(9px + var(--safe-b));}
+.hammer-btn{
+  width:100%;padding:19px 8px;border-radius:5px;
   display:flex;align-items:center;justify-content:center;gap:12px;
-  background:linear-gradient(180deg,#2C3337,#191E21 65%,#101416);
-  border:1px solid var(--line-2);
+  background:linear-gradient(180deg,#37302C,#1E1917 65%,#120F0E);
+  border:1px solid #4A3A30;
   box-shadow:0 5px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.08);
   transition:transform .04s, box-shadow .04s;
 }
-.tap-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
-.tap-btn .chop{font-size:26px;}
-.tap-btn .cap{font-size:17px;letter-spacing:.14em;color:var(--ink);}
+.hammer-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
+.hammer-btn .ic{font-size:24px;}
+.hammer-btn .cap{font-size:17px;letter-spacing:.16em;color:var(--ink);}
 
 /* ---------- 박자 보정 화면 ---------- */
 .calib{padding:18px 16px;max-width:330px;margin:0 18px;display:flex;flex-direction:column;gap:12px;}

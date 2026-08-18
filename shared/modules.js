@@ -6,7 +6,7 @@ import { BeanCore } from './bean-core.js';
 import { BombCore } from './bomb-core.js';
 import { MoleCore } from './mole-core.js';
 import { CubeCore } from './cube-core.js';
-import { BeatCore } from './beat-core.js';
+import { ForgeCore } from './forge-core.js';
 
 export const MODULES = {
   bean: {
@@ -57,17 +57,17 @@ export const MODULES = {
     ],
     create: opts => new MoleCore(opts),
   },
-  beat: {
-    id: 'beat', code: 'M-05', name: '과열 젓가락', en: 'OVERDRIVE',
-    emoji: '🥢', ready: true, duration: 40000,
-    tagline: '잘 칠수록 빨라진다',
+  forge: {
+    id: 'forge', code: 'M-05', name: '대장간 망치질', en: 'FORGE',
+    emoji: '🔨', ready: true, duration: 45000,
+    tagline: '장인을 따라 쳐라',
     rules: [
-      '노트가 <b>판정선</b>에 닿는 순간 친다 · 쉼표(빈 노트)는 치면 안 된다',
-      '정확할수록 <b>콤보</b>가 오르고, 콤보가 점수 배수가 된다 (최대 x5)',
-      '정확히 칠 때마다 <b>공용 과열</b>이 찬다 — 꽉 차면 전원 템포 상승',
-      '즉 <b>잘할수록 판이 빨라진다</b> · 홈의 「박자 보정」을 먼저 해두면 유리하다',
+      '화로가 한 마디를 <b>쳐 보인다</b> — 잘 듣고 외운다',
+      '<b>복창</b> 구간에 같은 박자로 따라 친다 (쉴 박은 쉰다)',
+      '정확히 칠수록 화로가 달아오른다 — 꽉 차면 <b>담금질</b>이 열린다',
+      '담금질을 놓치면 쇠가 깨진다 · 성공하든 실패하든 템포는 오른다',
     ],
-    create: opts => new BeatCore(opts),
+    create: opts => new ForgeCore(opts),
   },
   balloon: { id:'balloon', code:'M-06', name:'물풍선 피하기', en:'SPLASH', emoji:'🎈', ready:false, tagline:'마지막까지 젖지 않기' },
 };

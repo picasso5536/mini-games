@@ -134,6 +134,10 @@ const SFX = {
   alarm() { this.tone(620, .12, 'square', .12); setTimeout(() => this.tone(420, .18, 'square', .12), 120); },
   fail()  { this.tone(180, .3, 'sawtooth', .14, 70); this.noise(.25, .07, 300); },
   done()  { [330, 440, 660].forEach((f, i) => setTimeout(() => this.tone(f, .14, 'square', .09), i * 120)); },
+  /* M-05 대장간 — 망치가 쇠를 때리는 소리(둔탁한 저음 + 금속 잔향) */
+  hammer(){ this.tone(96, .07, 'square', .16, 58); this.noise(.05, .10, 700); },
+  anvil(hard){ this.tone(hard ? 1560 : 1120, .10, 'square', hard ? .07 : .05, hard ? 900 : 760); this.noise(.03, .04, 3000); },
+  quench(){ this.noise(.42, .13, 1400); this.tone(320, .3, 'sine', .06, 90); },
 };
 
 export {

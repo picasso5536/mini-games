@@ -9,7 +9,7 @@ import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
 import { MoleView } from './view-mole.js';
 import { CubeView } from './view-cube.js';
-import { BeatView } from './view-beat.js';
+import { ForgeView } from './view-forge.js';
 
 /* 기기별 오디오·터치 지연 보정값 (M-05 리듬 모듈에서 쓴다).
    소리가 스피커로 나오기까지, 손가락이 화면에 닿아 이벤트가 되기까지 기기마다 40~200ms 가 든다.
@@ -29,7 +29,7 @@ const store = {
 };
 
 /* 모듈 id → 뷰. 새 미니게임을 붙일 때 여기에 한 줄 추가한다. */
-const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, cube: CubeView, beat: BeatView };
+const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, cube: CubeView, forge: ForgeView };
 const BOOT_LINES = [
   '[ OK ] 전원 계통 안정화 ................ 220V',
   '[ OK ] 시험대 UNIT-04 연결 ............. LINK',
@@ -557,10 +557,10 @@ const App = {
       title: '전원 <b>피험자</b>',
       sub: '감독관은 무작위로 검사한다<br>돌아보는 짧은 모션이 유일한 예고다',
     };
-    if (r.kind === 'beat') return {
-      label: '합주 개시 · OVERDRIVE',
-      title: '전원 <b>같은 박자</b>',
-      sub: '정확히 칠수록 과열이 찬다<br>과열이 꽉 차면 모두의 템포가 빨라진다',
+    if (r.kind === 'forge') return {
+      label: '작업 개시 · FORGE',
+      title: '화로를 <b>따라 쳐라</b>',
+      sub: '시범을 듣고 같은 박자로 복창한다<br>화로가 달아오르면 담금질이 열린다',
     };
     if (r.kind === 'cube') return {
       label: '검사 개시 · DEFECT SCAN',
