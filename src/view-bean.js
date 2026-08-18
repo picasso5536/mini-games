@@ -12,7 +12,7 @@
  * 서버의 판정 구간이 정확히 겹친다 — "멈춘 것처럼 보였는데 걸렸다" 가 없다.
  * ============================================================ */
 import { STAB_MS, EAT_MS, MAX_FORK } from '../shared/bean-core.js';
-import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, paintCritter, SFX } from './core.js';
 
 class ViewBase {
   constructor(ctx) { this.ctx = ctx; this.snap = null; this.raf = null; }
@@ -33,6 +33,8 @@ class ViewBase {
    순서가 곧 그리는 순서다 — 먼 자리를 먼저 넣어야 상판이 하반신을 가린다. */
 const SLOTS = ['farL', 'farR', 'nearL', 'nearR'];
 const IS_NEAR = s => s[0] === 'n';
+/* 왼쪽 변에 앉으면 오른쪽을, 오른쪽 변에 앉으면 왼쪽을 본다 — 넷이 서로 마주 본다 */
+const FACING = s => (s.endsWith('L') ? 'r' : 'l');
 
 /* 식탁에 얹는 소품 — 통조림과 포크. 좌표는 상판(.tbl-top) 기준 % 다.
    d 는 깊이(0 = 먼 쪽, 1 = 가까운 쪽) — 원근에 맞춰 크기를 준다. */
@@ -133,13 +135,15 @@ class BeanView extends ViewBase {
   }
 
   buildSeat(p, slot) {
-    const back = IS_NEAR(slot);                    /* 앞쪽 두 자리는 어깨 너머 시점이라 뒤통수가 보인다 */
+    /* 네 자리 모두 식탁 쪽(안쪽)을 본다. 좌우 반전은 SVG 안에서 처리하므로
+       자세 계산(poseSeat)은 방향을 따지지 않는다 — 부호를 두 군데서 뒤집으면 반드시 어긋난다. */
+    const dir = FACING(slot);
     const d = el('div', 'seat seat-' + slot + (this.isMe(p.id) ? ' is-me' : ''));
     /* 이름표·포크·점수를 .tag 하나로 묶는다 — 자리마다 인물 위/아래 어디에 붙일지가
        다르므로(앞자리는 몸이 화면 밖으로 잘린다) 통째로 옮길 수 있어야 한다. */
     d.innerHTML = `
       <div class="fig">
-        <svg class="mnq${back ? ' away' : ''}"></svg>
+        <svg class="mnq"></svg>
         <div class="stamp">적발</div>
       </div>
       <div class="tag">
@@ -152,9 +156,9 @@ class BeanView extends ViewBase {
       </div>`;
 
     const mnq = $('.mnq', d);
-    paintMnq(mnq, p.colorIdx, p.no);
+    paintCritter(mnq, p.colorIdx, p.no, dir);
     const u = {
-      root: d, slot, back, mnq,
+      root: d, slot, dir, mnq,
       armL: $('.arm-l', mnq), armR: $('.arm-r', mnq),
       torso: $('.torso', mnq), head: $('.head', mnq),
       led: $('.plaque .led', d), pips: $('.pips', d), pt: $('.pt', d),
@@ -261,7 +265,9 @@ class BeanView extends ViewBase {
       const dur = act.dur || (type === 'stab' ? STAB_MS : EAT_MS(Math.max(1, fork)));
       k = Math.sin(Math.PI * clamp(1 - (act.end - t) / dur, 0, 1));
     }
-    const s = u.back ? -1 : 1;                /* 뒤통수가 보이는 좌석은 팔 방향이 반대다 */
+    /* 방향 부호는 두지 않는다 — 왼쪽 자리는 SVG(.dir)가 통째로 반전돼 있어
+       같은 회전값이 알아서 식탁 쪽으로 간다. */
+    const s = 1;
     if (type === 'stab') {
       /* 접시 쪽으로 팔을 뻗는다 — 상체도 따라 기운다 */
       if (u.armR) u.armR.style.transform = `rotate(${-62 * k * s}deg) translate(${2 * k * s}px, ${5 * k}px)`;

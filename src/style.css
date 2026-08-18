@@ -501,7 +501,7 @@ b{color:var(--amber);font-weight:700;}
   /* 상판 꼭짓점 — 여기 네 값이 식탁 모양의 유일한 정의다.
      clip-path 와 접시 좌표, 그리고 test-layout.mjs 가 모두 이 값을 읽는다. */
   --far-l:28%;  --far-r:72%;
-  --near-l:2%;  --near-r:98%;
+  --near-l:13%; --near-r:87%;
   --top-far:0%; --top-near:100%;
   position:absolute;left:50%;top:22%;transform:translateX(-50%);
   width:100%;height:78%;z-index:2;
@@ -591,8 +591,8 @@ b{color:var(--amber);font-weight:700;}
 /* 깊이에 따라 접시도 작아진다 — 먼 자리 0.6배, 앞자리 1.15배 */
 .dish-farL {left:35%;top:17%;transform:translate(-50%,-50%) scale(.68);}
 .dish-farR {left:65%;top:17%;transform:translate(-50%,-50%) scale(.68);}
-.dish-nearL{left:27%;top:54%;transform:translate(-50%,-50%) scale(1.0);}
-.dish-nearR{left:73%;top:54%;transform:translate(-50%,-50%) scale(1.0);}
+.dish-nearL{left:34%;top:54%;transform:translate(-50%,-50%) scale(.86);}
+.dish-nearR{left:66%;top:54%;transform:translate(-50%,-50%) scale(.86);}
 
 /* ---------- 좌석 ---------- */
 .seat{
@@ -641,9 +641,9 @@ b{color:var(--amber);font-weight:700;}
    앞의 두 자리는 방의 자식이고 식탁보다 위에 그려진다(z-index) — 상판을 가리고 앉는다. */
 /* 안쪽 두 자리 — 상판 왼·오른 모서리의 먼 쪽에 앉는다.
    식탁의 자식이라 상판이 하반신을 가린다(그리는 순서로 처리한다). */
-.seat-farL{left:17%;bottom:76%;transform:translateX(-50%);}
-.seat-farR{left:83%;bottom:76%;transform:translateX(-50%);}
-.seat-farL .mnq,.seat-farR .mnq{width:calc(var(--seat-w) * 1.14);height:calc(var(--seat-w) * 1.44);}
+.seat-farL{left:21%;bottom:74%;transform:translateX(-50%);}
+.seat-farR{left:79%;bottom:74%;transform:translateX(-50%);}
+.seat-farL .mnq,.seat-farR .mnq{width:calc(var(--seat-w) * 1.34);height:calc(var(--seat-w) * 1.7);}
 .seat-farL .nm,.seat-farR .nm{font-size:8.5px;max-width:38px;}
 /* 앞자리는 상판 아래 모서리를 가리고 앉는다 — 참고 구도의 잘려나간 전경 인물 자리다 */
 /* 앞쪽 두 자리 — 같은 좌·우 변의 가까운 쪽. 등을 보이고 화면 아래로 잘린다. */
@@ -656,17 +656,14 @@ b{color:var(--amber);font-weight:700;}
 }
 .seat-nearL .mnq,.seat-nearR .mnq{width:calc(var(--seat-w) * 1.92);height:calc(var(--seat-w) * 2.72);}
 /* 전경은 조명에서 벗어나 있다 — 어둡게 눌러야 안쪽 식탁으로 시선이 간다 */
-.seat-nearL .mnq,.seat-nearR .mnq{filter:brightness(.74) saturate(.85);}
 /* 잘려 나간 하반신 대신 식탁에 드리운 그림자로 무게를 준다 */
 .seat-nearL .fig::before,.seat-nearR .fig::before{
   content:'';position:absolute;left:50%;top:14%;transform:translateX(-50%);
   width:150%;height:96%;border-radius:50%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.66), transparent 70%);
 }
-.seat-farL .mnq,.seat-nearL .mnq{transform:rotate(5deg);}
-.seat-farR .mnq,.seat-nearR .mnq{transform:rotate(-5deg);}
-.seat-nearL .mnq{transform:rotate(5deg);filter:brightness(.74) saturate(.85);}
-.seat-nearR .mnq{transform:rotate(-5deg);filter:brightness(.74) saturate(.85);}
+/* 앞자리는 조명 밖이라 살짝 눌러 안쪽 식탁으로 시선이 가게 한다 */
+.seat-nearL .mnq,.seat-nearR .mnq{filter:brightness(.86) saturate(.94);}
 .seat.is-seeker.watching .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.4);}
 .seat.is-seeker.turning .plaque{border-color:var(--amber-dim);}
 .seat.is-me .plaque{border-color:var(--amber-dim);}
