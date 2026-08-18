@@ -1,3 +1,11 @@
 # 저장소에는 LF 로만 저장하고 어느 OS 에서 받아도 LF 로 체크아웃한다.
 # (Docker 빌드는 리눅스라, CRLF 가 섞이면 셰뱅 #!/usr/bin/env node 가 깨진다)
 * text=auto eol=lf
+
+# 윈도우 배치 파일은 CRLF 여야 한다 (gradlew.bat)
+*.bat text eol=crlf
+
+# 바이너리는 건드리지 않는다
+*.jar binary
+*.png binary
+*.keystore binary

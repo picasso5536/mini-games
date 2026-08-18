@@ -3,11 +3,19 @@
  *   부팅 → 타이틀(개설/입장/연습) → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
  * ============================================================ */
 import { MODULES, READY_MODULES } from '../shared/modules.js';
-import { $, $$, clamp, esc, el, show, pad2, PAINTS, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, show, wait, pad2, PAINTS, paintMnq, SFX } from './core.js';
 import { SocketNet, LocalRoom, serverURL } from './net.js';
 import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
 import { MoleView } from './view-mole.js';
+
+/* 복귀 토큰 저장소 — 앱이 완전히 종료됐다 다시 떠도 90초 안이면 복귀할 수 있어야 하므로
+   sessionStorage(탭이 닫히면 사라진다) 가 아니라 localStorage 를 쓴다. */
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} },
+};
 
 /* 모듈 id → 뷰. 새 미니게임을 붙일 때 여기에 한 줄 추가한다. */
 const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView };
@@ -29,6 +37,7 @@ const App = {
 
   init() {
     this.boot();
+    this.watchResume();
 
     const pr = $('#paintRow');
     PAINTS.forEach(p => {
@@ -140,7 +149,7 @@ const App = {
     try {
       const r = await this.net.connect({ mode, code, name, colorIdx });
       this.you = r.you; this.roomCode = r.code;
-      try { sessionStorage.setItem('kp', JSON.stringify({ code: r.code, token: r.token })); } catch (e) {}
+      store.set('kp', JSON.stringify({ code: r.code, token: r.token }));
       this.afterJoin();
     } catch (e) {
       if (e.code === 'client_old' || e.code === 'server_old') this.versionModal(e);
@@ -180,7 +189,7 @@ const App = {
   leave() {
     if (this.net) this.net.leave();
     this.net = null; this.players = []; this.byId = {};
-    try { sessionStorage.removeItem('kp'); } catch (e) {}
+    store.del('kp');
     show('home');
   },
 
@@ -198,21 +207,66 @@ const App = {
   },
 
   onClosed() {
+    if (this.mode === 'offline') return;
     this.toast('서버와의 연결이 끊겼다 · 복귀 시도 중…');
-    let tries = 0;
-    const retry = async () => {
-      if (tries++ >= 3 || this.mode === 'offline') return this.toast('복귀 실패 · 처음 화면으로');
-      try {
-        const saved = JSON.parse(sessionStorage.getItem('kp') || '{}');
-        if (!saved.token) return;
-        this.net = new SocketNet(serverURL());
-        this.bind();
-        const r = await this.net.connect({ mode: 'rejoin', code: saved.code, token: saved.token });
-        this.you = r.you; this.roomCode = r.code;
-        this.toast('복귀 성공');
-      } catch (e) { setTimeout(retry, 1200 * tries); }
-    };
-    setTimeout(retry, 800);
+    setTimeout(() => this.reconnect(), 800);
+  },
+
+  /* 앱이 백그라운드로 내려가면 소켓이 끊긴다. 그런데 그때 close 이벤트를 못 받는 경우가 있어
+     (JS 가 얼어붙은 채 프로세스가 멈춘다) 화면이 돌아온 시점에 상태를 직접 확인해야 한다.
+     웹에서도 탭을 오래 놔두면 같은 일이 생긴다. */
+  watchResume() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (this.mode === 'offline' || !this.net) return;
+      const ws = this.net.ws;
+      if (!ws || ws.readyState !== 1) this.reconnect();
+    });
+  },
+
+  /* 복귀 — 'closed' 이벤트와 앱 복귀 양쪽에서 부른다. 중복 진입을 막는다. */
+  async reconnect() {
+    if (this._reconnecting || this.mode === 'offline') return;
+    const saved = JSON.parse(store.get('kp') || '{}');
+    if (!saved.token) return;
+
+    this._reconnecting = true;
+    try {
+      for (let tries = 1; tries <= 3; tries++) {
+        try {
+          this.net = new SocketNet(serverURL());
+          this.bind();
+          const r = await this.net.connect({ mode: 'rejoin', code: saved.code, token: saved.token });
+          this.you = r.you; this.roomCode = r.code;
+          return this.toast('복귀 성공');
+        } catch (e) {
+          /* 버전이 어긋난 것이라면 재시도해도 소용없다 */
+          if (e.code === 'client_old' || e.code === 'server_old') return this.versionModal(e);
+          await wait(700 * tries);
+        }
+      }
+      /* 여기까지 왔다는 것은 복귀할 "자리" 가 없다는 뜻이다.
+         로비에서 끊긴 경우가 대표적인데(서버는 로비 이탈자를 즉시 내보낸다),
+         앱에서는 아주 흔하다 — 방 코드를 메신저로 보내러 나갔다 돌아오는 흐름이다.
+         방 자체는 아직 살아 있으므로 코드로 다시 들어간다. */
+      if (saved.code) {
+        try {
+          this.net = new SocketNet(serverURL());
+          this.bind();
+          const r = await this.net.connect({
+            mode: 'join', code: saved.code,
+            name: this.profile.name, colorIdx: this.profile.colorIdx,
+          });
+          this.you = r.you; this.roomCode = r.code;
+          store.set('kp', JSON.stringify({ code: r.code, token: r.token }));
+          this.afterJoin();
+          return this.toast('방에 다시 들어왔다 · ' + r.code);
+        } catch (e) { /* 방도 닫혔다면 아래로 */ }
+      }
+      store.del('kp');
+      this.toast('복귀 실패 · 처음 화면으로');
+      show('home');
+    } finally { this._reconnecting = false; }
   },
 
   /* ---------- 로비 ---------- */

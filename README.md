@@ -80,6 +80,9 @@ VITE_SERVER_URL=wss://kong.example.com npm run build
 │   ├── view-bomb.js     M-03 뷰
 │   ├── view-mole.js     M-04 뷰
 │   └── app.js           화면 흐름 · 서버 메시지 처리 · VIEWS 레지스트리
+├── android/             ★ Capacitor 네이티브 프로젝트 (세로 고정 · 다크 배경)
+├── capacitor.config.json
+├── .env.example         앱 빌드용 VITE_SERVER_URL 견본
 ├── dist/                빌드 산출물 (git 에 넣지 않는다)
 ├── template.v1.html     v0.1 밝은 캐주얼 톤 원본 (참고 보관)
 ├── Dockerfile           빌드 + 실행 2단계 컨테이너
@@ -247,6 +250,11 @@ const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, mygame: MyView }
   퓨즈 게이지·구호 진행처럼 부드러워야 하는 것만 자기 프레임에서 보간한다.
 - **방**: 6자리 코드로 개설/입장, 정원 4명, 빈 자리는 개시 시점에 봇으로 채운다.
 - **이탈**: 끊기면 즉시 `LOST` 표시 → 20초 뒤 봇이 승계 → 90초 안에 토큰으로 복귀 가능.
+  클라이언트는 `closed` 이벤트와 **앱 복귀(`visibilitychange`)** 양쪽에서 복귀를 시도한다 —
+  앱이 백그라운드에서 얼어붙은 채 죽으면 `closed` 가 오지 않기 때문이다.
+  복귀 토큰은 앱이 완전히 종료됐다 다시 떠도 살아남도록 `localStorage` 에 둔다.
+  **로비에서 끊긴 경우**는 서버가 자리를 즉시 비우므로 복귀할 자리가 없다 —
+  이때는 저장해 둔 방 코드로 재입장한다(앱에서 흔한 흐름이다: 방 만들고 코드를 보내러 나갔다 오기).
 - **서버 보호**: 정적 서빙은 빌드된 `dist/index.html` 하나로 제한(`server/` · `src/` · `shared/` 소스 비공개),
   WS 메시지 4KB · 초당 60개 상한, 한 연결은 방 하나만(중복 개설로 빈 방이 쌓이지 않게), 동시 방 상한 200.
 - 메시지 스펙은 `server/protocol.md` 참조.
@@ -329,25 +337,44 @@ location / {
 
 ## 6. 안드로이드 / iOS 출시 경로
 
-지금 구조(외부 런타임 의존 없는 정적 웹)라 **Capacitor** 로 그대로 감싸는 게 가장 짧다.
+**Capacitor 껍데기는 이미 들어가 있다.** `android/` 가 그 네이티브 프로젝트다.
 
 ```bash
-npm i -D @capacitor/core @capacitor/cli
-npx cap init "콩콩파티" com.mlsoft.kongkong --web-dir=dist
-npm i @capacitor/android @capacitor/ios
-npx cap add android && npx cap add ios
-
-VITE_SERVER_URL=wss://kong.example.com npm run build   # 앱은 서버 주소를 반드시 박아야 한다
-npx cap sync && npx cap open android
+cp .env.example .env.production.local      # 서버 주소를 채운다 (앱은 반드시 필요)
+npm run app:android                        # 빌드 + 동기화 + 안드로이드 스튜디오 열기
+# 또는
+npm run app:sync                           # 빌드 + 동기화만
 ```
 
-- `webDir` 는 **`dist`** 다. `npm run build` 결과가 단일 HTML 이라 그대로 들어간다
-  (`vite.config.js` 의 `base: './'` 가 `file://`·`capacitor://` 로딩을 보장한다).
-- 코드를 고칠 때마다 `npm run build && npx cap sync` 로 앱에 반영한다.
-- 앱 전환 시 챙길 것: 상태바/노치(현재 `env(safe-area-inset-*)` 대응 완료),
-  가로모드 잠금, 화면 꺼짐 방지, 햅틱(`@capacitor/haptics` 로 `navigator.vibrate` 교체),
-  사운드는 첫 터치 이후 재생(현재도 `SFX.init()` 이 첫 입력 때 호출됨).
-- 푸시/친구 초대 딥링크는 나중에.
+| 설정 | 값 | 이유 |
+|---|---|---|
+| `webDir` | `dist` | 빌드 결과가 단일 HTML 이라 그대로 들어간다 |
+| `base` (vite) | `'./'` | `capacitor://` · `file://` 로딩 보장 |
+| `backgroundColor` | `#0B0C0D` | 실행 순간 흰 화면이 번쩍이지 않게 |
+| `screenOrientation` | `portrait` | 레이아웃이 세로(390x844) 기준이다 |
+
+**앱에서 반드시 알아야 할 두 가지**
+
+1. **서버 주소를 박아야 한다.** 앱은 자기 자신이 `localhost` 라 웹에서 쓰는 자동 판별이 통하지 않는다.
+   `.env.production.local` 의 `VITE_SERVER_URL` 이 빌드 시점에 인라인된다.
+2. **`wss://` 여야 한다.** Android WebView 는 기본 스킴이 `https` 라 `ws://` 는 혼합 콘텐츠로 차단된다.
+   LAN 에서 `ws://` 로 시험하려면 `capacitor.config.json` 에 `"android": { "androidScheme": "http" }` 를
+   임시로 넣는다 — 배포본에는 넣지 말 것.
+
+**iOS 는 macOS 에서 추가해야 한다** (Xcode·CocoaPods 필요). 윈도우에서는 `cap add ios` 가 되지 않는다.
+
+```bash
+npm i @capacitor/ios && npx cap add ios && npx cap open ios
+```
+
+- 코드를 고치면 `npm run app:sync` 로 앱에 반영한다.
+- 아직 안 한 것: 앱 아이콘·스플래시(현재 Capacitor 기본값), 화면 꺼짐 방지,
+  햅틱(`@capacitor/haptics` 로 `navigator.vibrate` 교체), 푸시·초대 딥링크.
+  상태바/노치는 `env(safe-area-inset-*)` 로 이미 대응돼 있고,
+  사운드도 첫 터치 이후 재생이라(`SFX.init()`) 앱 정책에 맞는다.
+- **번들 ID 는 `com.mlsoft.kongkong` 이다.** 스토어 출시 뒤에는 사실상 바꿀 수 없으니
+  퍼블리셔가 확정되기 전에 정할 것. 바꾸려면 `capacitor.config.json` 의 `appId` 를 고치고
+  `android/` 를 지운 뒤 `npx cap add android` 로 다시 만든다.
 - **프로토콜 버전 협상은 들어가 있다**(`shared/protocol.js`). 앱은 구버전 클라이언트가
   최신 서버에 붙는 상황을 피할 수 없으므로(심사·배포 지연, 업데이트를 미루는 사용자),
   접속 시점에 버전을 맞춰보고 어긋나면 "버전 불일치" 화면을 띄운다.

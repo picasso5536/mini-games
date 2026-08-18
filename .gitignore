@@ -1,3 +1,14 @@
 node_modules/
 dist/
 shot-*.png
+
+# 로컬 환경 설정 (.env.example 은 커밋한다)
+.env
+.env.*.local
+
+# Capacitor / Android 빌드 산출물
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/.gradle/
+android/local.properties

@@ -1,0 +1,9 @@
+{
+  "appId": "com.mlsoft.kongkong",
+  "appName": "콩콩파티",
+  "webDir": "dist",
+  "backgroundColor": "#0B0C0D",
+  "android": {
+    "backgroundColor": "#0B0C0D"
+  }
+}
