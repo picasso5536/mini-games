@@ -19,10 +19,10 @@ const SIDE = 3;
 const CELLS = SIDE * SIDE * SIDE;          // 27
 
 /* 라운드가 진행될수록 조여든다 (M-01 과 같은 방식) */
-const SHOW_0 = 3000, SHOW_1 = 1700;        // 블록 노출 시간
-const SOLVE_0 = 9000, SOLVE_1 = 6500;      // 입력 시간
+const SHOW_0 = 3000, SHOW_1 = 1100;        // 블록 노출 시간
+const SOLVE_0 = 9000, SOLVE_1 = 5200;      // 입력 시간
 const GRADE_MS = 2400;                     // 정답 공개
-const HOLES_0 = 3, HOLES_1 = 6;            // 빠진 조각 수
+const HOLES_0 = 3, HOLES_1 = 8;            // 빠진 조각 수
 
 const PT_HIT = 20, PT_WRONG = -15, PT_PERFECT = 40;
 const SPEED = [30, 20, 10, 0];             // 완벽하게 맞힌 사람들의 제출 순서 보너스
@@ -45,7 +45,9 @@ class CubeCore extends GameCore {
   }
 
   roleInfo() { return { kind: 'cube' }; }
-  ramp(t) { return clamp((t - this.t0) / this.duration, 0, 1); }
+  /* 라운드의 75% 지점에서 최고 난이도에 도달한다.
+     선형으로 두면 마지막 문항조차 곡선의 8할 언저리에서 끝나 "점점 어려워지는" 게 안 보인다. */
+  ramp(t) { return clamp((t - this.t0) / (this.duration * 0.75), 0, 1); }
 
   /* ---------- 문제 ---------- */
   nextPuzzle(t) {
@@ -106,9 +108,13 @@ class CubeCore extends GameCore {
     if (!p.think) p.think = t + this.rnd(1400, 3400) * (1.5 - p.skill);
     if (t < p.think) return;
 
+    /* 사람과 같은 조건에서 흔들려야 밸런스 측정이 의미가 있다 —
+       조각 하나당 볼 수 있었던 시간이 짧을수록 기억이 샌다. */
+    const perHole = this.showMs / Math.max(1, this.holes.length);
+    const acc = clamp(0.20 + p.skill * 0.40 + clamp(perHole / 900, 0, 1) * 0.45, 0.10, 0.95);
     const cells = [];
-    this.answer.forEach(c => { if (this.chance(0.42 + p.skill * 0.52)) cells.push(c); });
-    if (this.chance(0.55 - p.skill * 0.4)) {       // 가끔 엉뚱한 칸을 찍는다
+    this.answer.forEach(c => { if (this.chance(acc)) cells.push(c); });
+    if (this.chance(0.75 - acc * 0.6)) {           // 어려울수록 헛짚는다
       const ans = new Set(this.answer);
       let c, guard = 0;
       do { c = this.rndInt(0, CELLS - 1); } while (ans.has(c) && guard++ < 30);
