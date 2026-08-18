@@ -1,15 +1,13 @@
 /* ============================================================
  * M-01 몰래 콩 먹기 — 뷰 (서버 스냅샷을 그리기만 한다)
  *
- * 하나의 식탁을 4명이 둘러앉는다. 화면을 나누지 않는다 —
- * 누가 지금 손을 움직이고 있는지가 이 게임의 전부이기 때문에,
- * 네 사람의 동작이 같은 화면에 동시에 보여야 한다.
+ * 하나의 식탁을 4명이 둘러앉고 네 명 모두 콩을 먹는다.
+ * 감독관은 플레이어가 아니라 상단 관측창 뒤의 NPC 다.
  *
- *   좌석 배치        먼 쪽(far) = 감독관 (등을 돌리고 있다)
- *                    가까운 쪽(near) = 나  (뒤통수만 보인다 — 시점이 내 어깨 너머다)
- *                    좌/우 = 나머지 피험자
+ * 화면에 구호 문구는 띄우지 않는다. 검사가 온다는 것을 알리는 신호는
+ * **감독관이 돌아보는 짧은 모션 하나뿐**이고, 그 길이는 라운드가 갈수록 짧아진다.
  *
- * 동작은 CSS 키프레임이 아니라 **서버 시각으로 매 프레임 계산**한다.
+ * 동작은 CSS 키프레임이 아니라 서버 시각으로 매 프레임 계산한다.
  * 소요 시간을 코어에서 그대로 가져오므로(STAB_MS / EAT_MS) 화면의 팔 동작과
  * 서버의 판정 구간이 정확히 겹친다 — "멈춘 것처럼 보였는데 걸렸다" 가 없다.
  * ============================================================ */
@@ -34,47 +32,33 @@ const SLOTS = ['far', 'left', 'right', 'near'];
 
 class BeanView extends ViewBase {
   build() {
-    const { root, role } = this.ctx;
-    this.seekerId = role.seekerId;
-    this.iAmSeeker = this.isMe(this.seekerId);
+    const { root } = this.ctx;
     this.seats = {};
     this.ui = {};
     root.innerHTML = '';
-
     const stage = el('div', 'stage bean-stage');
-    stage.appendChild(this.buildStrip());
     stage.appendChild(this.buildRoom());
-    stage.appendChild(this.iAmSeeker ? this.buildSeekerConsole() : this.buildConsole());
+    stage.appendChild(this.buildConsole());
     root.appendChild(stage);
   }
 
-  /* 좌석 배정 — 감독관은 늘 맞은편, 나는 늘 화면 앞쪽에 앉는다. */
+  /* 좌석 배정 — 나는 늘 화면 앞쪽(near), 나머지는 맞은편·좌·우 */
   seatPlan() {
-    const subs = this.ctx.players.filter(p => p.id !== this.seekerId);
-    const near = this.iAmSeeker ? subs[0] : this.ctx.byId[this.ctx.youId];
-    const rest = subs.filter(p => p.id !== near.id);
-    return { far: this.ctx.byId[this.seekerId], left: rest[0], right: rest[1], near };
+    const me = this.ctx.byId[this.ctx.youId];
+    const rest = this.ctx.players.filter(p => p.id !== this.ctx.youId);
+    return { near: me, far: rest[0], left: rest[1], right: rest[2] };
   }
 
-  /* ---------- 상단 : 감독관 구호 표시기 ---------- */
-  buildStrip() {
-    const sk = this.ctx.byId[this.seekerId];
-    const s = el('div', 'panel screwed ov-strip');
-    s.innerHTML = `
-      <i class="led g"></i>
-      <div class="ov-who">감독관 <b>${esc(sk.name)}</b>${this.iAmSeeker ? '<span class="dim"> · YOU</span>' : ''}</div>
-      <div class="ticker"></div>
-      <div class="ov-pt">0</div>`;
-    Object.assign(this.ui, {
-      strip: s, led: $('.led', s), ticker: $('.ticker', s), skScore: $('.ov-pt', s),
-    });
-    return s;
-  }
-
-  /* ---------- 가운데 : 식탁 ---------- */
+  /* ---------- 식탁이 놓인 방 ---------- */
   buildRoom() {
     const room = el('div', 'bean-room');
     room.innerHTML = `
+      <div class="ov-window">
+        <svg class="mnq ov-mnq away"></svg>
+        <div class="ov-glass"></div>
+        <div class="ov-label">감독관 · OVERSEER</div>
+        <div class="tell"><i></i></div>
+      </div>
       <div class="room-lamp"></div>
       <div class="tbl">
         <div class="tbl-side"></div>
@@ -83,7 +67,15 @@ class BeanView extends ViewBase {
           <div class="tbl-tag">TEST TABLE · UNIT 04</div>
         </div>
       </div>`;
-    this.ui.room = room;
+    Object.assign(this.ui, {
+      room,
+      ovWin: $('.ov-window', room),
+      ovMnq: $('.ov-mnq', room),
+      tell: $('.tell', room),
+      tellBar: $('.tell i', room),
+    });
+    paintMnq(this.ui.ovMnq, 5, 0);                 /* 감독관은 무채색 도색 */
+
     const plan = this.seatPlan();
     SLOTS.forEach(slot => {
       const p = plan[slot];
@@ -103,36 +95,35 @@ class BeanView extends ViewBase {
   }
 
   buildSeat(p, slot) {
-    const seeker = p.id === this.seekerId;
-    const back = seeker || slot === 'near';        /* 감독관과 나는 뒤통수가 보인다 */
-    const d = el('div', 'seat seat-' + slot + (seeker ? ' is-seeker' : '') + (this.isMe(p.id) ? ' is-me' : ''));
+    const back = slot === 'near';                  /* 내 자리는 어깨 너머 시점이라 뒤통수가 보인다 */
+    const d = el('div', 'seat seat-' + slot + (this.isMe(p.id) ? ' is-me' : ''));
     d.innerHTML = `
       <div class="fig">
         <svg class="mnq${back ? ' away' : ''}"></svg>
-        <div class="stamp">무효</div>
+        <div class="stamp">적발</div>
       </div>
       <div class="plaque">
         <i class="led g"></i>
         <span class="nm">${esc(p.name)}</span>
-        <span class="no">${seeker ? '감독관' : 'SUBJ-' + pad2(p.no)}</span>
+        <span class="no">SUBJ-${pad2(p.no)}</span>
       </div>
-      ${seeker ? '' : '<div class="pips"></div>'}
+      <div class="pips"></div>
       <div class="pt">0</div>`;
 
     const mnq = $('.mnq', d);
     paintMnq(mnq, p.colorIdx, p.no);
     const u = {
-      root: d, slot, back, seeker, mnq,
+      root: d, slot, back, mnq,
       armL: $('.arm-l', mnq), armR: $('.arm-r', mnq),
       torso: $('.torso', mnq), head: $('.head', mnq),
       led: $('.plaque .led', d), no: $('.no', d), pips: $('.pips', d), pt: $('.pt', d),
     };
-    if (u.pips) fillPips(u.pips, MAX_FORK);
+    fillPips(u.pips, MAX_FORK);
     this.seats[p.id] = u;
     return d;
   }
 
-  /* ---------- 하단 : 콘솔 ---------- */
+  /* ---------- 하단 : 콘솔 (네 명 모두 같다) ---------- */
   buildConsole() {
     const z = el('div', 'panel screwed bean-console');
     z.innerHTML = `
@@ -145,7 +136,7 @@ class BeanView extends ViewBase {
         <button class="act-btn pick"><span class="cap">콩 집기</span><span class="sub">PICK</span><i class="cool"></i></button>
         <button class="act-btn eat"><span class="cap">먹 기</span><span class="sub">EAT</span><i class="cool"></i></button>
       </div>`;
-    const cover = el('div', 'dead-cover', '무효 처리<small>SUBJECT DISQUALIFIED</small>');
+    const cover = el('div', 'dead-cover', '적발 · 탈락<small>SUBJECT DISQUALIFIED</small>');
     cover.style.display = 'none';
     z.appendChild(cover);
     Object.assign(this.ui, {
@@ -158,7 +149,7 @@ class BeanView extends ViewBase {
 
     /* 동작 중에 누른 탭을 버린다면 연타가 끊겨 실제보다 훨씬 굼떠 보인다.
        버튼을 막는 대신 마지막 입력 하나를 물고 있다가, 동작이 끝나는 프레임에 곧바로 내보낸다.
-       규칙(동작 0.32초)은 그대로고, 그 사이 손가락이 헛도는 시간만 없앤다. */
+       규칙(동작 시간 STAB_MS)은 그대로고, 그 사이 손가락이 헛도는 시간만 없앤다. */
     const tap = (btn, type) => btn.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (this.acting) { this.queued = type; return; }
@@ -182,17 +173,6 @@ class BeanView extends ViewBase {
     this.acting = true;
   }
 
-  buildSeekerConsole() {
-    const z = el('div', 'panel screwed bean-console seeker');
-    z.innerHTML = `
-      <button class="btn danger scan-btn">■ 스 캔</button>
-      <div class="ov-hint">구호가 끝나기 전 아무 때나 스캔할 수 있다 · 동작 중인 피험자 적발 시 <b>100점</b></div>`;
-    this.ui.console = z;
-    this.ui.scanBtn = $('.scan-btn', z);
-    this.ui.scanBtn.addEventListener('pointerdown', e => { e.preventDefault(); this.ctx.input('turn'); });
-    return z;
-  }
-
   /* ---------- 이벤트(연출) ---------- */
   onEvent(e) {
     if (e.k === 'stab') {
@@ -205,11 +185,12 @@ class BeanView extends ViewBase {
       this.ctx.log(`SUBJ-${this.no(e.p)} ${this.name(e.p)} 섭취 ${e.n} <em>+${e.pts}</em>`);
       if (this.isMe(e.p)) SFX.beep();
     }
-    if (e.k === 'turn') { SFX.servo(); if (this.iAmSeeker) vibrate(18); }
+    /* 검사 예고 — 화면에 글자를 띄우지 않으므로 소리와 진동이 모션을 거든다 */
+    if (e.k === 'turn') { SFX.servo(); vibrate(14); }
     if (e.k === 'scan') { SFX.scan(); }
     if (e.k === 'catch') {
       this.float(e.p, '적발', true);
-      this.ctx.log(`<span class="bad">■ 동작 감지</span> SUBJ-${this.no(e.p)} ${this.name(e.p)} 무효 처리 · 감독관 <em>+${e.pts}</em>`);
+      this.ctx.log(`<span class="bad">■ 동작 감지</span> SUBJ-${this.no(e.p)} ${this.name(e.p)} 탈락`);
       if (this.isMe(e.p)) { SFX.fail(); vibrate([30, 40, 60]); } else SFX.alarm();
     }
   }
@@ -233,12 +214,11 @@ class BeanView extends ViewBase {
      서버가 준 act.end 와 코어의 소요 시간으로 진행률을 역산한다.
      k = 0→1→0 (sin) 이라 팔이 나갔다가 제자리로 돌아온다. */
   poseSeat(u, act, fork, t) {
-    let k = 0, type = null, prog = 0;
+    let k = 0, type = null;
     if (act && t < act.end) {
       type = act.type;
       const dur = act.dur || (type === 'stab' ? STAB_MS : EAT_MS(Math.max(1, fork)));
-      prog = clamp(1 - (act.end - t) / dur, 0, 1);
-      k = Math.sin(Math.PI * prog);
+      k = Math.sin(Math.PI * clamp(1 - (act.end - t) / dur, 0, 1));
     }
     const s = u.back ? -1 : 1;                /* 뒤통수가 보이는 좌석은 팔 방향이 반대다 */
     if (type === 'stab') {
@@ -261,45 +241,44 @@ class BeanView extends ViewBase {
     }
     u.root.classList.toggle('acting', !!type);
     u.root.classList.toggle('act-eat', type === 'eat');
-    /* 먹는 동안 포크의 콩이 줄어드는 것이 보인다 */
-    return type === 'eat' ? Math.ceil(fork * (1 - prog)) : fork;
+    /* 먹기는 포크의 콩을 "전부" 한 번에 섭취하는 동작이다.
+       하나씩 줄어드는 것처럼 보이면 규칙을 잘못 읽게 되므로,
+       동작 내내 그대로 두었다가 끝나는 순간 통째로 비운다(서버가 fork 를 0 으로 준다). */
+    return fork;
+  }
+
+  /* 감독관 — 돌아보는 모션이 유일한 예고다.
+     등 → 옆(납작) → 정면 으로 훑고 지나가면서, 남은 시간이 띠로 줄어든다. */
+  poseOverseer(s, t) {
+    const mnq = this.ui.ovMnq;
+    if (s.phase === 'turning') {
+      const prog = clamp(1 - Math.max(0, s.phaseEnd - t) / (s.tellDur || 1), 0, 1);
+      mnq.style.transform = `scaleX(${Math.max(0.12, Math.abs(Math.cos(Math.PI * prog)))})`;
+      mnq.classList.toggle('away', prog < 0.5);
+      mnq.classList.remove('scan');
+      this.ui.tell.style.opacity = '1';
+      this.ui.tellBar.style.transform = `scaleX(${1 - prog})`;
+    } else {
+      mnq.style.transform = '';
+      mnq.classList.toggle('away', s.phase === 'away');
+      mnq.classList.toggle('scan', s.phase === 'watching');
+      this.ui.tell.style.opacity = '0';
+      this.ui.tellBar.style.transform = 'scaleX(0)';
+    }
+    this.ui.ovWin.className = 'ov-window ' + s.phase;
   }
 
   /* ---------- 그리기 ---------- */
   draw(t) {
     const s = this.snap;
-
-    /* 구호 — 진행률만큼 글자가 켜진다 */
-    const prog = s.phase === 'away' ? clamp((t - s.awayStart) / s.awayDur, 0, 1) : 1;
-    const cut = Math.round(s.chant.length * prog);
-    const txt = s.phase === 'away'
-      ? `${s.chant.slice(0, cut)}<span class="off">${s.chant.slice(cut)}</span>`
-      : (s.phase === 'turning' ? '▶ 회 전 중 …' : '■ 스 캔 중 · 정 지 하 라');
-    if (this.ui.ticker.innerHTML !== txt) this.ui.ticker.innerHTML = txt;
-
-    this.ui.led.className = 'led ' + (s.phase === 'away' ? 'g' : s.phase === 'turning' ? 'a' : 'r blink');
-    this.ui.strip.className = 'panel screwed ov-strip ' + s.phase;
+    this.poseOverseer(s, t);
     this.ui.room.className = 'bean-room ' + s.phase;
     $('#alarm').classList.toggle('on', s.phase === 'watching');
-    if (this.ui.scanBtn) this.ui.scanBtn.disabled = !(s.phase === 'away' && t - s.awayStart >= 900);
 
     s.p.forEach(sp => {
       const u = this.seats[sp.id];
       if (!u) return;
 
-      /* 감독관 — 등을 돌린 상태 / 회전 / 감시 */
-      if (sp.id === s.seeker) {
-        this.ui.skScore.textContent = sp.score;
-        u.pt.textContent = sp.score;
-        u.mnq.classList.toggle('away', s.phase === 'away');
-        u.mnq.classList.toggle('scan', s.phase === 'watching');
-        u.root.classList.toggle('turning', s.phase === 'turning');
-        u.root.classList.toggle('watching', s.phase === 'watching');
-        if (u.torso) u.torso.style.transform = s.phase === 'turning' ? 'translateY(1px)' : '';
-        return;
-      }
-
-      /* 피험자 */
       let act = sp.act && t < sp.act.end ? sp.act : null;
       if (sp.id === this.ctx.youId) {
         if (act) this.pred = null;                          /* 서버가 확인해줬다 */
@@ -316,10 +295,10 @@ class BeanView extends ViewBase {
       setPips(u.pips, lit);
       u.pt.textContent = sp.score;
 
-      if (sp.id === this.ctx.youId && this.ui.console) {
+      if (sp.id === this.ctx.youId) {
         setPips(this.ui.myPips, lit);
         this.ui.myPt.textContent = sp.score;
-        this.ui.myState.textContent = sp.out ? '무효' : moving ? '동작 중' : '정지';
+        this.ui.myState.textContent = sp.out ? '탈락' : moving ? '동작 중' : '정지';
         this.ui.myState.className = 'mystate' + (sp.out ? ' dead' : moving ? ' move' : '');
         this.ui.console.classList.toggle('moving', moving);
         this.ui.cover.style.display = sp.out ? 'grid' : 'none';

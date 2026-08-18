@@ -3,7 +3,7 @@
  * 동작 종료는 30Hz step() 에서만 처리되므로, 그 틱을 기다리는 사이에 도착한 입력이
  * 버려지면 연타 간격이 규칙(STAB_MS)의 배수로 벌어진다. 그 회귀를 잡는다.
  * 실제와 같이 시뮬레이션 틱(30Hz)과 입력을 분리한다. 입력은 틱 사이에도 도착한다.
- * 감독관을 사람으로 두고 스캔을 보내지 않으므로 적발은 일어나지 않는다. */
+ * 감독관(NPC)에게 걸리면 측정이 끊기므로, 적발돼도 계속 두드려 간격만 본다. */
 import { BeanCore, STAB_MS } from './shared/bean-core.js';
 
 const P = [
@@ -14,7 +14,7 @@ const TICK = 33;
 
 function run({ tapEvery, ms = 12000 }) {
   const t0 = 1_000_000;
-  const core = new BeanCore({ players: P.map(p => ({ ...p })), seed: 5, startAt: t0, duration: 60000, seekerId: 'p0' });
+  const core = new BeanCore({ players: P.map(p => ({ ...p })), seed: 5, startAt: t0, duration: 60000 });
   const me = core.byId['p1'];
   const picks = [];
   let lastFork = 0, nextTick = t0, nextTap = t0, dropped = 0, sent = 0;

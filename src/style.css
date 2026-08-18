@@ -377,19 +377,33 @@ b{color:var(--amber);font-weight:700;}
    ============================================================ */
 .bean-stage{gap:6px;}
 
-/* 감독관 구호 표시기 */
-.ov-strip{
-  flex:none;display:flex;align-items:center;gap:8px;padding:7px 11px;
-  transition:border-color .15s, box-shadow .15s;
+/* 감독관 관측창 — 상단에 붙박이. 검사 예고는 이 안의 모션 하나뿐이다. */
+.ov-window{
+  position:absolute;left:0;right:0;top:0;height:86px;z-index:6;overflow:hidden;
+  border-bottom:1px solid var(--line-2);
+  background:linear-gradient(180deg,#0A0D0F 0%,#12171A 60%,#0C1012 100%);
+  box-shadow:inset 0 -8px 16px rgba(0,0,0,.6);
+  transition:box-shadow .16s, border-color .16s;
 }
-.ov-strip .ov-who{font-size:10.5px;color:var(--ink-2);white-space:nowrap;}
-.ov-strip .ov-who b{font-size:12px;color:var(--ink);}
-.ov-strip .ticker{flex:1;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-.ov-strip .ov-pt{font-family:'Share Tech Mono',var(--mono);font-size:13px;color:var(--amber);}
-.ov-strip.turning{border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim), 0 0 20px rgba(255,176,32,.16);}
-.ov-strip.watching{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.26);}
-.ov-strip.watching .ticker{color:var(--red);}
-
+.ov-window .ov-mnq{
+  position:absolute;left:50%;top:6px;width:52px;height:64px;
+  transform-origin:50% 50%;margin-left:-26px;
+}
+.ov-glass{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,.07) 0 22%, transparent 22% 46%, rgba(255,255,255,.045) 46% 58%, transparent 58%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 2px, transparent 2px 4px);
+}
+.ov-label{
+  position:absolute;left:8px;bottom:5px;font-size:8px;letter-spacing:.2em;color:var(--muted);
+}
+.ov-window.turning{border-color:var(--amber);box-shadow:inset 0 0 26px rgba(255,176,32,.28);}
+.ov-window.watching{border-color:var(--red);box-shadow:inset 0 0 30px rgba(255,74,61,.34);}
+/* 예고 띠 — 남은 시간이 줄어든다. 이게 유일한 경고다. */
+.tell{position:absolute;left:0;right:0;bottom:0;height:4px;opacity:0;transition:opacity .1s;}
+.tell i{display:block;height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0);
+  box-shadow:0 0 12px rgba(255,176,32,.7);}
 /* ---------- 식탁이 놓인 방 ---------- */
 .bean-room{
   position:relative;flex:1 1 0;min-height:248px;border-radius:var(--r);overflow:hidden;
@@ -412,7 +426,7 @@ b{color:var(--amber);font-weight:700;}
 }
 
 /* ---------- 타원 식탁 ---------- */
-.tbl{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:80%;height:46%;z-index:2;}
+.tbl{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:80%;height:40%;z-index:2;}
 .tbl-side{
   position:absolute;left:1.5%;right:1.5%;top:12%;height:100%;border-radius:50%;
   background:linear-gradient(180deg,#191E21,#0A0D0E);
@@ -463,10 +477,10 @@ b{color:var(--amber);font-weight:700;}
   40%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 5px rgba(255,176,32,.32);}
   100%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 9px rgba(255,176,32,0);}
 }
-.dish-far  {left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);}
+.dish-far  {left:50%;top:28%;transform:translate(-50%,-50%) scale(.86);}
 .dish-left {left:29%;top:53%;transform:translate(-50%,-50%);}
 .dish-right{left:71%;top:53%;transform:translate(-50%,-50%);}
-.dish-near {left:50%;top:74%;transform:translate(-50%,-50%) scale(1.1);}
+.dish-near {left:50%;top:76%;transform:translate(-50%,-50%) scale(1.1);}
 
 /* ---------- 좌석 ---------- */
 .seat{
@@ -506,9 +520,9 @@ b{color:var(--amber);font-weight:700;}
 .seat.act-eat .fig::after{background:radial-gradient(circle, rgba(255,176,32,.30), transparent 68%);}
 .seat.act-eat .plaque{border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,32,.3);}
 
-.seat-far  {left:50%;top:1%;transform:translateX(-50%) scale(.84);z-index:1;}
-.seat-left {left:1%;top:40%;transform:scale(.95);z-index:4;}
-.seat-right{right:1%;top:40%;transform:scale(.95);z-index:4;}
+.seat-far  {left:50%;top:96px;transform:translateX(-50%) scale(.84);z-index:1;}
+.seat-left {left:1%;top:47%;transform:scale(.95);z-index:4;}
+.seat-right{right:1%;top:47%;transform:scale(.95);z-index:4;}
 .seat-near {left:50%;bottom:1%;transform:translateX(-50%) scale(1.14);z-index:5;}
 .seat-near .mnq{width:52px;height:64px;}
 .seat.is-seeker.watching .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.4);}
@@ -524,6 +538,9 @@ b{color:var(--amber);font-weight:700;}
 .pips{display:flex;gap:3px;align-items:center;}
 .pip{width:9px;height:11px;border-radius:1px;background:#0C0F10;border:1px solid var(--line-2);transition:background .1s, box-shadow .1s;}
 .pip.on{background:linear-gradient(180deg,#9AD07E,#5B8B48);border-color:#3C6030;box-shadow:0 0 6px rgba(120,200,110,.45);}
+/* 먹는 동안: 포크의 콩이 통째로 넘어가는 중이라는 표시 (하나씩 줄지 않는다) */
+.seat.act-eat .pip.on,.bean-console.moving .pip.on{animation:pipSwallow .28s ease-in-out infinite alternate;}
+@keyframes pipSwallow{from{box-shadow:0 0 6px rgba(120,200,110,.45);}to{box-shadow:0 0 12px rgba(255,176,32,.85);}}
 .pips.big .pip{width:14px;height:17px;border-radius:2px;}
 
 /* ---------- 내 콘솔 ---------- */

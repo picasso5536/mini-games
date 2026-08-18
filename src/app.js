@@ -471,16 +471,11 @@ const App = {
 
   roleText() {
     const r = this.role || {};
-    if (r.kind === 'seeker') {
-      const isMe = r.seekerId === this.you.id;
-      const sk = this.byId[r.seekerId] || { name: '?' };
-      return {
-        label: '역할 배정 · ROLE ASSIGNMENT',
-        title: `감독관 <b>${esc(sk.name)}</b>${isMe ? ' · YOU' : ''}`,
-        sub: isMe ? '등을 돌린 채 구호를 외치고<br>원하는 순간 스캔하라'
-                  : '감독관이 스캔하는 순간<br>동작 중이면 무효 처리된다',
-      };
-    }
+    if (r.kind === 'bean') return {
+      label: '시험 개시 · TABLE MANNERS',
+      title: '전원 <b>피험자</b>',
+      sub: '감독관은 무작위로 검사한다<br>돌아보는 짧은 모션이 유일한 예고다',
+    };
     if (r.kind === 'bomb') return {
       label: '장치 배정 · DEVICE ASSIGNMENT',
       title: '기폭 장치 <b>무작위 배정</b>',
