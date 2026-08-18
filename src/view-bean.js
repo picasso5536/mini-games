@@ -28,7 +28,28 @@ class ViewBase {
   isMe(id) { return id === this.ctx.youId; }
 }
 
-const SLOTS = ['far', 'left', 'right', 'near'];
+/* 좌석 배치 — 긴 식탁을 머리맡에서 내려다보는 1점 투시다.
+   가까운 두 자리(nearL·nearR)는 카메라에 등을 보이고 크게, 먼 두 자리는 작게 마주 본다.
+   순서가 곧 그리는 순서다 — 먼 자리를 먼저 넣어야 상판이 하반신을 가린다. */
+const SLOTS = ['farL', 'farR', 'nearL', 'nearR'];
+const IS_NEAR = s => s[0] === 'n';
+
+/* 식탁에 얹는 소품 — 통조림과 포크. 좌표는 상판(.tbl-top) 기준 % 다.
+   d 는 깊이(0 = 먼 쪽, 1 = 가까운 쪽) — 원근에 맞춰 크기를 준다. */
+const PROPS = [
+  { k: 'can',  x: 50, y:  8, d: .06 },
+  { k: 'can',  x: 44, y: 20, d: .16 },
+  { k: 'fork', x: 57, y: 22, d: .18 },
+  { k: 'can',  x: 39, y: 32, d: .28 },
+  { k: 'can',  x: 61, y: 36, d: .32 },
+  { k: 'fork', x: 33, y: 44, d: .40 },
+  { k: 'can',  x: 52, y: 48, d: .44 },
+  { k: 'can',  x: 68, y: 54, d: .50 },
+  { k: 'fork', x: 44, y: 66, d: .62 },
+  { k: 'can',  x: 50, y: 74, d: .70 },
+  { k: 'can',  x: 22, y: 82, d: .78 },
+  { k: 'fork', x: 78, y: 88, d: .84 },
+];
 
 class BeanView extends ViewBase {
   build() {
@@ -42,27 +63,35 @@ class BeanView extends ViewBase {
     root.appendChild(stage);
   }
 
-  /* 좌석 배정 — 나는 늘 화면 앞쪽(near), 나머지는 맞은편·좌·우 */
+  /* 좌석 배정 — 나는 늘 화면 앞쪽 오른편(nearR), 나머지가 나머지 세 자리를 채운다 */
   seatPlan() {
     const me = this.ctx.byId[this.ctx.youId];
     const rest = this.ctx.players.filter(p => p.id !== this.ctx.youId);
-    return { near: me, far: rest[0], left: rest[1], right: rest[2] };
+    return { nearR: me, farL: rest[0], farR: rest[1], nearL: rest[2] };
   }
 
   /* ---------- 식탁이 놓인 방 ---------- */
   buildRoom() {
     const room = el('div', 'bean-room');
     room.innerHTML = `
-      <div class="ov-window">
-        <svg class="mnq ov-mnq away"></svg>
-        <div class="ov-glass"></div>
-        <div class="ov-label">감독관 · OVERSEER</div>
-        <div class="tell"><i></i></div>
+      <div class="rm-wall">
+        <div class="rm-shelf s1"></div>
+        <div class="rm-shelf s2"></div>
+        <div class="rm-cone"></div>
+        <div class="rm-bunk"></div>
+        <div class="ov-window">
+          <svg class="mnq ov-mnq away"></svg>
+          <div class="ov-glass"></div>
+          <div class="ov-label">감독관 · OVERSEER</div>
+          <div class="tell"><i></i></div>
+        </div>
       </div>
+      <div class="rm-floor"></div>
       <div class="room-lamp"></div>
       <div class="tbl">
         <div class="tbl-side"></div>
         <div class="tbl-top">
+          <div class="tbl-surface"></div>
           <div class="tbl-sheen"></div>
           <div class="tbl-tag">TEST TABLE · UNIT 04</div>
         </div>
@@ -75,20 +104,22 @@ class BeanView extends ViewBase {
       tellBar: $('.tell i', room),
     });
     paintMnq(this.ui.ovMnq, 5, 0);                 /* 감독관은 무채색 도색 */
+    fillShelves(room);
 
-    /* 접시와 맞은편 좌석은 "식탁의 자식" 이다.
+    /* 접시·소품·먼 좌석은 "식탁의 자식" 이다.
        방 기준 퍼센트로 두면 화면 비율이 달라질 때마다 식탁과 어긋난다
        (실제로 iPad 세로에서 맞은편 좌석이 식탁에서 23px 떠버렸다).
-       맞은편 좌석은 식탁보다 먼저 넣어야 식탁 상판에 하반신이 가린다. */
+       먼 좌석은 식탁보다 먼저 넣어야 상판에 하반신이 가린다. */
     const tbl = $('.tbl', room), top = $('.tbl-top', room);
+    PROPS.forEach(p => top.appendChild(buildProp(p)));
     const plan = this.seatPlan();
     SLOTS.forEach(slot => {
       const p = plan[slot];
       if (!p) return;
       top.appendChild(this.buildDish(slot));
       const seat = this.buildSeat(p, slot);
-      if (slot === 'far') tbl.insertBefore(seat, tbl.firstChild);
-      else room.appendChild(seat);
+      if (IS_NEAR(slot)) room.appendChild(seat);
+      else tbl.insertBefore(seat, tbl.firstChild);
     });
     return room;
   }
@@ -96,25 +127,29 @@ class BeanView extends ViewBase {
   /* 배급 접시 — 각자 앞에 하나씩 놓인다 (콩을 집는 목표 지점) */
   buildDish(slot) {
     const d = el('div', 'dish dish-' + slot);
-    d.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>';
+    d.innerHTML = '<u></u><i></i><i></i><i></i><i></i><i></i><i></i>';
     (this.dishes = this.dishes || {})[slot] = d;
     return d;
   }
 
   buildSeat(p, slot) {
-    const back = slot === 'near';                  /* 내 자리는 어깨 너머 시점이라 뒤통수가 보인다 */
+    const back = IS_NEAR(slot);                    /* 앞쪽 두 자리는 어깨 너머 시점이라 뒤통수가 보인다 */
     const d = el('div', 'seat seat-' + slot + (this.isMe(p.id) ? ' is-me' : ''));
+    /* 이름표·포크·점수를 .tag 하나로 묶는다 — 자리마다 인물 위/아래 어디에 붙일지가
+       다르므로(앞자리는 몸이 화면 밖으로 잘린다) 통째로 옮길 수 있어야 한다. */
     d.innerHTML = `
       <div class="fig">
         <svg class="mnq${back ? ' away' : ''}"></svg>
         <div class="stamp">적발</div>
       </div>
-      <div class="plaque">
-        <i class="led g"></i>
-        <span class="nm">${esc(p.name)}</span>
-      </div>
-      <div class="pips"></div>
-      <div class="pt">0</div>`;
+      <div class="tag">
+        <div class="plaque">
+          <i class="led g"></i>
+          <span class="nm">${esc(p.name)}</span>
+        </div>
+        <div class="pips"></div>
+        <div class="pt">0</div>
+      </div>`;
 
     const mnq = $('.mnq', d);
     paintMnq(mnq, p.colorIdx, p.no);
@@ -332,6 +367,28 @@ class BeanView extends ViewBase {
       }
     });
   }
+}
+
+/* 식탁 소품 — 원근에 맞춰 깊이(d)로 크기를 준다 (먼 쪽 0.62배 → 가까운 쪽 1.0배) */
+function buildProp({ k, x, y, d }) {
+  const n = el('div', 'prop prop-' + k);
+  n.style.left = x + '%';
+  n.style.top = y + '%';
+  n.style.setProperty('--s', (0.62 + 0.38 * d).toFixed(3));
+  if (k === 'can') n.innerHTML = '<b></b>';
+  return n;
+}
+
+/* 뒷벽 배급 선반 — 통조림을 줄지어 채운다. 배경 소품이라 규칙과 무관하다. */
+function fillShelves(room) {
+  $$('.rm-shelf', room).forEach((sh, row) => {
+    const n = row === 0 ? 9 : 7;
+    for (let i = 0; i < n; i++) {
+      const c = el('i');
+      c.style.setProperty('--h', (58 + ((i * 37 + row * 13) % 34)) + '%');
+      sh.appendChild(c);
+    }
+  });
 }
 
 /* 포크에 찍힌 콩 개수 표시 */

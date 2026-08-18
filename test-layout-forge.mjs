@@ -54,7 +54,9 @@ const MEASURE = () => {
   };
 };
 
-const b = await chromium.launch();
+/* 번들된 브라우저 빌드가 없는 환경에서는 CHROMIUM_PATH 로 실행 파일을 지정한다 */
+const CHROMIUM_PATH = process.env.CHROMIUM_PATH;
+const b = await chromium.launch(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {});
 let fail = 0;
 console.log('M-05 대장간 반응형 레이아웃 검증\n');
 

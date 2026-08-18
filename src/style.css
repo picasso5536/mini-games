@@ -371,23 +371,97 @@ b{color:var(--amber);font-weight:700;}
 .subj.out{opacity:.4;filter:grayscale(1);}
 
 /* ============================================================
-   M-01 몰래 콩 먹기 — 하나의 식탁을 4명이 둘러앉는다
+   M-01 몰래 콩 먹기 — 긴 식탁을 머리맡에서 내려다보는 1점 투시
    화면을 나누지 않는다. 누가 지금 손을 움직이는지가 이 게임의 전부라
    네 사람의 동작이 같은 화면에 동시에 보여야 한다.
+
+   앞쪽 두 자리는 등을 보이고 크게, 먼 두 자리는 작게 마주 본다.
+   상판은 사다리꼴이고 그 꼭짓점 비율은 .tbl 의 커스텀 속성 하나로만 정의한다
+   (CSS 의 clip-path 와 레이아웃 테스트가 같은 값을 읽는다 — 따로 적으면 반드시 어긋난다).
    ============================================================ */
 .bean-stage{gap:6px;}
 
-/* 감독관 관측창 — 상단에 붙박이. 검사 예고는 이 안의 모션 하나뿐이다.
-   높이는 방에 비례하되 상·하한을 둔다(작은 기기에서 창이 화면을 먹지 않게). */
+/* ---------- 배급소 내부 ---------- */
+.bean-room{
+  /* 기기마다 화면 크기가 다르므로 고정 px 를 쓰지 않는다.
+     좌석·감독관 크기를 화면 폭에 연동하고 상·하한만 둔다. */
+  --seat-w:clamp(40px, min(14vw, 67px, 8vh), 72px);
+  --ov-w:clamp(34px, min(11vw, 53px), 48px);
+  /* 배급소 색 — 곰팡이 낀 콘크리트의 탁한 녹회색. HUD 의 호박/적색과 섞이지 않게 채도를 낮춘다. */
+  --rm-wall:#2B2F29; --rm-wall-lo:#0E110D; --rm-line:#3B4037;
+  --rm-plate:#D8D4C6; --rm-pea:#8CBB4A; --rm-can:#5C6A4C; --rm-label:#A8412E;
+  position:relative;flex:1 1 0;min-height:230px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#171A16 0%, #0F1210 58%, #090B09 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 -30px 46px rgba(0,0,0,.7);
+  transition:box-shadow .18s;
+}
+.bean-room.watching{box-shadow:inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 64px rgba(255,74,61,.17), inset 0 -30px 46px rgba(0,0,0,.7);}
+/* 방 전체 비네트 — 참고 구도의 눅눅한 지하 느낌을 만드는 마지막 한 겹 */
+.bean-room::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:7;
+  background:radial-gradient(120% 78% at 50% 42%, transparent 34%, rgba(0,0,0,.58) 100%);
+}
+
+/* 뒷벽 — 얼룩진 콘크리트. 배급 선반과 관측창이 여기 붙는다. */
+.rm-wall{
+  position:absolute;left:0;right:0;top:0;height:26%;z-index:1;overflow:hidden;
+  background:
+    radial-gradient(80% 120% at 50% 100%, rgba(255,196,120,.10), transparent 64%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 1px, transparent 1px 46px),
+    linear-gradient(180deg, var(--rm-wall-lo) 0%, var(--rm-wall) 62%, #23261F 100%);
+  box-shadow:inset 0 -12px 20px rgba(0,0,0,.55);
+}
+
+/* 배급 선반 — 통조림이 줄지어 있다. 배경 소품이라 규칙과 무관하다. */
+.rm-shelf{
+  position:absolute;bottom:16%;height:34%;display:flex;align-items:flex-end;gap:3%;
+  padding:0 3%;border-bottom:2px solid #171A15;
+  background:linear-gradient(180deg, transparent 62%, rgba(0,0,0,.4) 100%);
+}
+.rm-shelf.s1{left:2%;width:27%;}
+.rm-shelf.s2{right:2%;width:27%;bottom:44%;height:26%;}
+.rm-shelf i{
+  flex:1;height:calc(var(--h) * .72);opacity:.62;border-radius:1px;
+  background:linear-gradient(90deg,#2E362A 0%, var(--rm-can) 42%, #38412F 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.10);
+}
+.rm-shelf i::after{
+  content:'';display:block;margin-top:34%;height:26%;
+  background:var(--rm-label);opacity:.55;
+}
+
+/* 구석 소품 — 안전 고깔과 철제 침상. 참고 구도의 배경을 그대로 옮긴 장식이다. */
+.rm-cone{
+  position:absolute;left:3%;bottom:2%;width:7%;height:26%;
+  background:linear-gradient(180deg,#B4642A,#7C3F18);
+  clip-path:polygon(50% 0, 100% 100%, 0 100%);
+  opacity:.7;
+}
+.rm-cone::after{
+  content:'';position:absolute;left:0;right:0;top:46%;height:16%;
+  background:rgba(226,222,206,.55);
+}
+.rm-bunk{
+  position:absolute;right:4%;bottom:0;width:22%;height:22%;opacity:.34;
+  background:
+    repeating-linear-gradient(90deg, #5A6154 0 2px, transparent 2px 13%),
+    linear-gradient(180deg, transparent 0 18%, #4C534700 18%);
+  border-top:2px solid #5A6154;
+}
+
+/* 감독관 관측창 — 식탁 정면, 소실점 자리에 박혀 있다.
+   검사 예고는 이 안의 모션 하나뿐이라 시선이 늘 닿는 한가운데에 둔다. */
 .ov-window{
-  position:absolute;left:0;right:0;top:0;height:clamp(62px, 13%, 96px);z-index:6;overflow:hidden;
-  border-bottom:1px solid var(--line-2);
+  position:absolute;left:50%;top:6%;transform:translateX(-50%);
+  width:clamp(88px, 32%, 168px);height:clamp(46px, 56%, 88px);z-index:6;overflow:hidden;
+  border:1px solid var(--line-2);border-radius:2px;
   background:linear-gradient(180deg,#0A0D0F 0%,#12171A 60%,#0C1012 100%);
-  box-shadow:inset 0 -8px 16px rgba(0,0,0,.6);
+  box-shadow:inset 0 -8px 16px rgba(0,0,0,.6), 0 0 0 3px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.6);
   transition:box-shadow .16s, border-color .16s;
 }
 .ov-window .ov-mnq{
-  position:absolute;left:50%;top:5px;
+  position:absolute;left:50%;top:4px;
   width:var(--ov-w);height:calc(var(--ov-w) * 1.23);
   transform-origin:50% 50%;margin-left:calc(var(--ov-w) / -2);
 }
@@ -398,104 +472,136 @@ b{color:var(--amber);font-weight:700;}
     repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 2px, transparent 2px 4px);
 }
 .ov-label{
-  position:absolute;left:8px;bottom:5px;font-size:8px;letter-spacing:.2em;color:var(--muted);
+  position:absolute;left:5px;bottom:5px;font-size:7px;letter-spacing:.16em;color:var(--muted);
 }
-.ov-window.turning{border-color:var(--amber);box-shadow:inset 0 0 26px rgba(255,176,32,.28);}
-.ov-window.watching{border-color:var(--red);box-shadow:inset 0 0 30px rgba(255,74,61,.34);}
+.ov-window.turning{border-color:var(--amber);box-shadow:inset 0 0 26px rgba(255,176,32,.28), 0 0 22px rgba(255,176,32,.35);}
+.ov-window.watching{border-color:var(--red);box-shadow:inset 0 0 30px rgba(255,74,61,.34), 0 0 26px rgba(255,74,61,.42);}
 /* 예고 띠 — 남은 시간이 줄어든다. 이게 유일한 경고다. */
 .tell{position:absolute;left:0;right:0;bottom:0;height:4px;opacity:0;transition:opacity .1s;}
 .tell i{display:block;height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0);
   box-shadow:0 0 12px rgba(255,176,32,.7);}
-/* ---------- 식탁이 놓인 방 ---------- */
-.bean-room{
-  /* 기기마다 화면 크기가 다르므로 고정 px 를 쓰지 않는다.
-     좌석·감독관 크기를 화면 폭에 연동하고 상·하한만 둔다. */
-  --seat-w:clamp(36px, 11.6vw, 50px);
-  --ov-w:clamp(40px, 13vw, 56px);
-  position:relative;flex:1 1 0;min-height:210px;border-radius:var(--r);overflow:hidden;
-  border:1px solid var(--line);
-  background:
-    radial-gradient(140% 62% at 50% -14%, rgba(255,186,80,.10) 0%, transparent 62%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 62px),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 54px),
-    linear-gradient(180deg,#1B2024 0%, #14181B 46%, #0C0F11 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.045), inset 0 -26px 40px rgba(0,0,0,.62);
-  transition:box-shadow .18s;
-}
-.bean-room.watching{box-shadow:inset 0 1px 0 rgba(255,255,255,.045), inset 0 0 60px rgba(255,74,61,.16), inset 0 -26px 40px rgba(0,0,0,.62);}
 
-/* 천장 조명 */
+/* 바닥 — 식탁 아래로 깔린다 */
+.rm-floor{
+  position:absolute;left:0;right:0;top:26%;bottom:0;z-index:0;
+  background:
+    radial-gradient(70% 46% at 50% 0%, rgba(255,196,120,.07), transparent 70%),
+    linear-gradient(180deg,#1A1E18 0%, #101310 52%, #080A08 100%);
+}
+
+/* 천장 조명 — 식탁 위에 하나 걸려 있다 */
 .room-lamp{
-  position:absolute;left:50%;top:-12%;transform:translateX(-50%);
-  width:62%;height:52%;pointer-events:none;z-index:0;
-  background:radial-gradient(ellipse at 50% 0%, rgba(255,205,130,.20), rgba(255,190,100,.06) 45%, transparent 72%);
+  position:absolute;left:50%;top:12%;transform:translateX(-50%);
+  width:74%;height:64%;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,206,132,.19), rgba(255,188,98,.055) 44%, transparent 74%);
 }
 
-/* ---------- 타원 식탁 ---------- */
-/* 관측창(86px) 아래로 맞은편 좌석이 들어가고, 그 밑에 식탁이 온다 */
-.tbl{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);
-  width:82%;height:clamp(104px, 31%, 224px);z-index:2;}
-.tbl-side{
-  position:absolute;left:1.5%;right:1.5%;top:12%;height:100%;border-radius:50%;
-  background:linear-gradient(180deg,#191E21,#0A0D0E);
-  box-shadow:0 10px 22px rgba(0,0,0,.66);
+/* ---------- 긴 식탁 (사다리꼴 · 1점 투시) ---------- */
+.tbl{
+  /* 상판 꼭짓점 — 여기 네 값이 식탁 모양의 유일한 정의다.
+     clip-path 와 접시 좌표, 그리고 test-layout.mjs 가 모두 이 값을 읽는다. */
+  --far-l:32%;   --far-r:68%;
+  --near-l:-14%; --near-r:114%;
+  --top-far:0%;  --top-near:100%;
+  position:absolute;left:50%;top:24%;transform:translateX(-50%);
+  width:100%;height:76%;z-index:2;
 }
-.tbl-top{
-  position:absolute;inset:0;border-radius:50%;
+/* 상판은 잘라내지만 접시·소품은 자르면 안 된다 — 그래서 clip-path 는 이 자식만 쓴다 */
+.tbl-surface{
+  position:absolute;inset:0;
+  clip-path:polygon(var(--far-l) var(--top-far), var(--far-r) var(--top-far),
+                    var(--near-r) var(--top-near), var(--near-l) var(--top-near));
   background:
-    radial-gradient(60% 52% at 50% 30%, rgba(255,214,150,.16) 0%, transparent 68%),
-    linear-gradient(180deg,#4A5257 0%, #383F44 34%, #262C30 72%, #1B2023 100%);
-  border:1px solid #565F65;
-  box-shadow:
-    inset 0 2px 0 rgba(255,255,255,.16),
-    inset 0 -12px 22px rgba(0,0,0,.5),
-    0 4px 0 #0E1113;
+    radial-gradient(46% 54% at 50% 32%, rgba(255,222,164,.34) 0%, rgba(255,208,140,.12) 46%, transparent 78%),
+    radial-gradient(22% 30% at 22% 74%, rgba(0,0,0,.34), transparent 70%),
+    radial-gradient(22% 30% at 78% 76%, rgba(0,0,0,.34), transparent 70%),
+    linear-gradient(180deg,#2F332A 0%, #474939 24%, #55523E 54%, #3C3A2E 82%, #232419 100%);
 }
+/* 상판 결 — 긁힌 자국이 원근을 만든다 */
+.tbl-surface::after{
+  content:'';position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 22px);
+  opacity:.7;
+}
+/* 식탁 앞 모서리의 두께 — 여기서부터 아래는 그늘진 앞바닥이다 */
+.tbl-side{
+  position:absolute;left:0;right:0;top:100%;height:14%;pointer-events:none;
+  clip-path:polygon(var(--near-l) 0, var(--near-r) 0, calc(var(--near-r) - 4%) 100%, calc(var(--near-l) + 4%) 100%);
+  background:linear-gradient(180deg,#4A4B3D 0 6%, #2A2C22 22%, #0B0D09 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.78);
+}
+.tbl-top{position:absolute;inset:0;}
 .tbl-sheen{
-  position:absolute;left:8%;right:8%;top:7%;height:34%;border-radius:50%;
-  background:linear-gradient(180deg, rgba(255,255,255,.11), transparent);
+  position:absolute;left:34%;right:34%;top:0;height:22%;
+  background:linear-gradient(180deg, rgba(255,255,255,.10), transparent);
   pointer-events:none;
 }
 .tbl-tag{
-  position:absolute;left:50%;bottom:9%;transform:translateX(-50%);
-  font-size:7.5px;letter-spacing:.22em;color:rgba(255,255,255,.22);white-space:nowrap;
+  position:absolute;left:50%;bottom:2%;transform:translateX(-50%);
+  font-size:6.5px;letter-spacing:.2em;color:rgba(255,255,255,.20);white-space:nowrap;
+}
+
+/* ---------- 식탁 소품 (통조림 · 포크) ---------- */
+.prop{position:absolute;transform:translate(-50%,-50%) scale(var(--s,1));z-index:3;pointer-events:none;}
+.prop-can{
+  width:clamp(9px, 2.6vw, 13px);height:clamp(13px, 3.7vw, 19px);border-radius:1px;
+  background:linear-gradient(90deg,#2C3327 0%, var(--rm-can) 44%, #39422F 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16), 0 2px 4px rgba(0,0,0,.6);
+}
+.prop-can b{position:absolute;left:0;right:0;top:34%;height:30%;background:var(--rm-label);opacity:.72;}
+.prop-fork{
+  width:clamp(12px, 3.4vw, 17px);height:2px;border-radius:1px;
+  background:linear-gradient(90deg,#9AA0A4,#5C6367);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);
+  transform:translate(-50%,-50%) scale(var(--s,1)) rotate(-16deg);
 }
 
 /* ---------- 배급 접시 ---------- */
-/* 좌표는 식탁(.tbl-top) 기준이다 — 방 기준으로 두면 식탁을 옮길 때마다 어긋난다 */
+/* 좌표는 상판(.tbl-top) 기준이다 — 방 기준으로 두면 식탁을 옮길 때마다 어긋난다 */
 .dish{
-  position:absolute;width:26%;height:20%;border-radius:50%;z-index:3;
-  background:radial-gradient(ellipse at 50% 34%, #E6E2D8 0%, #BDB8AC 52%, #8C887E 100%);
-  border:1px solid #6E6A62;
-  box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 2px 5px rgba(0,0,0,.55);
+  position:absolute;width:20%;height:17%;border-radius:50%;z-index:4;
+  background:radial-gradient(ellipse at 50% 30%, #EFEBDE 0%, var(--rm-plate) 46%, #8E8A7C 100%);
+  border:1px solid #6A665D;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.32), 0 3px 6px rgba(0,0,0,.6);
+}
+/* 접시 안쪽 우묵한 면 — 콩이 여기 담긴다 */
+.dish u{
+  position:absolute;inset:16% 14%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 34%, #C9C4B4, #A6A192);
 }
 .dish i{
-  position:absolute;width:15%;height:26%;border-radius:50% 50% 45% 45%;
-  background:linear-gradient(180deg,#8FC873,#4F7E3E);
-  box-shadow:0 1px 1px rgba(0,0,0,.45);
+  position:absolute;width:14%;height:22%;border-radius:50% 50% 45% 45%;
+  background:linear-gradient(180deg, #A6D667, var(--rm-pea) 55%, #4C7A32);
+  box-shadow:0 1px 1px rgba(0,0,0,.5);
 }
-.dish i:nth-child(1){left:22%;top:24%;}
-.dish i:nth-child(2){left:46%;top:16%;}
-.dish i:nth-child(3){left:68%;top:30%;}
-.dish i:nth-child(4){left:30%;top:52%;}
-.dish i:nth-child(5){left:56%;top:56%;}
-.dish i:nth-child(6){left:44%;top:38%;}
+.dish i:nth-of-type(1){left:24%;top:26%;}
+.dish i:nth-of-type(2){left:46%;top:18%;}
+.dish i:nth-of-type(3){left:66%;top:30%;}
+.dish i:nth-of-type(4){left:31%;top:50%;}
+.dish i:nth-of-type(5){left:56%;top:54%;}
+.dish i:nth-of-type(6){left:44%;top:38%;}
 .dish.hit{animation:dishHit .34s ease-out;}
 @keyframes dishHit{
-  0%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 0 rgba(255,176,32,.55);}
-  40%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 5px rgba(255,176,32,.32);}
-  100%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.3), 0 0 0 9px rgba(255,176,32,0);}
+  0%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.32), 0 0 0 0 rgba(255,176,32,.55);}
+  40%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.32), 0 0 0 5px rgba(255,176,32,.32);}
+  100%{box-shadow:inset 0 -2px 4px rgba(0,0,0,.32), 0 0 0 9px rgba(255,176,32,0);}
 }
-.dish-far  {left:50%;top:21%;transform:translate(-50%,-50%) scale(.82);}
-.dish-left {left:22%;top:50%;transform:translate(-50%,-50%) scale(.94);}
-.dish-right{left:78%;top:50%;transform:translate(-50%,-50%) scale(.94);}
-.dish-near {left:50%;top:79%;transform:translate(-50%,-50%) scale(1.06);}
+/* 깊이에 따라 접시도 작아진다 — 먼 자리 0.6배, 앞자리 1.15배 */
+.dish-farL {left:33%;top:19%;transform:translate(-50%,-50%) scale(.68);}
+.dish-farR {left:67%;top:19%;transform:translate(-50%,-50%) scale(.68);}
+.dish-nearL{left:29%;top:48%;transform:translate(-50%,-50%) scale(1.02);}
+.dish-nearR{left:71%;top:48%;transform:translate(-50%,-50%) scale(1.02);}
 
 /* ---------- 좌석 ---------- */
 .seat{
-  position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;
+  position:absolute;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;
   width:calc(var(--seat-w) * 1.7);transition:filter .3s, opacity .3s;
 }
+/* 이름표는 늘 인물 위에 온다 — 마주 앉은 자리는 하반신이 상판에 가리고,
+   등을 보인 앞자리는 몸이 화면 아래로 잘리기 때문이다. */
+.seat .tag{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .seat .fig{position:relative;}
 .seat .mnq{width:var(--seat-w);height:calc(var(--seat-w) * 1.26);}
 .seat .plaque{
@@ -505,7 +611,8 @@ b{color:var(--amber);font-weight:700;}
 }
 .seat .nm{font-size:9.5px;color:var(--ink-2);max-width:42px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .seat .no{font-size:7.5px;letter-spacing:.1em;color:var(--muted);white-space:nowrap;}
-.seat .pt{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);line-height:1;}
+.seat .pt{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);line-height:1;
+  text-shadow:0 1px 3px #000, 0 0 8px rgba(0,0,0,.9);}
 .seat .pips{gap:2px;}
 .seat .pip{width:7px;height:9px;}
 .seat .stamp{
@@ -529,17 +636,32 @@ b{color:var(--amber);font-weight:700;}
 .seat.act-eat .fig::after{background:radial-gradient(circle, rgba(255,176,32,.30), transparent 68%);}
 .seat.act-eat .plaque{border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,32,.3);}
 
-/* 좌석은 식탁에 "앉아" 보여야 한다 — 맞은편은 식탁 위쪽 테두리에 하반신이 가리고,
-   좌우는 식탁 중심 높이에 온다. 화면 높이가 달라져도 유지되도록 % 로 잡는다. */
-/* 맞은편 좌석은 식탁의 자식이라 좌표가 식탁을 따라간다 —
-   bottom:100% 가 식탁 윗변이고, 거기서 조금 내려 앉혀 상판에 하반신이 가리게 한다. */
-.seat-far  {left:50%;bottom:100%;transform:translate(-50%,18px);}
-.seat-far .mnq{width:calc(var(--seat-w) * .86);height:calc(var(--seat-w) * 1.08);}
-/* 좌우는 방 가장자리에 두되 세로 중심을 식탁 중심(56%)에 맞춘다 */
-.seat-left {left:0;top:56%;transform:translateY(-50%) scale(.92);z-index:4;}
-.seat-right{right:0;top:56%;transform:translateY(-50%) scale(.92);z-index:4;}
-.seat-near {left:50%;bottom:1%;transform:translateX(-50%) scale(1.14);z-index:5;}
-.seat-near .mnq{width:calc(var(--seat-w) * 1.13);height:calc(var(--seat-w) * 1.42);}
+/* 먼 두 자리는 식탁의 자식이라 좌표가 식탁을 따라간다 —
+   bottom:100% 가 상판의 먼 변이고, 거기서 조금 내려 앉혀 상판에 하반신이 가리게 한다.
+   앞의 두 자리는 방의 자식이고 식탁보다 위에 그려진다(z-index) — 상판을 가리고 앉는다. */
+/* 안쪽 두 자리 — 상판 왼·오른 모서리의 먼 쪽에 앉는다.
+   식탁의 자식이라 상판이 하반신을 가린다(그리는 순서로 처리한다). */
+.seat-farL{left:20%;bottom:77%;transform:translateX(-50%);}
+.seat-farR{left:80%;bottom:77%;transform:translateX(-50%);}
+.seat-farL .mnq,.seat-farR .mnq{width:calc(var(--seat-w) * 1.14);height:calc(var(--seat-w) * 1.44);}
+.seat-farL .nm,.seat-farR .nm{font-size:8.5px;max-width:38px;}
+/* 앞자리는 상판 아래 모서리를 가리고 앉는다 — 참고 구도의 잘려나간 전경 인물 자리다 */
+/* 앞쪽 두 자리 — 같은 좌·우 변의 가까운 쪽. 등을 보이고 화면 아래로 잘린다. */
+.seat-nearL{left:14%;}
+.seat-nearR{left:86%;}
+.seat-nearL,.seat-nearR{
+  bottom:14%;z-index:5;transform:translateX(-50%);
+  flex-direction:column;              /* 이름표가 인물 아래로 — 몸이 잘리지 않는 자리다 */
+}
+.seat-nearL .mnq,.seat-nearR .mnq{width:calc(var(--seat-w) * 1.92);height:calc(var(--seat-w) * 2.72);}
+/* 전경은 조명에서 벗어나 있다 — 어둡게 눌러야 안쪽 식탁으로 시선이 간다 */
+.seat-nearL .mnq,.seat-nearR .mnq{filter:brightness(.74) saturate(.85);}
+/* 잘려 나간 하반신 대신 식탁에 드리운 그림자로 무게를 준다 */
+.seat-nearL .fig::before,.seat-nearR .fig::before{
+  content:'';position:absolute;left:50%;top:14%;transform:translateX(-50%);
+  width:150%;height:96%;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.66), transparent 70%);
+}
 .seat.is-seeker.watching .plaque{border-color:var(--red);box-shadow:0 0 12px rgba(255,74,61,.4);}
 .seat.is-seeker.turning .plaque{border-color:var(--amber-dim);}
 .seat.is-me .plaque{border-color:var(--amber-dim);}
