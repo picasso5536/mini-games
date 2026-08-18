@@ -22,12 +22,12 @@ export const MODULES = {
   },
   cube: {
     id: 'cube', code: 'M-02', name: '불량 진단', en: 'DEFECT SCAN',
-    emoji: '🧊', ready: true, duration: 45000,
-    tagline: '빠진 조각을 찾아라',
+    emoji: '🧊', ready: true, duration: 75000,
+    tagline: '최후의 1인이 남을 때까지',
     rules: [
       '3x3x3 블록이 <b>잠깐</b> 보인다 — 빠진 조각을 기억하라',
       '블록이 사라지면 <b>3층 격자</b>에 빠진 칸을 찍고 제출',
-      '맞은 칸 +20 · 틀린 칸 -15 · 전부 맞히면 +40 과 순서 보너스',
+      '매 문항 <b>최하위 1명 탈락</b> — 최후의 1인이 남을 때까지',
       '제출하면 <b>내 오답이 전원에게 공개</b>된다 — 급하면 남을 돕는다',
     ],
     create: opts => new CubeCore(opts),

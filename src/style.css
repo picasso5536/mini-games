@@ -690,6 +690,8 @@ b{color:var(--amber);font-weight:700;}
 
 /* 점수 칩 — 제출한 사람은 표시된다 */
 .sc-chip.done{border-color:var(--green-dim);}
+/* 탈락한 사람 */
+.sc-chip.bust{opacity:.38;filter:grayscale(1);border-color:var(--red-dim);}
 
 /* 플로팅 수치 */
 .float{
