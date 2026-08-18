@@ -326,7 +326,10 @@ class BeanView extends ViewBase {
         this.ui.coolEat.style.transform = `scaleX(${act && act.type === 'eat' ? ratio : 0})`;
         this.ui.btnPick.classList.toggle('queued', this.queued === 'stab');
         this.ui.btnEat.classList.toggle('queued', this.queued === 'eat');
-        this.ui.btnPick.disabled = sp.out || sp.fork >= MAX_FORK;
+        /* 포크가 가득 차도 버튼을 막지 않는다 — 연타 중에 버튼이 죽으면 리듬이 끊긴다.
+           눌러도 동작이 나가지 않을 뿐이고, 가득 찼다는 것은 표시로만 알린다. */
+        this.ui.btnPick.classList.toggle('full', sp.fork >= MAX_FORK);
+        this.ui.btnPick.disabled = sp.out;
         this.ui.btnEat.disabled = sp.out || (sp.fork <= 0 && !moving);
       }
     });

@@ -588,6 +588,9 @@ b{color:var(--amber);font-weight:700;}
 .act-btn .sub{font-size:8px;letter-spacing:.18em;color:var(--muted);}
 .act-btn.eat{border-color:#4A3C1B;background:linear-gradient(180deg,#38301F,#221D14 65%,#14110C);}
 .act-btn.eat .cap{color:var(--amber);}
+/* 포크가 가득 찬 상태 — 비활성이 아니라 표시만 한다 */
+.act-btn.full{border-color:var(--amber-dim);}
+.act-btn.full .sub::after{content:' · FULL';color:var(--amber);}
 /* 남은 동작 시간 — 버튼을 막지 않고 진행만 보여준다 */
 .act-btn{position:relative;overflow:hidden;}
 .act-btn .cool{
