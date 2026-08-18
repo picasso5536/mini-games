@@ -5,6 +5,7 @@
 import { BeanCore } from './bean-core.js';
 import { BombCore } from './bomb-core.js';
 import { MoleCore } from './mole-core.js';
+import { CubeCore } from './cube-core.js';
 
 export const MODULES = {
   bean: {
@@ -19,7 +20,18 @@ export const MODULES = {
     ],
     create: opts => new BeanCore(opts),
   },
-  tower: { id:'tower', code:'M-02', name:'접시 탑 쌓기', en:'STACK', emoji:'🍽️', ready:false, tagline:'흔들리는 탑을 높이' },
+  cube: {
+    id: 'cube', code: 'M-02', name: '불량 진단', en: 'DEFECT SCAN',
+    emoji: '🧊', ready: true, duration: 45000,
+    tagline: '빠진 조각을 찾아라',
+    rules: [
+      '3x3x3 블록이 <b>잠깐</b> 보인다 — 빠진 조각을 기억하라',
+      '블록이 사라지면 <b>3층 격자</b>에 빠진 칸을 찍고 제출',
+      '맞은 칸 +20 · 틀린 칸 -15 · 전부 맞히면 +40 과 순서 보너스',
+      '제출하면 <b>내 오답이 전원에게 공개</b>된다 — 급하면 남을 돕는다',
+    ],
+    create: opts => new CubeCore(opts),
+  },
   bomb: {
     id: 'bomb', code: 'M-03', name: '폭탄 돌리기', en: 'HOT POTATO',
     emoji: '💣', ready: true, duration: 40000,

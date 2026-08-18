@@ -8,6 +8,7 @@ import { SocketNet, LocalRoom, serverURL } from './net.js';
 import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
 import { MoleView } from './view-mole.js';
+import { CubeView } from './view-cube.js';
 
 /* 복귀 토큰 저장소 — 앱이 완전히 종료됐다 다시 떠도 90초 안이면 복귀할 수 있어야 하므로
    sessionStorage(탭이 닫히면 사라진다) 가 아니라 localStorage 를 쓴다. */
@@ -18,7 +19,7 @@ const store = {
 };
 
 /* 모듈 id → 뷰. 새 미니게임을 붙일 때 여기에 한 줄 추가한다. */
-const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView };
+const VIEWS = { bean: BeanView, bomb: BombView, mole: MoleView, cube: CubeView };
 const BOOT_LINES = [
   '[ OK ] 전원 계통 안정화 ................ 220V',
   '[ OK ] 시험대 UNIT-04 연결 ............. LINK',
@@ -474,6 +475,11 @@ const App = {
       label: '시험 개시 · TABLE MANNERS',
       title: '전원 <b>피험자</b>',
       sub: '감독관은 무작위로 검사한다<br>돌아보는 짧은 모션이 유일한 예고다',
+    };
+    if (r.kind === 'cube') return {
+      label: '검사 개시 · DEFECT SCAN',
+      title: '3x3x3 <b>불량 블록</b>',
+      sub: '빠진 조각을 기억해 층 격자에 찍어라<br>내 오답은 전원에게 공개된다',
     };
     if (r.kind === 'bomb') return {
       label: '장치 배정 · DEVICE ASSIGNMENT',

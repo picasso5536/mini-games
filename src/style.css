@@ -615,6 +615,79 @@ b{color:var(--amber);font-weight:700;}
 }
 .dead-cover small{display:block;font-size:9.5px;color:var(--muted);margin-top:5px;letter-spacing:.14em;}
 
+/* ============================================================
+   M-02 불량 진단 — 3차원 블록 + 3층 격자
+   ============================================================ */
+.cube-stage{gap:6px;}
+.cube-head{flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:7px;}
+.cube-top{display:flex;align-items:center;gap:8px;}
+.cube-need{margin-left:auto;font-family:'Share Tech Mono',var(--mono);font-size:11px;color:var(--amber);white-space:nowrap;}
+
+/* 블록이 놓이는 자리 */
+.cube-box{
+  position:relative;flex:1 1 0;min-height:150px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,186,80,.10) 0%, transparent 60%),
+    linear-gradient(180deg,#1B2024 0%, #14181B 50%, #0C0F11 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045), inset 0 -20px 34px rgba(0,0,0,.6);
+  transition:border-color .18s, box-shadow .18s;
+}
+.cube-box .iso{position:absolute;inset:0;width:100%;height:100%;}
+.cube-box.show{border-color:var(--amber-dim);box-shadow:inset 0 0 30px rgba(255,176,32,.14);}
+.cube-box.solve{border-color:var(--line-2);}
+.cube-box.grade{border-color:var(--green-dim);box-shadow:inset 0 0 30px rgba(79,221,134,.12);}
+.cube-msg{
+  position:absolute;left:0;right:0;bottom:6px;text-align:center;
+  font-size:10px;letter-spacing:.2em;color:var(--muted);
+}
+.cube-box.show .cube-msg{color:var(--amber);}
+.rot-badge{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;
+  padding:7px 14px;border-radius:3px;background:rgba(10,12,13,.9);
+  border:1px solid var(--amber);color:var(--amber);
+  font-size:13px;letter-spacing:.12em;white-space:nowrap;
+}
+
+/* 3층 격자 — 위층이 왼쪽 */
+.cube-grids{flex:none;display:flex;gap:6px;}
+.layer{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:center;}
+.layer-nm{font-size:8.5px;letter-spacing:.14em;color:var(--muted);}
+.layer-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;
+  padding:4px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(38,44,48,.9),rgba(16,20,22,.9));
+  border:1px solid var(--line);
+}
+.ccell{
+  aspect-ratio:1;border-radius:2px;padding:0;
+  background:linear-gradient(180deg,#232A2E,#141A1D);
+  border:1px solid var(--line-2);
+  transition:background .1s, box-shadow .1s, border-color .1s;
+}
+.ccell:active{transform:scale(.94);}
+.ccell.on{
+  background:linear-gradient(180deg,#FFC24D,#C07A0C);border-color:#FFD98A;
+  box-shadow:0 0 8px rgba(255,176,32,.55);
+}
+/* 남이 제출하며 공개된 오답 — 그 사람 색 테두리로 뜬다 */
+.ccell.leak{border-style:dashed;border-width:2px;}
+/* 채점 */
+.ccell.ans{background:linear-gradient(180deg,#63E29A,#1F6B41);border-color:#8CF0B8;box-shadow:0 0 10px rgba(79,221,134,.5);}
+.ccell.bad{background:linear-gradient(180deg,#7A231C,#3A100C);border-color:var(--red);}
+
+/* 하단 콘솔 */
+.cube-console{
+  flex:none;padding:9px 10px calc(10px + var(--safe-b));
+  display:flex;align-items:center;gap:10px;
+}
+.cube-console.done{opacity:.75;}
+.cube-state{flex:1;min-width:0;font-size:10.5px;letter-spacing:.06em;color:var(--ink-2);}
+.cube-console .act-btn{flex:none;width:132px;padding:13px 8px;}
+
+/* 점수 칩 — 제출한 사람은 표시된다 */
+.sc-chip.done{border-color:var(--green-dim);}
+
 /* 플로팅 수치 */
 .float{
   position:absolute;left:50%;top:8%;transform:translateX(-50%);
