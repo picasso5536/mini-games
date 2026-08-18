@@ -224,7 +224,7 @@ class CubeView extends ViewBase {
 }
 
 /* core.js 의 PAINTS 를 직접 쓰면 순환이 생겨 색만 뽑아 쓴다 */
-const PAINT_COLS = ['#FFB020', '#6FA8D6', '#E0563F', '#9BD152', '#A98BE0', '#D9D9D2'];
+const PAINT_COLS = ['#F0902E', '#E3E6E1', '#C0864C', '#3FA7AB'];
 const PAINT_OF = i => PAINT_COLS[i % PAINT_COLS.length];
 
 export { CubeView };

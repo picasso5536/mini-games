@@ -3,7 +3,7 @@
  *   부팅 → 타이틀(개설/입장/연습) → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
  * ============================================================ */
 import { MODULES, READY_MODULES } from '../shared/modules.js';
-import { $, $$, clamp, esc, el, show, wait, vibrate, pad2, PAINTS, paintCritter, SFX } from './core.js';
+import { $, $$, clamp, esc, el, show, wait, vibrate, pad2, PAINTS, CRITTERS, paintCritter, SFX } from './core.js';
 import { SocketNet, LocalRoom, serverURL } from './net.js';
 import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
@@ -50,15 +50,19 @@ const App = {
     this.boot();
     this.watchResume();
 
+    /* 고르는 것은 색이 아니라 캐릭터다 — 넷 중 하나. 정원과 같은 수라
+       한 방에서 겹치지 않는다(서버 freePaint / 오프라인 net.js 가 막는다). */
     const pr = $('#paintRow');
-    PAINTS.forEach(p => {
-      const b = el('button', 'paint' + (p.id === 0 ? ' on' : ''));
-      b.style.background = p.c;
+    CRITTERS.forEach((c, i) => {
+      const b = el('button', 'paint' + (i === 0 ? ' on' : ''));
+      b.style.setProperty('--pick', PAINTS[i].c);
+      b.innerHTML = `<svg class="mnq"></svg><span>${c.ko}</span>`;
+      paintCritter($('.mnq', b), i, 1);
       b.onclick = () => {
-        this.profile.colorIdx = p.id;
+        this.profile.colorIdx = i;
         $$('.paint').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
-        paintCritter($('#homeMnq'), p.id, 1);
+        paintCritter($('#homeMnq'), i, 1);
         SFX.clack();
       };
       pr.appendChild(b);

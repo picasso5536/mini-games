@@ -23,7 +23,7 @@ const MAX_PLAYERS = 4;
 const ROUNDS = 3;
 
 const BOT_NAMES = ['콩순이', '말랑이', '꼬물이', '뽀득이', '두부', '오도독', '쫀득이'];
-const PAINTS = 6;
+const PAINTS = 4;   /* 고를 수 있는 피험자 수 = 정원. 겹치지 않게 배정한다. */
 
 const now = () => Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a);
