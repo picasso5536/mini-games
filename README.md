@@ -397,6 +397,7 @@ M-03·M-04 의 밸런스 근거는 3-2 · 3-3 절에 있고, 재현은 `node sim
 
 ```bash
 node test-lagcomp-unit.mjs   # 지연 보정 단위 검증 — 브라우저·의존성 없이 코어만 (제일 빠르다)
+node test-mash.mjs           # M-01 연타 간격 — 규칙(0.32초)보다 벌어지면 회귀다
 
 npm i -D playwright && npx playwright install chromium
 npm run build                # 브라우저 테스트는 dist/index.html 을 연다

@@ -142,8 +142,8 @@ class BeanView extends ViewBase {
         <div class="mypt">0</div>
       </div>
       <div class="btnrow">
-        <button class="act-btn pick"><span class="cap">콩 집기</span><span class="sub">PICK</span></button>
-        <button class="act-btn eat"><span class="cap">먹 기</span><span class="sub">EAT</span></button>
+        <button class="act-btn pick"><span class="cap">콩 집기</span><span class="sub">PICK</span><i class="cool"></i></button>
+        <button class="act-btn eat"><span class="cap">먹 기</span><span class="sub">EAT</span><i class="cool"></i></button>
       </div>`;
     const cover = el('div', 'dead-cover', '무효 처리<small>SUBJECT DISQUALIFIED</small>');
     cover.style.display = 'none';
@@ -152,22 +152,34 @@ class BeanView extends ViewBase {
       console: z, myPips: $('.pips', z), myState: $('.mystate', z),
       myPt: $('.mypt', z), cover,
       btnPick: $('.pick', z), btnEat: $('.eat', z),
+      coolPick: $('.pick .cool', z), coolEat: $('.eat .cool', z),
     });
     fillPips(this.ui.myPips, MAX_FORK);
 
-    /* 입력은 서버가 판정하지만, 내 동작 표시는 왕복을 기다리지 않고 먼저 보여준다.
-       (서버 스냅샷이 오면 그걸로 덮어쓴다 — 낙관적 표시일 뿐 판정에는 영향 없음) */
+    /* 동작 중에 누른 탭을 버린다면 연타가 끊겨 실제보다 훨씬 굼떠 보인다.
+       버튼을 막는 대신 마지막 입력 하나를 물고 있다가, 동작이 끝나는 프레임에 곧바로 내보낸다.
+       규칙(동작 0.32초)은 그대로고, 그 사이 손가락이 헛도는 시간만 없앤다. */
     const tap = (btn, type) => btn.addEventListener('pointerdown', e => {
       e.preventDefault();
-      this.ctx.input(type);
-      const me = this.snap && this.snap.p.find(x => x.id === this.ctx.youId);
-      const fork = (me && me.fork) || 1;
-      const dur = type === 'stab' ? STAB_MS : EAT_MS(fork);
-      this.pred = { type, end: this.ctx.serverNow() + dur, dur };
+      if (this.acting) { this.queued = type; return; }
+      this.fire(type);
     });
     tap(this.ui.btnPick, 'stab');
     tap(this.ui.btnEat, 'eat');
     return z;
+  }
+
+  /* 입력은 서버가 판정하지만, 내 동작 표시는 왕복을 기다리지 않고 먼저 보여준다.
+     (서버 스냅샷이 오면 그걸로 덮어쓴다 — 낙관적 표시일 뿐 판정에는 영향 없음) */
+  fire(type) {
+    const me = this.snap && this.snap.p.find(x => x.id === this.ctx.youId);
+    if (!me || me.out) return;
+    if (type === 'stab' && me.fork >= MAX_FORK) return;
+    if (type === 'eat' && me.fork <= 0) return;
+    this.ctx.input(type);
+    const dur = type === 'stab' ? STAB_MS : EAT_MS(me.fork || 1);
+    this.pred = { type, end: this.ctx.serverNow() + dur, dur };
+    this.acting = true;
   }
 
   buildSeekerConsole() {
@@ -311,8 +323,25 @@ class BeanView extends ViewBase {
         this.ui.myState.className = 'mystate' + (sp.out ? ' dead' : moving ? ' move' : '');
         this.ui.console.classList.toggle('moving', moving);
         this.ui.cover.style.display = sp.out ? 'grid' : 'none';
-        this.ui.btnPick.disabled = sp.out || moving || sp.fork >= MAX_FORK;
-        this.ui.btnEat.disabled = sp.out || moving || sp.fork <= 0;
+
+        /* 동작이 끝나는 바로 그 프레임에 대기 중인 입력을 내보낸다 → 연타가 끊기지 않는다 */
+        this.acting = moving;
+        if (!moving && this.queued && !sp.out) {
+          const q = this.queued; this.queued = null;
+          this.fire(q);
+        }
+
+        /* 버튼은 막지 않는다(막으면 그 사이 탭이 버려진다).
+           대신 남은 동작 시간을 버튼 위에 띠로 보여준다. */
+        const left = act ? Math.max(0, act.end - t) : 0;
+        const dur = act ? (act.dur || (act.type === 'stab' ? STAB_MS : EAT_MS(Math.max(1, sp.fork)))) : 1;
+        const ratio = clamp(left / dur, 0, 1);
+        this.ui.coolPick.style.transform = `scaleX(${act && act.type === 'stab' ? ratio : 0})`;
+        this.ui.coolEat.style.transform = `scaleX(${act && act.type === 'eat' ? ratio : 0})`;
+        this.ui.btnPick.classList.toggle('queued', this.queued === 'stab');
+        this.ui.btnEat.classList.toggle('queued', this.queued === 'eat');
+        this.ui.btnPick.disabled = sp.out || sp.fork >= MAX_FORK;
+        this.ui.btnEat.disabled = sp.out || (sp.fork <= 0 && !moving);
       }
     });
   }

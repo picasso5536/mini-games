@@ -50,6 +50,10 @@ class BeanCore extends GameCore {
       if (p.isSeeker && this.phase === 'away' && at - this.awayStart >= MIN_AWAY) this.startTurning(at, t);
       return;
     }
+    /* 이미 끝난 동작이 아직 정리되지 않았을 뿐이면 여기서 마무리하고 새 입력을 받는다.
+       동작 종료는 30Hz step() 에서만 처리되므로, 그 틱을 기다리는 사이에 들어온 입력이
+       통째로 버려져 연타 간격이 규칙(0.32초)의 두 배로 벌어졌다. 판정 시각은 그대로다. */
+    if (p.act && at >= p.act.end) this.finishAct(p);
     if (p.out || p.isSeeker || p.act) return;
 
     if (type === 'stab') {

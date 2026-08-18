@@ -14,5 +14,8 @@ export default defineConfig({
     cssCodeSplit: false,
   },
   plugins: [viteSingleFile()],
-  server: { host: true, port: 5173 },
+  /* host:true → 모든 인터페이스에 바인딩(폰에서 LAN 주소로 접속).
+     strictPort → 포트가 점유돼 있으면 조용히 다른 포트로 옮기지 않고 실패한다.
+     폰에 주소를 칠 때 포트가 매번 바뀌면 접속 실패로만 보인다. */
+  server: { host: true, port: 5173, strictPort: true },
 });
