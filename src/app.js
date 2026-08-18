@@ -290,7 +290,6 @@ const App = {
       const led = !p ? '' : (p.isBot ? 'a' : p.connected === false ? 'r blink' : p.ready ? 'g' : 'a blink');
       const tags = [];
       if (p) {
-        tags.push(`SUBJ-${pad2(p.no)}`);
         tags.push(p.isBot ? 'BOT' : p.connected === false ? 'LOST' : p.ready ? 'READY' : 'STANDBY');
         if (p.id === this.hostId) tags.push('HOST');
         if (this.you && p.id === this.you.id) tags.push('YOU');

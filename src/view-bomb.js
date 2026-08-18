@@ -28,7 +28,7 @@ class BombView extends ViewBase {
 
     const table = el('div', 'table-area mid');
     players.filter(p => !this.isMe(p.id)).forEach(p => table.appendChild(this.buildSubj(p)));
-    table.appendChild(el('div', 'near-seat', `내 자리 · SUBJ-${this.no(this.ctx.youId)} ${this.name(this.ctx.youId)}`));
+    table.appendChild(el('div', 'near-seat', `내 자리 · ${this.name(this.ctx.youId)}`));
     table.appendChild(el('div', 'rivets'));
     table.appendChild(el('div', 'table-tag', 'TEST TABLE · UNIT 04'));
     stage.appendChild(table);
@@ -61,13 +61,12 @@ class BombView extends ViewBase {
       <div class="hold-badge" style="display:none">💣</div>
       <svg class="mnq idle"></svg>
       <div class="nm">${esc(p.name)}</div>
-      <div class="no">SUBJ-${pad2(p.no)}</div>
       <div class="stt">안전</div>
       <div class="sc">0</div>
       <div class="tap-hint"></div>`;
     const u = {
       root: s, mnq: $('.mnq', s), badge: $('.hold-badge', s), score: $('.sc', s),
-      no: $('.no', s), hint: $('.tap-hint', s), stt: $('.stt', s),
+      hint: $('.tap-hint', s), stt: $('.stt', s),
     };
     paintMnq(u.mnq, p.colorIdx, p.no);
     s.addEventListener('pointerdown', e => { e.preventDefault(); this.ctx.input('pass', { to: p.id }); });
@@ -76,17 +75,17 @@ class BombView extends ViewBase {
   }
 
   onEvent(e) {
-    if (e.k === 'arm') this.ctx.log(`기폭 장치 장전 · 보유 SUBJ-${this.no(e.p)}`);
+    if (e.k === 'arm') this.ctx.log(`기폭 장치 장전 · 보유 ${this.name(e.p)}`);
     if (e.k === 'handoff') {
-      this.ctx.log(`SUBJ-${this.no(e.from)} <em>→</em> SUBJ-${this.no(e.to)} 전달 시도${e.hot ? ' <span class="bad">· 과열</span>' : ''}`);
+      this.ctx.log(`${this.name(e.from)} <em>→</em> ${this.name(e.to)} 전달 시도${e.hot ? ' <span class="bad">· 과열</span>' : ''}`);
       if (this.isMe(e.from)) { SFX.servo(); vibrate(10); }
     }
     if (e.k === 'pass') {
-      this.ctx.log(`SUBJ-${this.no(e.from)} <em>→</em> SUBJ-${this.no(e.to)} 전달 완료 <em>+${e.pts}</em>`);
+      this.ctx.log(`${this.name(e.from)} <em>→</em> ${this.name(e.to)} 전달 완료 <em>+${e.pts}</em>`);
       if (this.isMe(e.from)) SFX.intake(); else SFX.clack();
     }
     if (e.k === 'boom') {
-      this.ctx.log(`<span class="bad">■ 폭발</span> SUBJ-${this.no(e.p)} ${this.name(e.p)} 탈락${e.mid ? ' · 전달 실패' : ''}`);
+      this.ctx.log(`<span class="bad">■ 폭발</span> ${this.name(e.p)} 탈락${e.mid ? ' · 전달 실패' : ''}`);
       const flash = el('div', 'boom-flash');
       $('#play').appendChild(flash);
       setTimeout(() => flash.remove(), 500);
@@ -105,10 +104,10 @@ class BombView extends ViewBase {
       ? clamp(ratio + Math.sin(t / 55) * .05 + (Math.random() - .5) * .035, 0, 1)
       : ratio;
 
-    this.ui.name.textContent = holder ? `${this.name(holder)} (SUBJ-${this.no(holder)})` : '재장전';
+    this.ui.name.textContent = holder ? this.name(holder) : '재장전';
     this.ui.fuse.style.width = (shown * 100) + '%';
     this.ui.state.textContent = !holder ? '재장전 중 · REARMING'
-      : tr ? `전달 중 · → SUBJ-${this.no(tr.to)}`
+      : tr ? `전달 중 · → ${this.name(tr.to)}`
       : hot ? '임계 · 과열 · 전달이 느려진다' : '카운트다운 · 전달하라';
     this.ui.led.className = 'led ' + (!holder ? 'a blink' : hot ? 'r blink' : 'r');
     this.ui.head.classList.toggle('hot', hot);
@@ -127,7 +126,6 @@ class BombView extends ViewBase {
       u.badge.style.display = holder === sp.id ? 'block' : 'none';
       u.score.textContent = sp.score;
       u.mnq.classList.toggle('dead', sp.out);
-      if (sp.out) u.no.textContent = 'OFFLINE';
       u.hint.textContent = (canPass && !sp.out) ? '탭하여 전달' : '';
       u.stt.textContent = sp.out ? 'OFFLINE'
         : (tr && tr.to === sp.id) ? '수신 중'

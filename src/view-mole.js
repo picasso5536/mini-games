@@ -79,7 +79,7 @@ class MoleView extends ViewBase {
     if (e.k === 'spawn' && e.type === 'gold') SFX.beep();
     if (e.k === 'hit') {
       this.flash(e.cell, e.p, `+${e.pts}`);
-      this.ctx.log(`SUBJ-${this.no(e.p)} ${this.name(e.p)} ${LABEL_V[e.type]} 타격 <em>+${e.pts}</em>`);
+      this.ctx.log(`${this.name(e.p)} ${LABEL_V[e.type]} 타격 <em>+${e.pts}</em>`);
       if (this.isMe(e.p)) { SFX.beep(); vibrate(10); } else SFX.clack();
     }
     if (e.k === 'late') {
@@ -92,7 +92,7 @@ class MoleView extends ViewBase {
     }
     if (e.k === 'shock') {
       this.flash(e.cell, e.p, `${e.pts}`, true);
-      this.ctx.log(`<span class="bad">■ 감전</span> SUBJ-${this.no(e.p)} ${this.name(e.p)} 해머 잠금 1.0초`);
+      this.ctx.log(`<span class="bad">■ 감전</span> ${this.name(e.p)} 해머 잠금 1.0초`);
       if (this.isMe(e.p)) { SFX.fail(); vibrate([25, 40, 25]); } else SFX.alarm();
     }
   }
@@ -107,7 +107,7 @@ class MoleView extends ViewBase {
     if (!bad) f.style.color = col;
     u.root.appendChild(f);
     setTimeout(() => f.remove(), 900);
-    u.tag.textContent = `SUBJ-${this.no(pid)}`;
+    u.tag.textContent = this.name(pid);
     setTimeout(() => { u.tag.textContent = ''; }, 500);
   }
 

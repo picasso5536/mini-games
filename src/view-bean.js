@@ -112,7 +112,6 @@ class BeanView extends ViewBase {
       <div class="plaque">
         <i class="led g"></i>
         <span class="nm">${esc(p.name)}</span>
-        <span class="no">SUBJ-${pad2(p.no)}</span>
       </div>
       <div class="pips"></div>
       <div class="pt">0</div>`;
@@ -123,7 +122,7 @@ class BeanView extends ViewBase {
       root: d, slot, back, mnq,
       armL: $('.arm-l', mnq), armR: $('.arm-r', mnq),
       torso: $('.torso', mnq), head: $('.head', mnq),
-      led: $('.plaque .led', d), no: $('.no', d), pips: $('.pips', d), pt: $('.pt', d),
+      led: $('.plaque .led', d), pips: $('.pips', d), pt: $('.pt', d),
     };
     fillPips(u.pips, MAX_FORK);
     this.seats[p.id] = u;
@@ -189,7 +188,7 @@ class BeanView extends ViewBase {
     if (e.k === 'intake' && this.isMe(e.p)) { SFX.intake(); vibrate(12); }
     if (e.k === 'eat') {
       this.float(e.p, `+${e.pts}`);
-      this.ctx.log(`SUBJ-${this.no(e.p)} ${this.name(e.p)} 섭취 ${e.n} <em>+${e.pts}</em>`);
+      this.ctx.log(`${this.name(e.p)} 섭취 ${e.n} <em>+${e.pts}</em>`);
       if (this.isMe(e.p)) SFX.beep();
     }
     /* 검사 예고 — 화면에 글자를 띄우지 않으므로 소리와 진동이 모션을 거든다 */
@@ -197,7 +196,7 @@ class BeanView extends ViewBase {
     if (e.k === 'scan') { SFX.scan(); }
     if (e.k === 'catch') {
       this.float(e.p, '적발', true);
-      this.ctx.log(`<span class="bad">■ 동작 감지</span> SUBJ-${this.no(e.p)} ${this.name(e.p)} 탈락`);
+      this.ctx.log(`<span class="bad">■ 동작 감지</span> ${this.name(e.p)} 탈락`);
       if (this.isMe(e.p)) { SFX.fail(); vibrate([30, 40, 60]); } else SFX.alarm();
     }
   }
@@ -297,7 +296,6 @@ class BeanView extends ViewBase {
 
       u.root.classList.toggle('out', sp.out);
       u.led.className = 'led' + (sp.out ? '' : moving ? ' r blink' : ' g');
-      if (sp.out) u.no.textContent = 'OFFLINE';
       u.mnq.classList.toggle('dead', sp.out);
       setPips(u.pips, lit);
       u.pt.textContent = sp.score;
