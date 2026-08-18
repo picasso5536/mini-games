@@ -1,19 +1,24 @@
 /* ============================================================
  * M-02 불량 진단 — 뷰 (서버 스냅샷을 그리기만 한다)
  *
- * 위: 3차원 블록(노출·채점 때만 보인다)   가운데: 3층 평면 격자   아래: 제출
+ * 위: 문제 블록(노출·채점 때만 보인다)   가운데: 3층 입력 격자   아래: 제출
  *
- * 블록은 층을 살짝 띄운 분해도로 그린다. 한 덩어리로 붙여 그리면 안쪽 조각이
- * 다른 조각에 가려 보이지 않아, 애초에 풀 수 없는 문제가 나온다.
+ * 보기는 입력 격자와 **같은 정방향·같은 배열**로 그린다.
+ * 처음엔 아이소메트릭(45도)으로 그렸는데 두 가지가 한꺼번에 어긋났다 —
+ * 뒤쪽 칸이 앞 칸에 가려 아예 고를 수 없었고, 보는 축과 찍는 축이 45도 틀어져 있었다.
+ * 층을 세 장으로 펴서 나란히 보여주면 27칸이 전부 보이고 축도 일치한다.
+ * 층마다 살짝 어긋나게 띄워 한 덩어리라는 것만 남긴다.
  *
  * 표시한 칸은 내 화면에만 있다(서버로 보내지 않는다). 제출 버튼을 누를 때
  * 한 번에 보내고, 채점은 서버가 한다 — 정답은 입력 중에 클라이언트로 오지 않는다.
  * ============================================================ */
-import { CELLS, SIDE, xyz } from '../shared/cube-core.js';
+import { CELLS, SIDE } from '../shared/cube-core.js';
 import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, SFX } from './core.js';
 import { ViewBase } from './view-bean.js';
 
 const LAYER_NAME = ['아래층', '중간층', '위층'];
+/* 위층이 왼쪽 — 보기와 입력이 같은 순서여야 한다 */
+const ORDER = [2, 1, 0];
 
 class CubeView extends ViewBase {
   build() {
@@ -41,18 +46,29 @@ class CubeView extends ViewBase {
     Object.assign(this.ui, { head, need: $('.cube-need', head) });
     stage.appendChild(head);
 
-    /* 가운데 위 — 블록 */
+    /* 문제 블록 — 입력 격자와 같은 배열 */
     const box = el('div', 'cube-box');
-    box.innerHTML = `<svg class="iso" viewBox="0 0 200 190" preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="cube-msg">기억하라</div>
-      <div class="rot-badge"><span></span></div>`;
-    Object.assign(this.ui, { box, iso: $('.iso', box), msg: $('.cube-msg', box), rot: $('.rot-badge', box), rotTxt: $('.rot-badge span', box) });
+    box.innerHTML = '<div class="cube-view"></div><div class="cube-msg">기억하라</div>';
+    const view = $('.cube-view', box);
+    this.viewCells = new Array(CELLS);
+    ORDER.forEach(y => {
+      const g = el('div', 'vlayer vlayer-' + y);
+      g.innerHTML = `<div class="layer-nm">${LAYER_NAME[y]}</div><div class="vgrid"></div>`;
+      const gr = $('.vgrid', g);
+      for (let z = 0; z < SIDE; z++) for (let x = 0; x < SIDE; x++) {
+        const c = el('i', 'vcell');
+        this.viewCells[y * 9 + z * 3 + x] = c;
+        gr.appendChild(c);
+      }
+      view.appendChild(g);
+    });
+    Object.assign(this.ui, { box, view, msg: $('.cube-msg', box) });
     stage.appendChild(box);
 
-    /* 가운데 아래 — 3층 격자 (위층이 왼쪽) */
+    /* 입력 격자 — 보기와 같은 순서(위층이 왼쪽) */
     const grids = el('div', 'cube-grids');
     this.cellEls = new Array(CELLS);
-    for (let y = SIDE - 1; y >= 0; y--) {
+    ORDER.forEach(y => {
       const g = el('div', 'layer');
       g.innerHTML = `<div class="layer-nm">${LAYER_NAME[y]}</div><div class="layer-grid"></div>`;
       const gr = $('.layer-grid', g);
@@ -64,7 +80,7 @@ class CubeView extends ViewBase {
         gr.appendChild(c);
       }
       grids.appendChild(g);
-    }
+    });
     stage.appendChild(grids);
 
     /* 하단 — 제출 */
@@ -96,29 +112,9 @@ class CubeView extends ViewBase {
     SFX.beep(); vibrate(14);
   }
 
-  /* ---------- 블록 그리기 ---------- */
-  /* 층을 띄운 아이소메트릭 분해도. 빠진 자리는 소켓(빈 자국)으로 표시한다. */
-  drawIso(holes, mode) {
-    const W = 17, H = 15, GAP = 12, OX = 100, OY = 46;
-    const set = new Set(holes || []);
-    const parts = [];
-    for (let y = 0; y < SIDE; y++) {
-      const cells = [];
-      for (let z = 0; z < SIDE; z++) for (let x = 0; x < SIDE; x++) cells.push({ x, y, z, i: y * 9 + z * 3 + x });
-      cells.sort((a, b) => (a.x + a.z) - (b.x + b.z));       // 뒤쪽부터 그려야 겹침이 맞다
-      cells.forEach(c => {
-        const cx = OX + (c.x - c.z) * W;
-        const cy = OY + (c.x + c.z) * (W / 2) - c.y * (H + GAP);
-        const hole = set.has(c.i);
-        parts.push(hole ? socket(cx, cy, W, H, mode) : cube(cx, cy, W, H));
-      });
-    }
-    this.ui.iso.innerHTML = parts.join('');
-  }
-
   /* ---------- 이벤트 ---------- */
   onEvent(e) {
-    if (e.k === 'puzzle') { SFX.servo(); this.ctx.log(`문항 ${e.n + 1} · 결손 <em>${e.need}</em>개${e.yaw ? ' · <span class="bad">회전</span>' : ''}`); }
+    if (e.k === 'puzzle') { SFX.servo(); this.ctx.log(`문항 ${e.n + 1} · 결손 <em>${e.need}</em>개`); }
     if (e.k === 'solve') SFX.alarm();
     if (e.k === 'submit') {
       const tag = e.perfect ? '<em>완전정답</em>' : `적중 ${e.hit} · 오답 ${e.wrong}`;
@@ -137,22 +133,22 @@ class CubeView extends ViewBase {
       this.shownRound = s.round;
       this.marks.clear();
       this.submitted = false;
-      this.isoKey = null;
+      this.viewKey = null;
     }
 
-    /* 블록 — 노출과 채점 때만 보인다 */
-    const key = s.phase + ':' + s.round + ':' + (s.holes ? s.holes.join(',') : '');
-    if (this.isoKey !== key) {
-      this.isoKey = key;
-      if (s.phase === 'show') this.drawIso(s.holes, 'show');
-      else if (s.phase === 'grade') this.drawIso(null, 'grade');
-      else this.ui.iso.innerHTML = '';
+    /* 문제 블록 — 노출과 채점 때만 보인다 */
+    const shown = s.holes || (s.phase === 'grade' ? s.answer : null);
+    const key = s.phase + ':' + s.round + ':' + (shown ? shown.join(',') : '');
+    if (this.viewKey !== key) {
+      this.viewKey = key;
+      const set = new Set(shown || []);
+      for (let i = 0; i < CELLS; i++) {
+        this.viewCells[i].className = 'vcell' + (shown ? (set.has(i) ? ' hole' : '') : ' blank');
+      }
     }
     this.ui.box.className = 'cube-box ' + s.phase;
-    this.ui.msg.textContent = s.phase === 'show' ? '기억하라'
-      : s.phase === 'solve' ? '빠진 칸을 찍어라' : '정답';
-    this.ui.rot.style.display = s.yaw && s.phase !== 'show' ? 'block' : 'none';
-    this.ui.rotTxt.textContent = s.yaw === 1 ? '↻ 90° 회전됨' : s.yaw === 3 ? '↺ 90° 회전됨' : '';
+    this.ui.msg.textContent = s.phase === 'show' ? '빠진 칸을 기억하라'
+      : s.phase === 'solve' ? '아래 격자에 찍어라' : '정답';
     this.ui.need.textContent = `결손 ${s.need}개 · 표시 ${this.marks.size}개 · ${(left / 1000).toFixed(1)}초`;
 
     /* 남들이 제출하며 공개된 오답 — 이 게임의 상호작용 */
@@ -189,20 +185,6 @@ class CubeView extends ViewBase {
       : `표시 ${this.marks.size} / ${s.need}`;
     this.ui.console.classList.toggle('done', !!(me && me.sub));
   }
-}
-
-/* 아이소메트릭 조각 하나 */
-function cube(cx, cy, W, H) {
-  return `<path d="M${cx},${cy} L${cx + W},${cy + W / 2} L${cx},${cy + W} L${cx - W},${cy + W / 2} Z" fill="#78838A"/>
-    <path d="M${cx - W},${cy + W / 2} L${cx},${cy + W} L${cx},${cy + W + H} L${cx - W},${cy + W / 2 + H} Z" fill="#3D464C"/>
-    <path d="M${cx + W},${cy + W / 2} L${cx},${cy + W} L${cx},${cy + W + H} L${cx + W},${cy + W / 2 + H} Z" fill="#556069"/>`;
-}
-/* 빠진 자리 */
-function socket(cx, cy, W, H, mode) {
-  const col = mode === 'grade' ? '#FFB020' : '#141A1D';
-  const op = mode === 'grade' ? '.9' : '.75';
-  return `<path d="M${cx},${cy} L${cx + W},${cy + W / 2} L${cx},${cy + W} L${cx - W},${cy + W / 2} Z"
-    fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 2" opacity="${op}"/>`;
 }
 
 /* core.js 의 PAINTS 를 직접 쓰면 순환이 생겨 색만 뽑아 쓴다 */

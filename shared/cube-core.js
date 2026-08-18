@@ -6,7 +6,6 @@
  *
  * 공간지각이 개입하는 지점은 "표현이 다르다" 는 것이다 —
  * 눈으로는 3차원 블록을 보고, 손으로는 층 단면에 찍는다.
- * 후반 문제에서는 블록이 90도 돌아간 상태로 입력해야 해서 멘탈 로테이션이 더해진다.
  *
  * 파티 게임으로 만드는 장치는 "오답 공개" 다.
  * 제출하면 내가 틀린 칸이 전원에게 공개된다(맞은 칸은 공개되지 않는다).
@@ -24,7 +23,6 @@ const SHOW_0 = 3000, SHOW_1 = 1700;        // 블록 노출 시간
 const SOLVE_0 = 9000, SOLVE_1 = 6500;      // 입력 시간
 const GRADE_MS = 2400;                     // 정답 공개
 const HOLES_0 = 3, HOLES_1 = 6;            // 빠진 조각 수
-const ROT_FROM = 2;                        // 세 번째 문제부터 회전이 붙는다
 
 const PT_HIT = 20, PT_WRONG = -15, PT_PERFECT = 40;
 const SPEED = [30, 20, 10, 0];             // 완벽하게 맞힌 사람들의 제출 순서 보너스
@@ -34,14 +32,6 @@ const lerp = (a, b, k) => a + (b - a) * k;
 /* 셀 번호 ↔ 좌표.  idx = y*9 + z*3 + x   (y=층 0아래~2위, z=깊이, x=가로) */
 const xyz = i => ({ y: Math.floor(i / 9), z: Math.floor((i % 9) / 3), x: i % 3 });
 const idx = (x, y, z) => y * 9 + z * 3 + x;
-
-/* 수직축 기준 90도 회전. yaw 1 = 시계방향, 3 = 반시계방향 */
-function rotate(i, yaw) {
-  const { x, y, z } = xyz(i);
-  if (yaw === 1) return idx(SIDE - 1 - z, y, x);
-  if (yaw === 3) return idx(z, y, SIDE - 1 - x);
-  return i;
-}
 
 class CubeCore extends GameCore {
   constructor(opts) {
@@ -68,9 +58,7 @@ class CubeCore extends GameCore {
     for (let i = 0; i < need; i++) this.holes.push(pool.splice(Math.floor(this.rng() * pool.length), 1)[0]);
     this.holes.sort((a, b) => a - b);
 
-    this.yaw = this.round >= ROT_FROM ? (this.chance(0.5) ? 1 : 3) : 0;
-    /* 입력 좌표계에서의 정답 */
-    this.answer = this.holes.map(i => rotate(i, this.yaw)).sort((a, b) => a - b);
+    this.answer = this.holes;                 /* 보기와 입력의 좌표계가 같다 */
 
     this.showMs = lerp(SHOW_0, SHOW_1, k);
     this.solveMs = lerp(SOLVE_0, SOLVE_1, k);
@@ -78,7 +66,7 @@ class CubeCore extends GameCore {
     this.phaseEnd = t + this.showMs;
     this.subOrder = 0;
     this.players.forEach(p => { p.sub = null; p.wrong = []; p.think = 0; });
-    this.emit('puzzle', { n: this.round, need, yaw: this.yaw });
+    this.emit('puzzle', { n: this.round, need });
   }
 
   /* ---------- 입력 ---------- */
@@ -162,7 +150,7 @@ class CubeCore extends GameCore {
     return {
       g: 'cube',
       phase: this.phase, phaseEnd: this.phaseEnd, round: this.round,
-      need: this.holes.length, yaw: this.yaw,
+      need: this.holes.length,
       /* 노출 단계에서만 3차원 원본을, 채점 단계에서만 입력 좌표계 정답을 보낸다.
          입력 단계에는 어느 쪽도 싣지 않는다 — 실으면 클라이언트가 읽어서 끝난다. */
       holes: this.phase === 'show' ? this.holes : null,
@@ -185,7 +173,7 @@ class CubeCore extends GameCore {
 }
 
 export {
-  CubeCore, SIDE, CELLS, xyz, idx, rotate,
-  SHOW_0, SHOW_1, SOLVE_0, SOLVE_1, GRADE_MS, HOLES_0, HOLES_1, ROT_FROM,
+  CubeCore, SIDE, CELLS, xyz, idx,
+  SHOW_0, SHOW_1, SOLVE_0, SOLVE_1, GRADE_MS, HOLES_0, HOLES_1,
   PT_HIT, PT_WRONG, PT_PERFECT, SPEED,
 };
