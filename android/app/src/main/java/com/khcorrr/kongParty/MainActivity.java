@@ -1,4 +1,4 @@
-package com.mlsoft.kongkong;
+package com.khcorrr.kongParty;
 
 import com.getcapacitor.BridgeActivity;
 

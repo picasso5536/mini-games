@@ -372,9 +372,9 @@ npm i @capacitor/ios && npx cap add ios && npx cap open ios
   햅틱(`@capacitor/haptics` 로 `navigator.vibrate` 교체), 푸시·초대 딥링크.
   상태바/노치는 `env(safe-area-inset-*)` 로 이미 대응돼 있고,
   사운드도 첫 터치 이후 재생이라(`SFX.init()`) 앱 정책에 맞는다.
-- **번들 ID 는 `com.mlsoft.kongkong` 이다.** 스토어 출시 뒤에는 사실상 바꿀 수 없으니
-  퍼블리셔가 확정되기 전에 정할 것. 바꾸려면 `capacitor.config.json` 의 `appId` 를 고치고
-  `android/` 를 지운 뒤 `npx cap add android` 로 다시 만든다.
+- **번들 ID 는 `com.khcorrr.kongParty` 이다.** 스토어 출시 뒤에는 사실상 바꿀 수 없다.
+  바꾸려면 `capacitor.config.json` 의 `appId` 를 고치고 `android/` 를 지운 뒤
+  `npx cap add android` 로 다시 만든다(세로 고정 설정은 다시 넣어야 한다).
 - **프로토콜 버전 협상은 들어가 있다**(`shared/protocol.js`). 앱은 구버전 클라이언트가
   최신 서버에 붙는 상황을 피할 수 없으므로(심사·배포 지연, 업데이트를 미루는 사용자),
   접속 시점에 버전을 맞춰보고 어긋나면 "버전 불일치" 화면을 띄운다.
