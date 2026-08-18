@@ -3,7 +3,7 @@
  *   부팅 → 타이틀(개설/입장/연습) → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
  * ============================================================ */
 import { MODULES, READY_MODULES } from '../shared/modules.js';
-import { $, $$, clamp, esc, el, show, wait, vibrate, pad2, PAINTS, paintMnq, SFX } from './core.js';
+import { $, $$, clamp, esc, el, show, wait, vibrate, pad2, PAINTS, paintCritter, SFX } from './core.js';
 import { SocketNet, LocalRoom, serverURL } from './net.js';
 import { BeanView } from './view-bean.js';
 import { BombView } from './view-bomb.js';
@@ -58,12 +58,12 @@ const App = {
         this.profile.colorIdx = p.id;
         $$('.paint').forEach(x => x.classList.remove('on'));
         b.classList.add('on');
-        paintMnq($('#homeMnq'), p.id, 1);
+        paintCritter($('#homeMnq'), p.id, 1);
         SFX.clack();
       };
       pr.appendChild(b);
     });
-    paintMnq($('#homeMnq'), 0, 1);
+    paintCritter($('#homeMnq'), 0, 1);
 
     $('#nickInput').oninput = e => this.profile.name = e.target.value.trim() || '나';
     $('#codeInput').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); };
@@ -383,7 +383,7 @@ const App = {
           <div class="bay-name">${p ? esc(p.name) : '대기 중'}</div>
           <div class="bay-sub">${p ? tags.join(' · ') : `EMPTY BAY 0${i + 1}`}</div>
         </div>`;
-      if (p) paintMnq($('.mnq', b), p.colorIdx, p.no);
+      if (p) paintCritter($('.mnq', b), p.colorIdx, p.no);
       else $('.mnq', b).style.opacity = .12;
       host.appendChild(b);
     }
@@ -638,7 +638,7 @@ const App = {
           <div class="pts">${isFinal ? r.total : '+' + r.round}</div>
           <div class="sum">${isFinal ? 'TOTAL' : '누적 ' + r.total}</div>
         </div>`;
-      paintMnq($('.mnq', it), r.p.colorIdx, r.p.no);
+      paintCritter($('.mnq', it), r.p.colorIdx, r.p.no);
       list.appendChild(it);
     });
 

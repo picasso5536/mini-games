@@ -1125,6 +1125,11 @@ b{color:var(--amber);font-weight:700;}
 .mnq .head-back{opacity:0;transition:opacity .15s;}
 .mnq.away .head-front{opacity:0;}
 .mnq.away .head-back{opacity:1;}
+/* 머리 말고 몸통에도 앞/뒤가 있는 경우 (진행자 펭귄의 흰 배) —
+   등을 보이는데 배가 남아 있으면 돌아섰다는 것이 읽히지 않는다 */
+.mnq .side-back{opacity:0;transition:opacity .15s;}
+.mnq.away .side-front{opacity:0;}
+.mnq.away .side-back{opacity:1;}
 .mnq.scan .optic{fill:#FF4A3D;}
 .mnq.dead{filter:grayscale(1) brightness(.5);transform:rotate(5deg) translateY(3px);}
 .mnq.idle{animation:idleSway 4.2s ease-in-out infinite;}

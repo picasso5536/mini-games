@@ -12,7 +12,7 @@
  * 서버의 판정 구간이 정확히 겹친다 — "멈춘 것처럼 보였는데 걸렸다" 가 없다.
  * ============================================================ */
 import { STAB_MS, EAT_MS, MAX_FORK } from '../shared/bean-core.js';
-import { $, $$, clamp, esc, el, vibrate, pad2, paintMnq, paintCritter, SFX } from './core.js';
+import { $, $$, clamp, esc, el, vibrate, pad2, paintCritter, paintHost, SFX } from './core.js';
 
 class ViewBase {
   constructor(ctx) { this.ctx = ctx; this.snap = null; this.raf = null; }
@@ -65,11 +65,12 @@ class BeanView extends ViewBase {
     root.appendChild(stage);
   }
 
-  /* 좌석 배정 — 나는 늘 화면 앞쪽 오른편(nearR), 나머지가 나머지 세 자리를 채운다 */
+  /* 좌석 배정은 번호순이다 — 01 과 04 가 마주 보고, 02 와 03 이 마주 본다.
+     "나" 를 항상 앞자리에 앉히면 접속 순서에 따라 짝이 달라진다.
+     내 자리는 좌석 테두리(.is-me)와 하단 콘솔로 알린다. */
   seatPlan() {
-    const me = this.ctx.byId[this.ctx.youId];
-    const rest = this.ctx.players.filter(p => p.id !== this.ctx.youId);
-    return { nearR: me, farL: rest[0], farR: rest[1], nearL: rest[2] };
+    const [p1, p2, p3, p4] = [...this.ctx.players].sort((a, b) => a.no - b.no);
+    return { nearR: p1, farL: p2, farR: p3, nearL: p4 };
   }
 
   /* ---------- 식탁이 놓인 방 ---------- */
@@ -105,7 +106,7 @@ class BeanView extends ViewBase {
       tell: $('.tell', room),
       tellBar: $('.tell i', room),
     });
-    paintMnq(this.ui.ovMnq, 5, 0);                 /* 감독관은 무채색 도색 */
+    paintHost(this.ui.ovMnq, 0);                   /* 진행자는 펭퀸 — 피험자가 아니다 */
     fillShelves(room);
 
     /* 접시·소품·먼 좌석은 "식탁의 자식" 이다.
