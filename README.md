@@ -89,6 +89,7 @@ VITE_SERVER_URL=wss://kong.example.com npm run build
 ├── .env.example         앱 빌드용 VITE_SERVER_URL 견본
 ├── dist/                빌드 산출물 (git 에 넣지 않는다)
 ├── template.v1.html     v0.1 밝은 캐주얼 톤 원본 (참고 보관)
+├── template.v5.html     v0.5 단일 파일 원본 (참고 보관 · 이 저장소의 옛 main)
 ├── Dockerfile           빌드 + 실행 2단계 컨테이너
 └── test-*.mjs           Playwright 테스트
 ```

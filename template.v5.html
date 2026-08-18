@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#0B0C0D" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>KONG PARTY · 콩 시험동</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   KONG PARTY — 산업 설비 UI 디자인 토큰
+   ============================================================ */
+:root{
+  --bg:#0A0B0C;
+  --panel:#15181A;
+  --panel-2:#1D2124;
+  --panel-3:#0E1112;
+  --line:#292F33;
+  --line-2:#3B4348;
+  --ink:#D7D3CA;
+  --ink-2:#9AA1A5;
+  --muted:#666D71;
+
+  --amber:#FFB020;
+  --amber-dim:#8A6212;
+  --red:#FF4A3D;
+  --red-dim:#7A231C;
+  --green:#4FDD86;
+  --green-dim:#1F6B41;
+  --steel:#7FA6C4;
+
+  --r:5px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+  --safe-t:env(safe-area-inset-top, 0px);
+
+  --mono:'Nanum Gothic Coding','Share Tech Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;}
+body{
+  font-family:var(--mono);
+  color:var(--ink);
+  background:var(--bg);
+  overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  letter-spacing:.02em;
+}
+button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer;}
+h1,h2,h3,p,ul{margin:0;}
+b{color:var(--amber);font-weight:700;}
+
+/* ============================================================
+   프레임 + CRT 오버레이
+   ============================================================ */
+#app{
+  position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #191D20 0%, #0A0B0C 70%),
+    var(--bg);
+}
+.crt{
+  position:absolute;inset:0;z-index:200;pointer-events:none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,.26) 0 1px, rgba(255,255,255,.012) 1px 3px),
+    radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%);
+  mix-blend-mode:multiply;opacity:.85;
+}
+.crt::after{
+  content:'';position:absolute;inset:0;opacity:.05;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+}
+
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;
+  padding:calc(10px + var(--safe-t)) 12px calc(10px + var(--safe-b));
+  overflow:hidden;
+}
+.screen.active{display:flex;animation:fadeIn .22s ease-out;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ============================================================
+   공통 산업 컴포넌트
+   ============================================================ */
+.panel{
+  position:relative;
+  background:linear-gradient(180deg,var(--panel-2) 0%, var(--panel) 55%, var(--panel-3) 100%);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 -2px 6px rgba(0,0,0,.5), 0 2px 0 #000;
+}
+.panel.screwed{
+  background-image:
+    radial-gradient(circle at 7px 7px, #3C4348 0 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 7px) 7px, #3C4348 0 2px, transparent 2.5px),
+    radial-gradient(circle at 7px calc(100% - 7px), #3C4348 0 2px, transparent 2.5px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #3C4348 0 2px, transparent 2.5px),
+    linear-gradient(180deg,var(--panel-2) 0%, var(--panel) 55%, var(--panel-3) 100%);
+}
+.stripe{
+  height:7px;border-radius:2px;flex:none;
+  background:repeating-linear-gradient(45deg,#C08A12 0 8px,#14171A 8px 16px);
+  opacity:.7;
+}
+.label{
+  font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;
+}
+.hr{height:1px;background:var(--line);margin:9px 0;}
+.mono-sm{font-size:11px;color:var(--ink-2);letter-spacing:.06em;}
+.amber{color:var(--amber);}
+.dim{color:var(--muted);}
+.center{text-align:center;}
+.row{display:flex;gap:8px;}
+.row>*{flex:1;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{width:0}
+
+/* LED */
+.led{
+  width:9px;height:9px;border-radius:50%;flex:none;
+  background:#20262A;box-shadow:inset 0 0 3px #000;
+}
+.led.g{background:var(--green);box-shadow:0 0 8px var(--green-dim), inset 0 0 3px rgba(0,0,0,.4);}
+.led.a{background:var(--amber);box-shadow:0 0 8px var(--amber-dim), inset 0 0 3px rgba(0,0,0,.4);}
+.led.r{background:var(--red);box-shadow:0 0 10px var(--red-dim), inset 0 0 3px rgba(0,0,0,.4);}
+.led.blink{animation:ledBlink .5s steps(1) infinite;}
+@keyframes ledBlink{50%{opacity:.25}}
+
+/* 금속 버튼 */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 16px;border-radius:4px;
+  font-size:15px;letter-spacing:.12em;color:#0C0D0E;font-weight:700;
+  background:linear-gradient(180deg,#FFC24A,#E29406 60%,#B4740A);
+  border:1px solid #6E4A05;
+  box-shadow:0 4px 0 #6B4705, 0 6px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .06s, box-shadow .06s, filter .2s;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6B4705, inset 0 1px 0 rgba(255,255,255,.3);}
+.btn.dark{
+  color:var(--ink);
+  background:linear-gradient(180deg,#2A3033,#1A1E21 60%,#121618);
+  border:1px solid var(--line-2);
+  box-shadow:0 4px 0 #06090A, 0 6px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.btn.dark:active{box-shadow:0 1px 0 #06090A, inset 0 1px 0 rgba(255,255,255,.04);}
+.btn.danger{
+  color:#140807;
+  background:linear-gradient(180deg,#FF7A6E,#E1382A 60%,#A8241A);
+  border:1px solid #6B1811;
+  box-shadow:0 4px 0 #5C140E, 0 6px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn.danger:active{box-shadow:0 1px 0 #5C140E, inset 0 1px 0 rgba(255,255,255,.25);}
+.btn[disabled]{filter:grayscale(.85) brightness(.5);pointer-events:none;}
+.btn.sm{padding:8px 12px;font-size:12px;letter-spacing:.1em;box-shadow:0 3px 0 #6B4705;}
+.btn.sm.dark{box-shadow:0 3px 0 #06090A;}
+
+/* 세븐세그 숫자 */
+.seg{
+  font-family:'Share Tech Mono',var(--mono);
+  color:var(--amber);text-shadow:0 0 10px rgba(255,176,32,.55);
+  background:#0A0D0E;border:1px solid var(--line);border-radius:3px;
+  padding:2px 8px;box-shadow:inset 0 0 12px rgba(0,0,0,.9);
+}
+
+/* 도트매트릭스 티커 */
+.ticker{
+  font-family:'Share Tech Mono',var(--mono);
+  background:#080A0B;border:1px solid var(--line);border-radius:3px;
+  padding:5px 9px;color:var(--amber);font-size:12.5px;letter-spacing:.08em;
+  box-shadow:inset 0 0 14px rgba(0,0,0,.85);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px;
+}
+.ticker .off{color:#3A3126;}
+
+/* 게이지 */
+.gauge{height:8px;background:#0A0D0E;border:1px solid var(--line);border-radius:2px;overflow:hidden;box-shadow:inset 0 0 8px #000;}
+.gauge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--amber));transition:width .12s linear;}
+.gauge.warn i{background:linear-gradient(90deg,var(--amber),var(--red));}
+
+/* ============================================================
+   0. 부팅
+   ============================================================ */
+#boot{justify-content:center;}
+.boot-log{font-size:12px;line-height:1.85;color:var(--green);white-space:pre-wrap;min-height:200px;}
+.boot-log .w{color:var(--amber);}
+.boot-tap{text-align:center;color:var(--amber);font-size:12.5px;letter-spacing:.2em;margin-top:10px;animation:ledBlink 1s steps(1) infinite;}
+
+/* ============================================================
+   1. 타이틀 / 피험자 설정
+   ============================================================ */
+#home{justify-content:center;gap:12px;}
+.plate{
+  padding:14px 12px;text-align:center;flex:none;
+  background:linear-gradient(180deg,#23282B,#14181A);
+  border:1px solid var(--line-2);border-radius:var(--r);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 3px 0 #000;
+}
+.title{
+  font-family:'Share Tech Mono',var(--mono);
+  font-size:38px;letter-spacing:.14em;color:var(--amber);
+  text-shadow:0 0 18px rgba(255,176,32,.35);line-height:1;
+}
+.subtitle{font-size:13px;color:var(--ink-2);margin-top:7px;letter-spacing:.24em;}
+.title-tag{font-size:9.5px;color:var(--muted);margin-top:6px;letter-spacing:.16em;}
+
+.setup{padding:13px 12px;display:flex;flex-direction:column;gap:11px;}
+.setup-row{display:flex;gap:12px;align-items:center;}
+.subject-preview{
+  width:100px;height:116px;flex:none;position:relative;
+  background:radial-gradient(80% 60% at 50% 15%, #242A2E, #0C0F10 72%);
+  border:1px solid var(--line);border-radius:3px;
+  display:grid;place-items:center;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.8);
+}
+.subject-preview .mnq{width:76px;height:92px;}
+.id-input{
+  width:100%;font-family:var(--mono);font-size:15px;color:var(--amber);
+  background:#0A0D0E;border:1px solid var(--line-2);border-radius:3px;
+  padding:9px 10px;outline:none;letter-spacing:.1em;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.85);
+}
+.id-input:focus{border-color:var(--amber-dim);}
+.paint-row{display:flex;gap:6px;flex-wrap:wrap;}
+.paint{
+  width:30px;height:22px;border-radius:2px;border:1px solid #000;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);opacity:.5;transition:.12s;
+}
+.paint.on{opacity:1;outline:2px solid var(--amber);outline-offset:2px;}
+
+/* ============================================================
+   2. 로비
+   ============================================================ */
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex:none;}
+.topbar .label{flex:1;}
+.icon-btn{
+  width:34px;height:30px;border-radius:3px;display:grid;place-items:center;font-size:13px;flex:none;
+  background:linear-gradient(180deg,#252A2D,#14181A);border:1px solid var(--line-2);
+  box-shadow:0 2px 0 #000;color:var(--ink-2);
+}
+.code-box{display:flex;align-items:center;gap:9px;padding:9px 11px;margin-bottom:9px;flex:none;}
+.code-box .code{
+  flex:1;font-family:'Share Tech Mono',var(--mono);font-size:20px;letter-spacing:.26em;
+  color:var(--amber);text-shadow:0 0 10px rgba(255,176,32,.4);
+}
+
+.bays{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;flex:none;}
+.bay{position:relative;padding:8px 9px;display:flex;gap:9px;align-items:center;min-height:62px;}
+.bay .mnq{width:32px;height:42px;flex:none;}
+.bay-info{flex:1;min-width:0;}
+.bay-name{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bay-sub{font-size:9px;letter-spacing:.12em;color:var(--muted);margin-top:2px;}
+.bay-led{position:absolute;top:7px;right:7px;}
+.bay.empty{opacity:.4;}
+.bay.empty .bay-name{color:var(--muted);}
+.bay.me{box-shadow:inset 0 0 0 1px rgba(255,176,32,.28), 0 2px 0 #000;}
+
+.seq-slots{display:flex;gap:7px;margin-bottom:10px;flex:none;}
+.seq-slot{
+  flex:1;min-height:56px;padding:7px 5px;border-radius:3px;
+  border:1px dashed var(--line-2);background:#0D1011;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:9.5px;color:var(--muted);letter-spacing:.1em;text-align:center;
+}
+.seq-slot.filled{border-style:solid;border-color:var(--amber-dim);background:linear-gradient(180deg,#1E2124,#121517);color:var(--ink);}
+.seq-slot .em{font-size:17px;filter:grayscale(.35);}
+.seq-slot .nm{font-size:10px;line-height:1.25;}
+
+.module{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:7px;width:100%;text-align:left;}
+.module .em{font-size:21px;filter:grayscale(.45) brightness(.95);flex:none;}
+.module-info{flex:1;min-width:0;}
+.module .nm{font-size:13.5px;}
+.module .dc{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.05em;}
+.module .st{font-size:9px;letter-spacing:.14em;display:flex;align-items:center;gap:5px;color:var(--green);margin-top:4px;}
+.module.off{opacity:.45;}
+.module.off .st{color:var(--muted);}
+.module .cnt{
+  font-family:'Share Tech Mono',var(--mono);font-size:13px;color:var(--amber);flex:none;
+  border:1px solid var(--amber-dim);border-radius:2px;padding:1px 7px;
+}
+
+/* ============================================================
+   3. 브리핑
+   ============================================================ */
+#intro{justify-content:center;gap:10px;}
+.brief{padding:14px;display:flex;flex-direction:column;gap:10px;}
+.brief-head{display:flex;align-items:center;gap:11px;}
+.brief-head .em{font-size:28px;}
+.brief-head .nm{font-size:18px;letter-spacing:.06em;}
+.brief-list{display:flex;flex-direction:column;gap:7px;}
+.brief-list li{
+  list-style:none;font-size:12.5px;line-height:1.55;color:var(--ink-2);
+  padding-left:15px;position:relative;
+}
+.brief-list li::before{content:'▸';position:absolute;left:0;color:var(--amber);}
+.role-note{font-size:11px;color:var(--muted);letter-spacing:.06em;text-align:center;}
+
+.overlay{position:absolute;inset:0;z-index:120;display:grid;place-items:center;background:rgba(8,9,10,.93);}
+.count-num{
+  font-family:'Share Tech Mono',var(--mono);font-size:92px;color:var(--amber);
+  text-shadow:0 0 30px rgba(255,176,32,.45);animation:popIn .5s ease-out;
+}
+@keyframes popIn{from{opacity:0;transform:scale(1.5)}to{opacity:1;transform:scale(1)}}
+.assign-role{font-size:21px;letter-spacing:.1em;}
+.assign-sub{font-size:11.5px;color:var(--muted);margin-top:8px;letter-spacing:.1em;line-height:1.6;}
+
+/* ============================================================
+   4. 플레이
+   ============================================================ */
+#play{gap:7px;}
+.hud{display:flex;align-items:center;gap:8px;flex:none;}
+.hud .seg{font-size:15px;}
+.hud .gauge{flex:1;}
+#gameRoot{flex:1;min-height:0;display:flex;flex-direction:column;}
+.log-line{height:19px;font-size:10.5px;color:var(--ink-2);letter-spacing:.04em;overflow:hidden;flex:none;}
+.log-line em{font-style:normal;color:var(--amber);}
+.log-line .bad{color:var(--red);}
+.alarm{
+  position:absolute;inset:0;z-index:110;pointer-events:none;opacity:0;transition:opacity .1s;
+  box-shadow:inset 0 0 18px 1px rgba(255,74,61,.45), inset 0 0 0 2px rgba(255,74,61,.55);
+}
+.alarm.on{opacity:1;animation:alarmPulse 1.1s ease-in-out infinite;}
+@keyframes alarmPulse{0%,100%{opacity:.75}50%{opacity:1}}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;}
+
+/* 감독관 유닛 */
+.overseer{position:relative;padding:9px 11px;display:flex;gap:11px;align-items:center;flex:none;
+  transition:border-color .15s, box-shadow .15s;}
+.overseer .mnq{width:50px;height:62px;flex:none;}
+.ov-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+.ov-top{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);}
+.ov-top b{font-size:13px;}
+.ov-score{margin-left:auto;font-family:'Share Tech Mono',var(--mono);color:var(--amber);font-size:13px;}
+.ov-state{font-size:10px;letter-spacing:.12em;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.overseer.turning{border-color:var(--amber-dim);box-shadow:0 0 0 1px var(--amber-dim), 0 0 22px rgba(255,176,32,.16);}
+.overseer.watching{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 30px rgba(255,74,61,.26);}
+.overseer.watching .ticker{color:var(--red);}
+.overseer.watching .ov-state{color:var(--red);}
+
+/* 시험대 */
+.table-area{
+  position:relative;flex:1.5 1 0;min-height:170px;padding:11px 9px 20px;border-radius:var(--r);
+  background:
+    radial-gradient(70% 34% at 50% 60%, rgba(255,196,110,.09) 0%, transparent 70%),
+    radial-gradient(120% 70% at 50% -10%, rgba(255,176,32,.12) 0%, transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 58px),
+    linear-gradient(180deg,#20252A 0%, #171B1E 40%, #0F1214 100%);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 -20px 30px rgba(0,0,0,.6);
+  display:flex;gap:7px;align-items:flex-start;justify-content:center;
+}
+.table-area.mid{align-items:center;}
+.table-area::before{
+  content:'';position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+  width:62%;height:34px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,200,120,.20), transparent 70%);
+}
+.table-tag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:8.5px;letter-spacing:.24em;color:var(--muted);}
+.table-center{
+  position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);
+  text-align:center;font-size:9.5px;letter-spacing:.16em;color:var(--muted);
+}
+.table-center .pot{
+  font-size:40px;filter:grayscale(.4) brightness(.9) drop-shadow(0 6px 10px rgba(0,0,0,.7));
+  display:block;margin-bottom:6px;
+}
+.table-center::after{
+  content:'';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);
+  width:150px;height:70px;border-radius:50%;z-index:-1;
+  background:radial-gradient(ellipse,rgba(255,200,120,.13),transparent 70%);
+}
+.near-seat{
+  position:absolute;left:50%;bottom:32px;transform:translateX(-50%);
+  width:76%;padding-top:9px;text-align:center;
+  border-top:1px solid rgba(255,255,255,.075);
+  font-size:9px;letter-spacing:.18em;color:var(--muted);
+}
+.near-seat::before{
+  content:'';position:absolute;left:0;right:0;top:-9px;height:9px;
+  background:linear-gradient(180deg, transparent, rgba(255,255,255,.03));
+}
+.rivets{
+  position:absolute;left:10px;right:10px;bottom:14px;height:6px;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle,#454E53 0 2px, transparent 2.5px);
+  background-size:38px 6px;background-repeat:repeat-x;
+}
+
+/* 피험자 베이 */
+.subj{
+  position:relative;flex:1;min-width:0;padding:7px 5px 8px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(38,44,48,.9),rgba(16,20,22,.9));
+  border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  transition:border-color .12s, box-shadow .12s, opacity .3s, filter .3s;
+}
+.subj .mnq{width:42px;height:52px;}
+.subj .nm{font-size:10.5px;color:var(--ink-2);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.subj .no{font-size:8.5px;letter-spacing:.14em;color:var(--muted);}
+.subj .sc{font-family:'Share Tech Mono',var(--mono);font-size:11.5px;color:var(--amber);}
+.subj.moving{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 18px rgba(255,74,61,.28);}
+.subj.out{opacity:.4;filter:grayscale(1);}
+.motion{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:3px;font-size:7.5px;letter-spacing:.08em;color:var(--muted);}
+.subj.moving .motion{color:var(--red);}
+
+/* 트레이 */
+.tray{
+  position:relative;width:100%;max-width:86px;aspect-ratio:1.5;border-radius:4px;
+  background:linear-gradient(180deg,#3A4247,#242A2E 60%,#1A1F22);
+  border:1px solid #454E53;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 2px 4px rgba(0,0,0,.6);
+}
+.tray .beans{position:absolute;inset:3px;}
+.tray .bean{
+  position:absolute;width:9px;height:11px;border-radius:50% 50% 45% 45%;
+  background:linear-gradient(180deg,#9AD07E,#5B8B48);
+  border:1px solid #3C6030;box-shadow:0 1px 2px rgba(0,0,0,.5);
+  transition:opacity .2s, transform .2s;
+}
+.tray .bean.gone{opacity:0;transform:scale(.3) translateY(-10px);}
+
+/* 포크 게이지 */
+.fork-row{display:flex;gap:3px;height:11px;align-items:center;}
+.fork-cell{width:9px;height:11px;border-radius:1px;background:#0C0F10;border:1px solid var(--line-2);transition:.12s;}
+.fork-cell.on{background:linear-gradient(180deg,#9AD07E,#5B8B48);border-color:#3C6030;box-shadow:0 0 6px rgba(120,200,110,.45);}
+
+/* 내 콘솔 */
+.console{position:relative;flex:1 1 0;padding:12px;display:flex;gap:9px;align-items:stretch;min-height:132px;max-height:230px;}
+.console.moving{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.22);}
+.big-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:10px 6px;border-radius:4px;
+  background:linear-gradient(180deg,#2C3337,#191E21 65%,#101416);
+  border:1px solid var(--line-2);
+  box-shadow:0 4px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .05s, box-shadow .05s;
+}
+.big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #05080A, inset 0 1px 0 rgba(255,255,255,.05);}
+.big-btn .cap{font-size:12px;letter-spacing:.1em;color:var(--ink-2);}
+.big-btn .sub{font-size:8.5px;letter-spacing:.14em;color:var(--muted);}
+.big-btn.eat{border-color:#4A3C1B;background:linear-gradient(180deg,#38301F,#221D14 65%,#14110C);}
+.big-btn .mnq{width:50px;height:62px;}
+.console-mid{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.my-score{font-family:'Share Tech Mono',var(--mono);font-size:22px;color:var(--amber);text-shadow:0 0 12px rgba(255,176,32,.4);}
+.my-state{
+  font-size:9px;letter-spacing:.12em;padding:3px 7px;border-radius:2px;
+  background:#0C0F10;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap;
+}
+.my-state.move{color:#1A0906;background:var(--red);border-color:var(--red);animation:ledBlink .4s steps(1) infinite;}
+.my-state.dead{color:var(--muted);}
+.dead-cover{
+  position:absolute;inset:0;border-radius:var(--r);z-index:6;
+  background:rgba(8,9,10,.88);display:grid;place-items:center;text-align:center;
+  font-size:14px;letter-spacing:.14em;color:var(--red);
+}
+.dead-cover small{display:block;font-size:9.5px;color:var(--muted);margin-top:5px;letter-spacing:.14em;}
+
+/* 감독관 콘솔 */
+.ov-console{flex:1 1 0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:11px;justify-content:center;min-height:120px;max-height:210px;}
+.scan-btn{width:100%;padding:22px 16px;border-radius:4px;font-size:16px;letter-spacing:.16em;font-weight:700;}
+.ov-hint{font-size:10px;color:var(--muted);text-align:center;line-height:1.6;letter-spacing:.05em;}
+
+/* 플로팅 수치 */
+.float{
+  position:absolute;left:50%;top:8%;transform:translateX(-50%);
+  font-family:'Share Tech Mono',var(--mono);font-size:14px;color:var(--amber);
+  pointer-events:none;white-space:nowrap;z-index:20;animation:floatUp .9s ease-out forwards;
+}
+.float.bad{color:var(--red);}
+@keyframes floatUp{
+  0%{opacity:0;transform:translate(-50%,6px)}
+  25%{opacity:1;transform:translate(-50%,-4px)}
+  100%{opacity:0;transform:translate(-50%,-28px)}
+}
+
+/* ============================================================
+   M-03 폭탄 돌리기
+   ============================================================ */
+.bomb-head{position:relative;padding:10px 12px;display:flex;gap:12px;align-items:center;flex:none;}
+.bomb-head .bmb{font-size:34px;flex:none;filter:drop-shadow(0 0 10px rgba(255,74,61,.4));}
+.bomb-head.hot{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.22);}
+.bomb-head.hot .bmb{animation:jitter .28s infinite;}
+@keyframes jitter{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-1.5px,1px) rotate(-4deg)}75%{transform:translate(1.5px,-1px) rotate(4deg)}}
+.bomb-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.bomb-top{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);}
+.bomb-top b{font-size:13px;}
+.bomb-state{font-size:10px;letter-spacing:.12em;color:var(--muted);}
+.gauge.fuse i{background:linear-gradient(90deg,var(--red),var(--amber));transition:width .08s linear;}
+.gauge.lock i{background:linear-gradient(90deg,#3B4348,var(--steel));}
+
+.subj.target{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber), 0 0 20px rgba(255,176,32,.22);}
+.subj.holder{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 24px rgba(255,74,61,.35);}
+.subj.incoming{border-color:var(--steel);box-shadow:0 0 0 1px var(--steel), 0 0 18px rgba(127,166,196,.3);}
+.hold-badge{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  font-size:18px;filter:drop-shadow(0 0 8px rgba(255,74,61,.6));
+}
+.subj .tap-hint{font-size:8.5px;letter-spacing:.12em;color:var(--amber);height:10px;}
+.subj .stt{font-size:8.5px;letter-spacing:.14em;color:var(--muted);}
+.subj.holder .stt{color:var(--red);}
+.boom-flash{
+  position:absolute;inset:0;z-index:130;pointer-events:none;background:#FFD9A0;
+  animation:boomOut .45s ease-out forwards;
+}
+@keyframes boomOut{0%{opacity:.85}100%{opacity:0}}
+
+.bomb-console{position:relative;flex:1 1 0;padding:12px;display:flex;flex-direction:column;gap:9px;
+  align-items:center;justify-content:center;min-height:132px;max-height:230px;}
+.bomb-console.holding{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 26px rgba(255,74,61,.22);}
+.bomb-big{font-size:44px;line-height:1;}
+.bomb-msg{font-size:14px;letter-spacing:.08em;text-align:center;}
+.bomb-msg.warn{color:var(--red);}
+.bomb-sub{font-size:10px;letter-spacing:.12em;color:var(--muted);text-align:center;line-height:1.6;}
+.bomb-score{font-family:'Share Tech Mono',var(--mono);font-size:22px;color:var(--amber);text-shadow:0 0 12px rgba(255,176,32,.4);}
+
+/* ============================================================
+   M-04 두더지 잡기
+   ============================================================ */
+.mole-head{padding:9px 11px;flex:none;}
+.score-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sc-chip{
+  display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(38,44,48,.8),rgba(16,20,22,.8));
+  border:1px solid var(--line);min-width:0;transition:box-shadow .12s, opacity .12s;
+}
+.sc-chip.me{box-shadow:inset 0 0 0 1px rgba(255,176,32,.35);}
+.sc-chip.locked{opacity:.45;}
+.sc-chip .mnq{width:20px;height:26px;flex:none;}
+.sc-info{min-width:0;}
+.sc-nm{font-size:9px;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.sc-pt{font-family:'Share Tech Mono',var(--mono);font-size:13px;color:var(--amber);line-height:1.1;}
+
+.mole-grid{
+  flex:1;min-height:0;display:grid;gap:8px;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+}
+.mcell{
+  position:relative;border-radius:4px;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(60% 60% at 50% 35%, rgba(255,255,255,.04), transparent 70%),
+    linear-gradient(180deg,#1C2124,#0F1214);
+  border:1px solid var(--line);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.65);
+  transition:box-shadow .12s;
+}
+.mcell::after{
+  content:'';position:absolute;width:58%;aspect-ratio:1;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.06);pointer-events:none;
+}
+.mcell:active{box-shadow:inset 0 5px 14px rgba(0,0,0,.85);}
+.tgt{
+  font-size:34px;line-height:1;transform:scale(0);opacity:0;
+  transition:transform .12s cubic-bezier(.2,1.5,.4,1), opacity .12s;
+  z-index:2;
+}
+.tgt.on{transform:scale(1);opacity:1;}
+.tgt.valve{color:var(--green);text-shadow:0 0 12px rgba(79,221,134,.35);}
+.tgt.gold{color:var(--amber);text-shadow:0 0 18px rgba(255,176,32,.7);animation:ledBlink .4s steps(1) infinite;}
+.tgt.haz{color:var(--red);text-shadow:0 0 14px rgba(255,74,61,.6);}
+.cell-tag{
+  position:absolute;bottom:5px;left:0;right:0;text-align:center;
+  font-size:8px;letter-spacing:.12em;color:var(--muted);z-index:3;
+}
+
+.mole-console{
+  flex:none;padding:11px 12px;display:flex;align-items:center;gap:11px;min-height:86px;
+}
+.mole-console.locked{border-color:var(--red);box-shadow:0 0 0 1px var(--red), 0 0 22px rgba(255,74,61,.2);}
+.mole-console .hammer{font-size:30px;flex:none;}
+.mole-console .myp{flex:none;}
+
+/* ============================================================
+   5. 평가 리포트
+   ============================================================ */
+.report{padding:13px 12px;display:flex;flex-direction:column;gap:9px;min-height:0;flex:0 1 auto;}
+.report-head{display:flex;align-items:baseline;gap:8px;flex:none;}
+.report-head .t{font-size:16px;letter-spacing:.1em;}
+.report-head .d{margin-left:auto;font-size:9.5px;color:var(--muted);letter-spacing:.14em;}
+.rank-row{
+  display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:3px;
+  background:linear-gradient(180deg,rgba(38,44,48,.7),rgba(16,20,22,.7));
+  border:1px solid var(--line);animation:fadeIn .3s backwards;
+}
+.rank-row .pos{font-family:'Share Tech Mono',var(--mono);font-size:15px;color:var(--muted);width:22px;text-align:center;flex:none;}
+.rank-row.first{border-color:var(--amber-dim);background:linear-gradient(180deg,rgba(58,46,20,.75),rgba(24,20,12,.8));}
+.rank-row.first .pos{color:var(--amber);}
+.rank-row.me{box-shadow:inset 0 0 0 1px rgba(255,176,32,.22);}
+.rank-row .mnq{width:26px;height:34px;flex:none;}
+.rank-row .nm{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.rank-row .detail{font-size:9px;color:var(--muted);letter-spacing:.05em;margin-top:2px;}
+.rank-row .pts{font-family:'Share Tech Mono',var(--mono);font-size:16px;color:var(--amber);text-align:right;}
+.rank-row .sum{font-size:9px;color:var(--muted);text-align:right;}
+
+/* ============================================================
+   마네킨 피험자
+   ============================================================ */
+.mnq{display:block;overflow:visible;}
+.mnq .limb{transform-origin:50% 40%;transition:transform .14s;}
+.mnq.act-stab .arm-r{transform:rotate(-40deg) translateY(-2px);}
+.mnq.act-eat .arm-l{transform:rotate(24deg) translateY(-3px);}
+.mnq.act-eat .arm-r{transform:rotate(-24deg) translateY(-3px);}
+.mnq.act-stab .torso,.mnq.act-eat .torso{animation:lean .3s ease-out;}
+@keyframes lean{0%{transform:translateY(0)}45%{transform:translateY(2px)}100%{transform:translateY(0)}}
+.mnq .optic{transition:fill .15s, opacity .15s;}
+.mnq .head-back{opacity:0;transition:opacity .15s;}
+.mnq.away .head-front{opacity:0;}
+.mnq.away .head-back{opacity:1;}
+.mnq.scan .optic{fill:#FF4A3D;}
+.mnq.dead{filter:grayscale(1) brightness(.5);transform:rotate(5deg) translateY(3px);}
+.mnq.idle{animation:idleSway 4.2s ease-in-out infinite;}
+@keyframes idleSway{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="crt"></div>
+
+  <!-- ========== 0. 부팅 ========== -->
+  <section class="screen active" id="boot">
+    <div class="panel screwed" style="padding:14px">
+      <div class="label">SYSTEM BOOT</div>
+      <div class="hr"></div>
+      <div class="boot-log" id="bootLog"></div>
+      <noscript>
+        <div class="boot-log" style="color:var(--red)">[ ERR ] 스크립트 실행이 차단됨
+
+이 화면이 보이면 현재 뷰어가 자바스크립트를
+막고 있는 것이다. 파일을 저장한 뒤
+사파리 / 크롬에서 직접 열어야 실행된다.</div>
+      </noscript>
+      <div class="boot-tap" id="bootTap">▶ 화면을 눌러 시작</div>
+    </div>
+  </section>
+
+  <!-- ========== 1. 타이틀 ========== -->
+  <section class="screen" id="home">
+    <div class="plate">
+      <div class="title">KONG//PARTY</div>
+      <div class="subtitle">콩 시 험 동</div>
+      <div class="title-tag">MINIGAME TRIAL FACILITY · 4P · 3 TRIALS</div>
+    </div>
+    <div class="stripe"></div>
+    <div class="panel screwed setup">
+      <div class="label">피험자 등록 · SUBJECT REGISTRATION</div>
+      <div class="setup-row">
+        <div class="subject-preview"><svg class="mnq idle" id="homeMnq"></svg></div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div class="label" style="margin-bottom:5px">호칭 / ID</div>
+            <input class="id-input" id="nickInput" maxlength="7" value="나" />
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:5px">도색 / PAINT</div>
+            <div class="paint-row" id="paintRow"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnHost">방 개설</button>
+      <button class="btn dark" id="btnQuick">빠른 매칭</button>
+    </div>
+    <button class="btn dark sm" id="btnHowto">시험 개요 열람</button>
+  </section>
+
+  <!-- ========== 2. 로비 ========== -->
+  <section class="screen" id="lobby">
+    <div class="topbar">
+      <button class="icon-btn" id="lobbyBack">◀</button>
+      <div class="label">시험 구성 · TRIAL SETUP</div>
+      <button class="icon-btn" id="btnSound">♪</button>
+    </div>
+    <div class="panel screwed code-box">
+      <div style="flex:1">
+        <div class="label">방 코드</div>
+        <div class="code" id="roomCode">------</div>
+      </div>
+      <button class="btn sm dark" id="btnCopy" style="flex:none">복사</button>
+    </div>
+    <div class="bays" id="bays"></div>
+    <div class="label" style="margin-bottom:6px">시험 시퀀스 · 3 MODULES</div>
+    <div class="seq-slots" id="seqSlots"></div>
+    <div class="topbar" style="margin-bottom:6px">
+      <div class="label">설치된 모듈</div>
+      <button class="btn sm dark" id="btnRandom" style="flex:none">무작위 편성</button>
+    </div>
+    <div class="scroll" id="moduleList"></div>
+    <button class="btn" id="btnStart" disabled style="margin-top:8px">시퀀스 개시</button>
+  </section>
+
+  <!-- ========== 3. 브리핑 ========== -->
+  <section class="screen" id="intro">
+    <div class="stripe"></div>
+    <div class="panel screwed brief">
+      <div class="label" id="introRound">TRIAL 1 / 3</div>
+      <div class="brief-head">
+        <div class="em" id="introEm">🫘</div>
+        <div>
+          <div class="nm" id="introName">몰래 콩 먹기</div>
+          <div class="mono-sm dim" id="introTag">MODULE 01</div>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <ul class="brief-list" id="introRules"></ul>
+      <div class="hr"></div>
+      <div class="role-note" id="introSeeker">역할은 개시 직후 무작위 배정된다</div>
+    </div>
+    <div class="stripe"></div>
+    <button class="btn" id="btnGo" style="margin-top:6px">준비 완료</button>
+  </section>
+
+  <!-- ========== 4. 플레이 ========== -->
+  <section class="screen" id="play">
+    <div class="hud">
+      <div class="seg" id="hudRound">T1</div>
+      <div class="gauge" id="hudGauge"><i></i></div>
+      <div class="seg" id="hudTime">45</div>
+    </div>
+    <div id="gameRoot"></div>
+    <div class="log-line" id="logLine"></div>
+    <div class="alarm" id="alarm"></div>
+  </section>
+
+  <!-- ========== 5. 리포트 ========== -->
+  <section class="screen" id="result" style="justify-content:center">
+    <div class="panel screwed report">
+      <div class="report-head">
+        <div class="t" id="resTitle">평가 리포트</div>
+        <div class="d" id="resSub">TRIAL 1</div>
+      </div>
+      <div class="stripe"></div>
+      <div class="scroll" id="rankList" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+    <button class="btn" id="btnNext" style="margin-top:9px">다음 시험</button>
+  </section>
+</div>
+<script>
+/* ============================================================
+ * KONG//PARTY — 콩 시험동
+ * 모바일 웹 미니게임 파티 · 프로토타입 v0.2 (산업 설비 UI)
+ *
+ *  0) util     - 헬퍼
+ *  1) subject  - 마네킨 피험자 SVG / 도색 팔레트
+ *  2) sfx      - 기계식 효과음 (릴레이 클랙 · 경보)
+ *  3) net      - 네트워크 어댑터 (로컬봇 ↔ 실서버 교체 지점)
+ * ============================================================ */
+
+/* ---------- 0) util ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const nowMs = () => performance.now();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+};
+const show = id => {
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  $('#' + id).classList.add('active');
+};
+const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const pad2 = n => String(n).padStart(2, '0');
+
+/* ---------- 1) 마네킨 피험자 ---------- */
+const PAINTS = [
+  { id: 0, c: '#FFB020', name: 'AMBER' },
+  { id: 1, c: '#6FA8D6', name: 'STEEL' },
+  { id: 2, c: '#E0563F', name: 'RUST'  },
+  { id: 3, c: '#9BD152', name: 'ACID'  },
+  { id: 4, c: '#A98BE0', name: 'VIOLET'},
+  { id: 5, c: '#D9D9D2', name: 'BONE'  },
+];
+
+/* 무표정 실험체 마네킨. 앞면엔 광학 센서, 뒷면엔 이음선과 케이블. */
+function mnqSVG(paintIdx, no = 1) {
+  const p = PAINTS[paintIdx % PAINTS.length].c;
+  const uid = 'g' + paintIdx + '_' + no + '_' + Math.floor(Math.random() * 1e6);
+  return `
+  <svg viewBox="0 0 80 104" style="width:100%;height:100%;overflow:visible">
+    <defs>
+      <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#A7ADB1"/><stop offset=".55" stop-color="#787F84"/><stop offset="1" stop-color="#4E5559"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="40" cy="99" rx="24" ry="4" fill="rgba(0,0,0,.55)"/>
+
+    <g class="limb arm-l">
+      <rect x="9" y="58" width="10" height="30" rx="5" fill="url(#${uid})" stroke="#2B3033" stroke-width="1.5"/>
+      <circle cx="14" cy="60" r="4" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
+    </g>
+    <g class="limb arm-r">
+      <rect x="61" y="58" width="10" height="30" rx="5" fill="url(#${uid})" stroke="#2B3033" stroke-width="1.5"/>
+      <circle cx="66" cy="60" r="4" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
+    </g>
+
+    <g class="torso">
+      <path d="M20 96 v-26 q0-16 20-16 q20 0 20 16 v26 z" fill="url(#${uid})" stroke="#2B3033" stroke-width="2"/>
+      <path d="M40 56 v40" stroke="#3A4145" stroke-width="1.4" opacity=".8"/>
+      <rect x="20" y="62" width="40" height="4" fill="${p}" opacity=".9"/>
+      <rect x="29" y="72" width="22" height="13" rx="2" fill="#0D1011" stroke="#3A4145" stroke-width="1"/>
+      <text x="40" y="82" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="10" fill="${p}">${pad2(no)}</text>
+    </g>
+
+    <rect x="35" y="44" width="10" height="12" rx="3" fill="#5A6165" stroke="#2B3033" stroke-width="1.5"/>
+
+    <g class="head">
+      <ellipse cx="40" cy="28" rx="17" ry="19" fill="url(#${uid})" stroke="#2B3033" stroke-width="2"/>
+      <g class="head-front">
+        <circle cx="40" cy="27" r="7.5" fill="#0D1011" stroke="#3A4145" stroke-width="1.5"/>
+        <circle class="optic" cx="40" cy="27" r="4" fill="${p}"/>
+        <rect x="32" y="39" width="16" height="3" rx="1.5" fill="#0D1011" opacity=".85"/>
+      </g>
+      <g class="head-back">
+        <ellipse cx="40" cy="28" rx="17" ry="19" fill="#6B7276" stroke="#2B3033" stroke-width="2"/>
+        <path d="M40 10 v36" stroke="#3A4145" stroke-width="1.6"/>
+        <path d="M40 44 q6 8 2 14" stroke="#3A4145" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="40" cy="28" r="4" fill="#4E5559" stroke="#2B3033" stroke-width="1.2"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+function paintMnq(host, paintIdx, no) {
+  host.innerHTML = mnqSVG(paintIdx, no);
+  return host;
+}
+
+/* ---------- 2) 기계식 효과음 ---------- */
+const SFX = {
+  on: true, ctx: null, noiseBuf: null,
+  init() {
+    if (this.ctx) return;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const len = this.ctx.sampleRate * 0.4;
+    this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  },
+  tone(freq, dur = .08, type = 'square', vol = .12, slideTo) {
+    if (!this.on) return; this.init(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + .02);
+  },
+  noise(dur = .06, vol = .1, hp = 900) {
+    if (!this.on) return; this.init(); if (!this.ctx || !this.noiseBuf) return;
+    const t = this.ctx.currentTime;
+    const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
+    const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.ctx.destination);
+    s.start(t); s.stop(t + dur);
+  },
+  clack() { this.tone(110, .05, 'square', .1); this.noise(.045, .07, 1800); },
+  beep()  { this.tone(1180, .05, 'square', .05); },
+  servo() { this.tone(300, .16, 'sawtooth', .07, 140); },
+  fork()  { this.tone(880, .04, 'square', .06); this.noise(.03, .05, 2600); },
+  intake(){ this.tone(240, .16, 'sawtooth', .12, 480); },
+  scan()  { this.tone(160, .22, 'sawtooth', .12, 90); this.noise(.12, .06, 500); },
+  alarm() { this.tone(620, .12, 'square', .12); setTimeout(() => this.tone(420, .18, 'square', .12), 120); },
+  fail()  { this.tone(180, .3, 'sawtooth', .14, 70); this.noise(.25, .07, 300); },
+  done()  { [330, 440, 660].forEach((f, i) => setTimeout(() => this.tone(f, .14, 'square', .09), i * 120)); },
+};
+
+/* ---------- 3) 네트워크 어댑터 ------------------------------
+ * 게임 로직은 "액션 스트림"만 바라본다.
+ *   net.send(type, payload)      → 내 입력을 방으로
+ *   net.on('action', handler)    → 모든 플레이어의 입력이 도착
+ * 로비 이벤트도 동일: 'join' / 'ready'
+ * 실서버 전환 시 createNet() 만 SocketNet 으로 교체하면 된다.
+ * ---------------------------------------------------------- */
+class NetAdapter {
+  constructor() { this.h = {}; this.you = null; this.players = []; this.roomCode = ''; }
+  on(ev, cb) { (this.h[ev] = this.h[ev] || []).push(cb); return this; }
+  off(ev) { delete this.h[ev]; }
+  emit(ev, d) { (this.h[ev] || []).forEach(f => f(d)); }
+  async connect() { throw new Error('not implemented'); }
+  send() { throw new Error('not implemented'); }
+}
+
+const BOT_NAMES = ['콩순이', '말랑이', '꼬물이', '뽀득이', '두부', '오도독', '쫀득이'];
+const CODE_CHARS = 'ACDEFHJKLMNPRTUVWXY3479';
+const genCode = () => Array.from({ length: 6 }, () => pick(CODE_CHARS.split(''))).join('');
+
+class LocalNet extends NetAdapter {
+  async connect({ nickname, colorIdx }) {
+    this.roomCode = genCode();
+    this.you = { id: 'p0', no: 1, name: nickname || '나', colorIdx, isBot: false, ready: true };
+    this.players = [this.you];
+
+    const used = new Set([colorIdx]);
+    const names = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+    this.queue = [];
+    for (let i = 0; i < 3; i++) {
+      let c; do { c = rndInt(0, PAINTS.length - 1); } while (used.has(c));
+      used.add(c);
+      this.queue.push({
+        id: 'p' + (i + 1), no: i + 2, name: names[i], colorIdx: c, isBot: true, ready: false,
+        skill: rnd(0.42, 0.92),   // 타이밍 감
+        greed: rndInt(2, 5),      // 몇 개 모아서 삼키는지
+      });
+    }
+    return { you: this.you, players: this.players, roomCode: this.roomCode };
+  }
+
+  /* 봇 입장/준비 시뮬레이션 — 실서버에서는 서버가 보내는 이벤트로 대체된다 */
+  startLobby() {
+    let t = 500;
+    this.queue.forEach(p => {
+      setTimeout(() => {
+        this.players.push(p);
+        this.emit('join', p);
+        setTimeout(() => { p.ready = true; this.emit('ready', p); }, rnd(700, 2400));
+      }, t);
+      t += rnd(500, 1100);
+    });
+  }
+
+  send(type, payload) { this.emit('action', { playerId: this.you.id, type, payload, t: nowMs() }); }
+  botSend(playerId, type, payload) { this.emit('action', { playerId, type, payload, t: nowMs() }); }
+}
+
+/* 실멀티 전환 예시 — 서버가 준비되면 이걸로 교체
+class SocketNet extends NetAdapter {
+  async connect({ nickname, colorIdx, roomCode }) {
+    this.ws = new WebSocket(`wss://api.example.com/room/${roomCode || 'new'}`);
+    this.ws.onmessage = e => { const m = JSON.parse(e.data); this.emit(m.ev, m.data); };
+    return new Promise(res => this.on('joined', d => {
+      this.you = d.you; this.players = d.players; this.roomCode = d.roomCode; res(d);
+    }));
+  }
+  startLobby() {}
+  send(type, payload) { this.ws.send(JSON.stringify({ type, payload })); }
+}
+*/
+const createNet = () => new LocalNet();
+
+/* ============================================================
+ * 4) 모듈(미니게임) 레지스트리
+ *    새 미니게임은 여기에 { ready:true, create(ctx) } 로 등록하면
+ *    로비 · 시퀀스 진행 · 점수 합산이 자동으로 붙는다.
+ * ============================================================ */
+const GAMES = {
+  bean: {
+    id: 'bean', code: 'M-01', name: '몰래 콩 먹기', en: 'TABLE MANNERS',
+    emoji: '🫘', ready: true, duration: 45000,
+    tagline: '감독관이 볼 때 멈춰라',
+    rules: [
+      '트레이를 <b>연타</b>해 포크에 콩을 찍는다 (최대 5)',
+      '삼키기 버튼으로 <b>입에 넣는다</b> — 콩 1개당 10점',
+      '감독관이 스캔하는 순간 <b>동작 중이면 무효 처리</b>',
+      '감독관은 적발 1건당 100점 · 전원 적발 시 추가 60점',
+    ],
+    create: ctx => new BeanGame(ctx),
+  },
+  tower:  { id:'tower',  code:'M-02', name:'접시 탑 쌓기', en:'STACK',      emoji:'🍽️', ready:false, tagline:'흔들리는 탑을 높이' },
+  bomb: {
+    id: 'bomb', code: 'M-03', name: '폭탄 돌리기', en: 'HOT POTATO',
+    emoji: '💣', ready: true, duration: 40000,
+    tagline: '내 손에서 터지면 끝',
+    rules: [
+      '장치를 <b>들고 있는 동안에는 점수가 멈춘다</b> — 빨리 넘겨라',
+      '전달에는 <b>0.35초</b>가 걸린다 · 그 사이 터지면 <b>보낸 쪽</b>이 폭발',
+      '임계 구간에서는 <b>과열</b>돼 전달이 0.8초로 느려진다',
+      '생존 1초당 5점 · 전달 15점 · 최후 생존 +120점',
+    ],
+    create: ctx => new BombGame(ctx),
+  },
+  mole: {
+    id: 'mole', code: 'M-04', name: '두더지 잡기', en: 'WHACK',
+    emoji: '🔨', ready: true, duration: 40000,
+    tagline: '가장 빠른 손가락',
+    rules: [
+      '4명이 <b>같은 패널</b>을 본다 — 먼저 친 사람이 가져간다',
+      '정상 밸브 <b>+12</b> · 과압 밸브 <b>+30</b> (짧게 등장)',
+      '고전압 셀은 함정 — <b>-25점 + 해머 1초 잠금</b>',
+      '빈 칸 헛손질 0.4초 · 타격 후 회수 0.22초 잠금',
+    ],
+    create: ctx => new MoleGame(ctx),
+  },
+  rhythm: { id:'rhythm', code:'M-05', name:'리듬 젓가락',  en:'RHYTHM',     emoji:'🥢', ready:false, tagline:'박자에 맞춰 타격' },
+  balloon:{ id:'balloon',code:'M-06', name:'물풍선 피하기',en:'SPLASH',     emoji:'🎈', ready:false, tagline:'마지막까지 젖지 않기' },
+};
+const READY_GAMES = () => Object.values(GAMES).filter(g => g.ready);
+
+/* ============================================================
+ * 5) M-01 몰래 콩 먹기
+ * ============================================================ */
+const CHANTS = [
+  '정 량 을 지 키 십 시 오',
+  '배 급 은 공 평 합 니 다',
+  '잘 익 은 콩 이 맛 있 습 니 다',
+  '무 궁 화 꽃 이 피 었 습 니 다',
+  '움 직 임 을 기 록 합 니 다',
+];
+const STAB_MS = 320;
+const EAT_MS = n => 380 + 140 * n;
+const TURN_MS = 380;          // 회전(경고) 구간
+const MIN_AWAY = 900;         // 사람 감독관이 스캔 가능해지는 최소 대기
+const MAX_FORK = 5;
+const PT_BEAN = 10, PT_CATCH = 100, PT_SURVIVE = 40, PT_PERFECT = 60;
+const TRAY_SPOTS = [[24,20],[56,16],[14,50],[42,42],[70,44],[28,70],[58,68]];
+
+class BeanGame {
+  constructor(ctx) {
+    this.ctx = ctx;                 // {root, net, players, you, hud, log, onEnd, delay}
+    this.net = ctx.net;
+    this.raf = null;
+    this.buffer = null;
+    this.ended = false;
+  }
+
+  /* ---------- 준비 ---------- */
+  mount() {
+    const { root, players, you } = this.ctx;
+    /* 역할 배정 (ctx.forceSeekerId 는 테스트/디버그용) */
+    this.seeker = players.find(p => p.id === this.ctx.forceSeekerId) || pick(players);
+    this.P = players.map(p => ({
+      ref: p, id: p.id, isBot: p.isBot,
+      isSeeker: p.id === this.seeker.id,
+      fork: 0, eaten: 0, score: 0, out: false,
+      act: null, nextThink: 0, ui: {},
+    }));
+    this.byId = Object.fromEntries(this.P.map(p => [p.id, p]));
+    this.me = this.byId[you.id];
+    this.seekerP = this.P.find(p => p.isSeeker);
+    this.eaters = this.P.filter(p => !p.isSeeker);
+    this.iAmSeeker = this.me.isSeeker;
+
+    this.t0 = nowMs() + (this.ctx.delay || 0);   // 카운트다운 동안 정지
+    this.endAt = this.t0 + GAMES.bean.duration;
+    this.phase = 'away';
+    this.phaseEnd = 0;
+    this.startAway();
+
+    this.buildDOM();
+    this.onAction = a => this.applyAction(a);
+    this.net.on('action', this.onAction);
+    this.loop();
+  }
+
+  /* 개시 오버레이에 표시할 역할 안내 */
+  roleInfo(you) {
+    const isMe = this.seeker.id === you.id;
+    return {
+      title: `감독관 <b>${esc(this.seeker.name)}</b>${isMe ? ' · YOU' : ''}`,
+      sub: isMe ? '등을 돌린 채 구호를 외치고<br>원하는 순간 스캔하라'
+                : '감독관이 스캔하는 순간<br>동작 중이면 무효 처리된다',
+    };
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.net.off('action');
+    $('#alarm').classList.remove('on');
+  }
+
+  /* ---------- DOM ---------- */
+  buildDOM() {
+    const root = this.ctx.root;
+    root.innerHTML = '';
+    const stage = el('div', 'stage');
+
+    /* 감독관 유닛 */
+    const sk = this.seekerP;
+    const oz = el('div', 'panel screwed overseer');
+    oz.innerHTML = `
+      <svg class="mnq"></svg>
+      <div class="ov-info">
+        <div class="ov-top">
+          <i class="led g"></i>감독관 <b>${esc(sk.ref.name)}</b>${sk.id === this.me.id ? ' <span class="dim">· YOU</span>' : ''}
+          <span class="ov-score">0</span>
+        </div>
+        <div class="ticker"></div>
+        <div class="ov-state"><span class="st">대기 · 후방 주시</span></div>
+      </div>`;
+    sk.ui.zone = oz;
+    sk.ui.mnq = $('.mnq', oz);
+    sk.ui.ticker = $('.ticker', oz);
+    sk.ui.st = $('.st', oz);
+    sk.ui.led = $('.led', oz);
+    sk.ui.score = $('.ov-score', oz);
+    paintMnq(sk.ui.mnq, sk.ref.colorIdx, sk.ref.no);
+    stage.appendChild(oz);
+
+    /* 시험대 */
+    const table = el('div', 'table-area');
+    const sideEaters = this.iAmSeeker ? this.eaters : this.eaters.filter(p => p.id !== this.me.id);
+    sideEaters.forEach(p => table.appendChild(this.buildSubj(p)));
+    table.appendChild(el('div', 'table-center', '<span class="pot">🍲</span>배급 용기'));
+    table.appendChild(el('div', 'near-seat', this.iAmSeeker
+      ? '관측 콘솔 · OVERSEER STATION'
+      : `내 자리 · SUBJ-${pad2(this.me.ref.no)} ${esc(this.me.ref.name)}`));
+    table.appendChild(el('div', 'rivets'));
+    table.appendChild(el('div', 'table-tag', 'TEST TABLE · UNIT 04'));
+    stage.appendChild(table);
+
+    /* 하단 콘솔 */
+    stage.appendChild(this.iAmSeeker ? this.buildOvConsole() : this.buildConsole());
+    root.appendChild(stage);
+  }
+
+  buildSubj(p) {
+    const s = el('div', 'subj');
+    s.innerHTML = `
+      <div class="motion"><i class="led"></i>MOTION</div>
+      <svg class="mnq idle"></svg>
+      <div class="nm">${esc(p.ref.name)}</div>
+      <div class="no">SUBJ-${pad2(p.ref.no)}</div>
+      <div class="tray"><div class="beans"></div></div>
+      <div class="fork-row"></div>
+      <div class="sc">0</div>`;
+    p.ui.root = s;
+    p.ui.mnq = $('.mnq', s);
+    p.ui.led = $('.motion .led', s);
+    p.ui.forkRow = $('.fork-row', s);
+    p.ui.score = $('.sc', s);
+    p.ui.tray = $('.beans', s);
+    p.ui.no = $('.no', s);
+    paintMnq(p.ui.mnq, p.ref.colorIdx, p.ref.no);
+    this.fillFork(p.ui.forkRow);
+    this.fillTray(p.ui.tray);
+    return s;
+  }
+
+  buildConsole() {
+    const p = this.me;
+    const z = el('div', 'panel screwed console');
+    z.innerHTML = `
+      <button class="big-btn fork">
+        <div class="tray"><div class="beans"></div></div>
+        <div class="cap">콩 찍기</div><div class="sub">FORK</div>
+      </button>
+      <div class="console-mid">
+        <div class="fork-row"></div>
+        <div class="my-score">0</div>
+        <div class="my-state">정지</div>
+      </div>
+      <button class="big-btn eat">
+        <svg class="mnq"></svg>
+        <div class="cap">삼키기</div><div class="sub">INTAKE</div>
+      </button>`;
+    p.ui.root = z;
+    p.ui.mnq = $('.mnq', z);
+    p.ui.forkRow = $('.fork-row', z);
+    p.ui.score = $('.my-score', z);
+    p.ui.tray = $('.beans', z);
+    p.ui.state = $('.my-state', z);
+    p.ui.cover = el('div', 'dead-cover', '무효 처리<small>SUBJECT DISQUALIFIED</small>');
+    p.ui.cover.style.display = 'none';
+    z.appendChild(p.ui.cover);
+    paintMnq(p.ui.mnq, p.ref.colorIdx, p.ref.no);
+    this.fillFork(p.ui.forkRow);
+    this.fillTray(p.ui.tray);
+    const tap = (sel, type) => $(sel, z)
+      .addEventListener('pointerdown', e => { e.preventDefault(); this.input(type); });
+    tap('.fork', 'stab');
+    tap('.eat', 'eat');
+    return z;
+  }
+
+  buildOvConsole() {
+    const z = el('div', 'panel screwed ov-console');
+    z.innerHTML = `
+      <button class="btn danger scan-btn" disabled>■ 스 캔</button>
+      <div class="ov-hint">구호가 끝나기 전 아무 때나 스캔할 수 있다<br>동작 중인 피험자 적발 시 <b>100점</b></div>`;
+    this.scanBtn = $('.scan-btn', z);
+    this.scanBtn.addEventListener('pointerdown', e => { e.preventDefault(); this.input('turn'); });
+    return z;
+  }
+
+  fillFork(row) {
+    row.innerHTML = '';
+    for (let i = 0; i < MAX_FORK; i++) row.appendChild(el('i', 'fork-cell'));
+  }
+  fillTray(host) {
+    host.innerHTML = '';
+    TRAY_SPOTS.forEach(([x, y]) => {
+      const b = el('i', 'bean');
+      b.style.left = x + '%'; b.style.top = y + '%';
+      host.appendChild(b);
+    });
+  }
+
+  /* ---------- 입력 → 네트워크 ---------- */
+  input(type) {
+    if (this.ended || nowMs() < this.t0) return;
+    if (type === 'turn') {
+      if (this.phase === 'away' && nowMs() - this.awayStart >= MIN_AWAY) this.net.send('turn');
+      return;
+    }
+    const p = this.me;
+    if (p.out) return;
+    if (p.act) { if (!this.buffer) this.buffer = type; return; }  // 연타 버퍼
+    this.net.send(type);
+  }
+
+  /* ---------- 액션 적용 (서버 권위 로직이 될 자리) ---------- */
+  applyAction(a) {
+    const p = this.byId[a.playerId];
+    if (!p || this.ended) return;
+    const t = nowMs();
+
+    if (a.type === 'turn') {
+      if (p.isSeeker && this.phase === 'away' && t - this.awayStart >= MIN_AWAY) this.startTurning();
+      return;
+    }
+    if (p.out || p.isSeeker || p.act) return;
+
+    if (a.type === 'stab') {
+      if (p.fork >= MAX_FORK) return;
+      p.act = { type: 'stab', end: t + STAB_MS };
+      this.popTrayBean(p);
+      if (p.id === this.me.id) { SFX.fork(); vibrate(8); }
+    } else if (a.type === 'eat') {
+      if (p.fork <= 0) return;
+      p.act = { type: 'eat', end: t + EAT_MS(p.fork), n: p.fork };
+      if (p.id === this.me.id) { SFX.intake(); vibrate(14); }
+    }
+    this.paintAct(p);
+  }
+
+  finishAct(p) {
+    const a = p.act; p.act = null;
+    if (a.type === 'stab') {
+      p.fork = Math.min(MAX_FORK, p.fork + 1);
+    } else {
+      const n = a.n;
+      p.eaten += n; p.score += n * PT_BEAN; p.fork = 0;
+      this.float(p, `+${n * PT_BEAN}`);
+      this.log(`SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 섭취 ${n} <em>+${n * PT_BEAN}</em>`);
+      if (p.id === this.me.id) SFX.beep();
+    }
+    this.paintAct(p);
+  }
+
+  /* ---------- 감독관 상태 머신 ---------- */
+  startAway() {
+    this.phase = 'away';
+    this.awayStart = Math.max(nowMs(), this.t0 || 0);
+    this.chant = pick(CHANTS);
+    this.awayDur = this.seekerP.isBot ? rnd(900, 3400) : 3200;
+    if (this.seekerP.ui.zone) this.seekerP.ui.zone.className = 'panel screwed overseer';
+    $('#alarm').classList.remove('on');
+  }
+  startTurning() {
+    this.phase = 'turning';
+    this.phaseEnd = nowMs() + TURN_MS;
+    this.seekerP.ui.zone.className = 'panel screwed overseer turning';
+    SFX.servo(); vibrate(20);
+  }
+  startWatching() {
+    this.phase = 'watching';
+    this.phaseEnd = nowMs() + (this.seekerP.isBot ? rnd(1100, 2300) : 1700);
+    this.seekerP.ui.zone.className = 'panel screwed overseer watching';
+    $('#alarm').classList.add('on');
+    SFX.scan();
+    this.eaters.forEach(p => { if (!p.out && p.act) this.catchPlayer(p); });
+  }
+
+  catchPlayer(p) {
+    p.out = true; p.act = null;
+    this.seekerP.score += PT_CATCH;
+    this.float(p, 'DETECTED', true);
+    this.log(`<span class="bad">■ 동작 감지</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 무효 처리 · 감독관 <em>+${PT_CATCH}</em>`);
+    this.paintAct(p);
+    if (p.id === this.me.id) { SFX.fail(); vibrate([30, 40, 60]); }
+    else SFX.alarm();
+  }
+
+  /* ---------- 봇 ---------- */
+  botThink(p, t) {
+    if (p.out || p.act || t < p.nextThink) return;
+    p.nextThink = t + rnd(90, 260);
+    if (this.phase !== 'away') return;
+
+    const trueLeft = this.seekerP.isBot
+      ? (this.awayStart + this.awayDur) - t
+      : (this.awayStart + this.awayDur * 0.8) - t;   // 사람 감독관은 예측 불가 → 보수적
+    const err = 1 + rnd(-0.55, 0.35) * (1.15 - p.ref.skill);
+    const felt = trueLeft * err;
+
+    const timeLeft = this.endAt - t;
+    const wantEat = p.fork >= p.ref.greed || p.fork >= MAX_FORK || (timeLeft < 6000 && p.fork > 0);
+    const cost = wantEat ? EAT_MS(p.fork) : STAB_MS;
+    const margin = 60 + (1 - p.ref.skill) * 200;
+    const impulse = Math.random() < 0.05 * (1.25 - p.ref.skill);   // 가끔 욕심내다 적발된다
+
+    if (impulse || felt > cost + TURN_MS * 0.5 + margin) {
+      this.net.botSend(p.id, wantEat ? 'eat' : 'stab');
+    }
+  }
+
+  botSeekerThink(t) {
+    if (!this.seekerP.isBot) return;
+    if (this.phase === 'away' && t - this.awayStart >= this.awayDur) this.startTurning();
+  }
+
+  /* ---------- 루프 ---------- */
+  loop() {
+    this.raf = requestAnimationFrame(() => this.loop());
+    const t = nowMs();
+    if (this.ended) return;
+    if (t < this.t0) {                          // 개시 전 (카운트다운)
+      this.ctx.hud(1, Math.ceil(GAMES.bean.duration / 1000));
+      this.render(t);
+      return;
+    }
+
+    const left = Math.max(0, this.endAt - t);
+    this.ctx.hud(left / GAMES.bean.duration, Math.ceil(left / 1000));
+
+    if (this.phase === 'away') {
+      this.botSeekerThink(t);
+      if (this.scanBtn) this.scanBtn.disabled = (t - this.awayStart < MIN_AWAY);
+    } else if (t >= this.phaseEnd) {
+      if (this.phase === 'turning') this.startWatching();
+      else this.startAway();
+    }
+
+    this.P.forEach(p => { if (p.act && t >= p.act.end) this.finishAct(p); });
+
+    if (this.phase === 'watching') {
+      this.eaters.forEach(p => { if (!p.out && p.act) this.catchPlayer(p); });
+    }
+
+    if (this.buffer && !this.me.act && !this.me.out && !this.iAmSeeker) {
+      const b = this.buffer; this.buffer = null;
+      this.net.send(b);
+    }
+
+    this.eaters.forEach(p => { if (p.isBot) this.botThink(p, t); });
+    this.render(t);
+
+    if (left <= 0 || this.eaters.every(p => p.out)) this.end();
+  }
+
+  /* ---------- 그리기 ---------- */
+  render(t) {
+    const sk = this.seekerP;
+    /* 구호 티커 */
+    const prog = this.phase === 'away' ? clamp((t - this.awayStart) / this.awayDur, 0, 1) : 1;
+    const cut = Math.round(this.chant.length * prog);
+    const txt = this.phase === 'away'
+      ? `${this.chant.slice(0, cut)}<span class="off">${this.chant.slice(cut)}</span>`
+      : (this.phase === 'turning' ? '▶ 회 전 중 …' : '■ 스 캔 중 · 정 지 하 라');
+    if (sk.ui.ticker.innerHTML !== txt) sk.ui.ticker.innerHTML = txt;
+    sk.ui.st.textContent =
+      this.phase === 'away' ? '대기 · 후방 주시' : this.phase === 'turning' ? '회전 중 · 경고' : '스캔 중 · 동작 감지';
+    sk.ui.led.className = 'led ' + (this.phase === 'away' ? 'g' : this.phase === 'turning' ? 'a' : 'r blink');
+    sk.ui.score.textContent = sk.score;
+    sk.ui.mnq.classList.toggle('away', this.phase === 'away');
+    sk.ui.mnq.classList.toggle('scan', this.phase === 'watching');
+
+    /* 피험자 */
+    this.eaters.forEach(p => {
+      const u = p.ui; if (!u.root) return;
+      const mv = !!p.act;
+      u.root.classList.toggle('moving', mv);
+      u.root.classList.toggle('out', p.out);
+      if (u.led) u.led.className = 'led' + (p.out ? '' : mv ? ' r blink' : ' g');
+      if (u.no && p.out) u.no.textContent = 'OFFLINE';
+      $$('.fork-cell', u.forkRow).forEach((c, i) => c.classList.toggle('on', i < p.fork));
+      if (u.score) u.score.textContent = p.score;
+      if (u.cover) u.cover.style.display = p.out ? 'grid' : 'none';
+      if (u.state) {
+        u.state.textContent = p.out ? '무효' : mv ? '동작 중' : '정지';
+        u.state.className = 'my-state' + (p.out ? ' dead' : mv ? ' move' : '');
+      }
+    });
+  }
+
+  paintAct(p) {
+    const m = p.ui.mnq; if (!m) return;
+    m.classList.remove('act-stab', 'act-eat');
+    if (p.act) m.classList.add('act-' + p.act.type);
+    m.classList.toggle('dead', p.out);
+  }
+
+  popTrayBean(p) {
+    const beans = $$('.bean', p.ui.tray).filter(b => !b.classList.contains('gone'));
+    if (!beans.length) return;
+    const b = pick(beans);
+    b.classList.add('gone');
+    setTimeout(() => b.classList.remove('gone'), 700);
+  }
+
+  float(p, text, bad) {
+    const host = p.ui.root; if (!host) return;
+    const f = el('div', 'float' + (bad ? ' bad' : ''), text);
+    host.appendChild(f);
+    setTimeout(() => f.remove(), 950);
+  }
+  log(msg) { this.ctx.log(msg); }
+
+  /* ---------- 종료 ---------- */
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    cancelAnimationFrame(this.raf);
+    $('#alarm').classList.remove('on');
+
+    const survivors = this.eaters.filter(p => !p.out);
+    survivors.forEach(p => { p.score += PT_SURVIVE; });
+    if (!survivors.length) this.seekerP.score += PT_PERFECT;
+
+    const scores = this.P.map(p => ({
+      playerId: p.id,
+      score: p.score,
+      detail: p.isSeeker
+        ? `적발 ${3 - survivors.length}건${survivors.length ? '' : ' · 전원 검거 +' + PT_PERFECT}`
+        : (p.out ? `섭취 ${p.eaten} · 무효 처리` : `섭취 ${p.eaten} · 완주 +${PT_SURVIVE}`),
+    }));
+    setTimeout(() => this.ctx.onEnd(scores), 750);
+  }
+}
+
+/* ============================================================
+ * M-03 폭탄 돌리기 (HOT POTATO)
+ *
+ *  - 기폭 장치를 든 피험자는 다른 피험자 카드를 탭해 넘긴다
+ *  - 퓨즈 길이는 장전마다 무작위(6~14초)
+ *  - 폭발한 피험자는 탈락, 장치는 재장전되어 생존자 중 한 명에게 배정
+ *
+ *  [ v0.4 밸런스 ] "끝까지 들고 있다가 임계에서 던지기" 지배 전략 제거
+ *   (1) 장치를 든 동안에는 생존 점수가 오르지 않는다 → 보유 자체가 비용
+ *   (2) 전달에 시간이 걸린다(0.35초). 그 사이 퓨즈가 끝나면 보낸 쪽이 폭발
+ *   (3) 임계(30% 미만)에서는 장치가 과열돼 전달이 0.8초로 느려진다 → 막판 던지기는 도박
+ *   (4) 수령 잠금은 남은 퓨즈에 비례(최대 0.7초) → 임계에서 받으면 되던질 창이 열린다
+ *   (5) 임계 구간 게이지에 노이즈 → 정확한 초읽기 불가
+ * ============================================================ */
+const FUSE_MIN = 6000, FUSE_MAX = 14000;
+const LOCK_MAX = 700;        // 수령 직후 전달 잠금 상한
+const LOCK_RATE = 0.35;      // 잠금 = 남은 퓨즈 × 이 비율 (상한 LOCK_MAX)
+const LOCK_MIN = 140;
+const HANDOFF_MS = 350;      // 전달 소요 시간
+const HANDOFF_HOT = 800;     // 과열(임계) 상태에서의 전달 소요 시간
+const HOT_RATIO = 0.30;      // 임계 판정
+const REARM_MS = 1400;       // 폭발 후 재장전
+const PT_SEC = 5, PT_PASS = 15, PT_LAST = 120;
+
+class BombGame {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.net = ctx.net;
+    this.raf = null;
+    this.ended = false;
+  }
+
+  mount() {
+    const { players, you } = this.ctx;
+    this.P = players.map(p => ({
+      ref: p, id: p.id, isBot: p.isBot,
+      out: false, score: 0, passes: 0, passAt: 0, ui: {},
+    }));
+    this.byId = Object.fromEntries(this.P.map(p => [p.id, p]));
+    this.me = this.byId[you.id];
+
+    this.t0 = nowMs() + (this.ctx.delay || 0);
+    this.endAt = this.t0 + GAMES.bomb.duration;
+    this.holder = null; this.rearmAt = this.t0;
+    this.lockUntil = 0; this.fuseEnd = 0; this.fuseTotal = 1;
+    this.transfer = null;   // {from, to, end, total}
+
+    this.buildDOM();
+    this.onAction = a => this.applyAction(a);
+    this.net.on('action', this.onAction);
+    this.loop();
+  }
+
+  roleInfo() {
+    return {
+      label: '장치 배정 · DEVICE ASSIGNMENT',
+      title: '기폭 장치 <b>무작위 배정</b>',
+      sub: '들고 있는 동안에는 점수가 오르지 않는다<br>전달에도 시간이 걸린다 — 늦게 던지면 본인이 터진다',
+    };
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.net.off('action');
+    $('#alarm').classList.remove('on');
+  }
+
+  /* ---------- DOM ---------- */
+  buildDOM() {
+    const root = this.ctx.root;
+    root.innerHTML = '';
+    const stage = el('div', 'stage');
+
+    /* 기폭 장치 헤더 */
+    const head = el('div', 'panel screwed bomb-head');
+    head.innerHTML = `
+      <div class="bmb">💣</div>
+      <div class="bomb-info">
+        <div class="bomb-top"><i class="led a"></i>보유자 <b class="hn">—</b><span class="ov-score bs">FUSE</span></div>
+        <div class="gauge fuse"><i></i></div>
+        <div class="bomb-state">장전 중 · ARMING</div>
+      </div>`;
+    this.ui = {
+      head, name: $('.hn', head), fuse: $('.fuse i', head),
+      state: $('.bomb-state', head), led: $('.led', head),
+    };
+    stage.appendChild(head);
+
+    /* 시험대 : 나를 제외한 3명 */
+    const table = el('div', 'table-area mid');
+    this.P.filter(p => p.id !== this.me.id).forEach(p => table.appendChild(this.buildSubj(p)));
+    table.appendChild(el('div', 'near-seat', `내 자리 · SUBJ-${pad2(this.me.ref.no)} ${esc(this.me.ref.name)}`));
+    table.appendChild(el('div', 'rivets'));
+    table.appendChild(el('div', 'table-tag', 'TEST TABLE · UNIT 04'));
+    stage.appendChild(table);
+
+    /* 내 콘솔 */
+    const z = el('div', 'panel screwed bomb-console');
+    z.innerHTML = `
+      <svg class="mnq idle myfig" style="width:54px;height:66px"></svg>
+      <div class="bomb-big" style="display:none">💣</div>
+      <div class="bomb-msg">대기 중</div>
+      <div class="bomb-sub">장치를 받으면 위쪽 카드를 탭해 넘겨라</div>
+      <div class="gauge lock" style="width:70%"><i style="width:100%"></i></div>
+      <div class="bomb-score">0</div>`;
+    this.me.ui.root = z;
+    this.ui.myBig = $('.bomb-big', z);
+    this.ui.myFig = $('.myfig', z);
+    paintMnq(this.ui.myFig, this.me.ref.colorIdx, this.me.ref.no);
+    this.ui.myMsg = $('.bomb-msg', z);
+    this.ui.mySub = $('.bomb-sub', z);
+    this.ui.myLock = $('.lock i', z);
+    this.ui.myLockBox = $('.lock', z);
+    this.ui.myScore = $('.bomb-score', z);
+    this.ui.cover = el('div', 'dead-cover', '폭발 · 탈락<small>SUBJECT DESTROYED</small>');
+    this.ui.cover.style.display = 'none';
+    z.appendChild(this.ui.cover);
+    stage.appendChild(z);
+    this.ui.console = z;
+
+    root.appendChild(stage);
+  }
+
+  buildSubj(p) {
+    const s = el('div', 'subj');
+    s.innerHTML = `
+      <div class="hold-badge" style="display:none">💣</div>
+      <svg class="mnq idle"></svg>
+      <div class="nm">${esc(p.ref.name)}</div>
+      <div class="no">SUBJ-${pad2(p.ref.no)}</div>
+      <div class="stt">안전</div>
+      <div class="sc">0</div>
+      <div class="tap-hint"></div>`;
+    p.ui.root = s;
+    p.ui.mnq = $('.mnq', s);
+    p.ui.badge = $('.hold-badge', s);
+    p.ui.score = $('.sc', s);
+    p.ui.no = $('.no', s);
+    p.ui.hint = $('.tap-hint', s);
+    p.ui.stt = $('.stt', s);
+    paintMnq(p.ui.mnq, p.ref.colorIdx, p.ref.no);
+    s.addEventListener('pointerdown', e => { e.preventDefault(); this.tryPass(p.id); });
+    return s;
+  }
+
+  /* ---------- 입력 ---------- */
+  tryPass(toId) {
+    if (this.ended || nowMs() < this.t0) return;
+    if (!this.holder || this.holder !== this.me.id || this.transfer) return;
+    if (nowMs() < this.lockUntil) { SFX.fail(); return; }
+    const to = this.byId[toId];
+    if (!to || to.out) return;
+    this.net.send('pass', { to: toId });
+  }
+
+  applyAction(a) {
+    if (this.ended || a.type !== 'pass') return;
+    const from = this.byId[a.playerId], to = this.byId[a.payload && a.payload.to];
+    const t = nowMs();
+    if (!from || !to || to.out || from.out || this.transfer) return;
+    if (this.holder !== from.id || t < this.lockUntil) return;
+
+    /* (2)(3) 전달은 즉시가 아니라 시간이 걸린다. 과열 상태면 더 느리다. */
+    const hot = this.fuseRatio(t) < HOT_RATIO;
+    const dur = hot ? HANDOFF_HOT : HANDOFF_MS;
+    this.transfer = { from: from.id, to: to.id, end: t + dur, total: dur };
+    this.log(`SUBJ-${pad2(from.ref.no)} <em>→</em> SUBJ-${pad2(to.ref.no)} 전달 시도${hot ? ' <span class="bad">· 과열</span>' : ''}`);
+    if (from.id === this.me.id) { SFX.servo(); vibrate(10); }
+  }
+
+  finishTransfer(t) {
+    const tr = this.transfer; this.transfer = null;
+    const from = this.byId[tr.from], to = this.byId[tr.to];
+    if (!to || to.out) { return; }
+    from.score += PT_PASS; from.passes++;
+    this.setHolder(to.id, t);
+    this.log(`SUBJ-${pad2(from.ref.no)} <em>→</em> SUBJ-${pad2(to.ref.no)} 전달 완료 <em>+${PT_PASS}</em>`);
+    if (from.id === this.me.id) SFX.intake(); else SFX.clack();
+  }
+
+  fuseRatio(t) {
+    if (!this.holder) return 0;
+    return clamp((this.fuseEnd - t) / this.fuseTotal, 0, 1);
+  }
+
+  /* ---------- 장치 상태 ---------- */
+  setHolder(id, t) {
+    this.holder = id;
+    /* (4) 잠금은 남은 퓨즈에 비례 — 임계에서 받으면 곧바로 되던질 수 있다 */
+    const left = Math.max(0, this.fuseEnd - t);
+    this.lockUntil = t + clamp(left * LOCK_RATE, LOCK_MIN, LOCK_MAX);
+    const p = this.byId[id];
+    if (p.isBot) {
+      /* 봇: 보유는 손해이므로 잠금이 풀리는 대로 던진다 (실력 높을수록 빠름) */
+      p.passAt = this.lockUntil + rnd(100, 700) * (1.5 - p.ref.skill);
+    }
+  }
+
+  arm(t) {
+    const alive = this.P.filter(p => !p.out);
+    if (alive.length <= 1) return;
+    this.fuseTotal = rnd(FUSE_MIN, FUSE_MAX);
+    this.fuseEnd = t + this.fuseTotal;
+    this.setHolder(pick(alive).id, t);
+    this.log(`기폭 장치 장전 · 보유 SUBJ-${pad2(this.byId[this.holder].ref.no)}`);
+    SFX.servo();
+  }
+
+  explode(t) {
+    const midTransfer = !!this.transfer;
+    const p = this.byId[this.holder];
+    this.transfer = null;
+    p.out = true;
+    this.holder = null;
+    this.rearmAt = t + REARM_MS;
+    this.log(`<span class="bad">■ 폭발</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 탈락${midTransfer ? ' · 전달 실패' : ''}`);
+    if (p.ui.mnq) p.ui.mnq.classList.add('dead');
+    if (p.ui.no) p.ui.no.textContent = 'OFFLINE';
+    const flash = el('div', 'boom-flash');
+    $('#play').appendChild(flash);
+    setTimeout(() => flash.remove(), 500);
+    SFX.fail(); SFX.alarm();
+    if (p.id === this.me.id) vibrate([40, 60, 90]);
+  }
+
+  /* ---------- 루프 ---------- */
+  loop() {
+    this.raf = requestAnimationFrame(() => this.loop());
+    const t = nowMs();
+    if (this.ended) return;
+    if (t < this.t0) { this.ctx.hud(1, Math.ceil(GAMES.bomb.duration / 1000)); this.render(t); return; }
+
+    const dt = Math.min(60, t - (this.lastT || t)); this.lastT = t;
+    const left = Math.max(0, this.endAt - t);
+    this.ctx.hud(left / GAMES.bomb.duration, Math.ceil(left / 1000));
+
+    /* (1) 생존 점수 — 장치를 들고 있는 동안에는 오르지 않는다 */
+    this.P.forEach(p => { if (!p.out && p.id !== this.holder) p.score += PT_SEC * dt / 1000; });
+
+    if (!this.holder) {
+      if (t >= this.rearmAt) this.arm(t);
+    } else if (t >= this.fuseEnd) {
+      this.explode(t);                     // 전달 중이었다면 보낸 쪽이 터진다
+    } else {
+      if (this.transfer && t >= this.transfer.end) this.finishTransfer(t);
+      const h = this.byId[this.holder];
+      const ratio = this.fuseRatio(t);
+      if (h && h.isBot && !this.transfer) {
+        if (ratio < .5) h.passAt = Math.min(h.passAt, this.lockUntil + 60);
+        if (t >= h.passAt && t >= this.lockUntil) {
+          const targets = this.P.filter(p => !p.out && p.id !== h.id);
+          if (targets.length) this.net.botSend(h.id, 'pass', { to: pick(targets).id });
+        }
+      }
+      $('#alarm').classList.toggle('on', ratio < HOT_RATIO);
+    }
+
+    this.render(t);
+    const alive = this.P.filter(p => !p.out);
+    if (left <= 0 || alive.length <= 1) this.end();
+  }
+
+  render(t) {
+    const h = this.holder ? this.byId[this.holder] : null;
+    const ratio = h ? this.fuseRatio(t) : 0;
+    const hot = !!h && ratio < HOT_RATIO;
+    const tr = this.transfer;
+
+    /* (5) 임계 구간에서는 게이지가 흔들려 정확한 초읽기를 막는다 */
+    const shown = hot
+      ? clamp(ratio + Math.sin(t / 55) * .05 + (Math.random() - .5) * .035, 0, 1)
+      : ratio;
+
+    this.ui.name.textContent = h ? `${esc(h.ref.name)} (SUBJ-${pad2(h.ref.no)})` : '재장전';
+    this.ui.fuse.style.width = (shown * 100) + '%';
+    this.ui.state.textContent = !h ? '재장전 중 · REARMING'
+      : tr ? `전달 중 · → SUBJ-${pad2(this.byId[tr.to].ref.no)}`
+      : hot ? '임계 · 과열 · 전달이 느려진다' : '카운트다운 · 전달하라';
+    this.ui.led.className = 'led ' + (!h ? 'a blink' : hot ? 'r blink' : 'r');
+    this.ui.head.classList.toggle('hot', hot);
+
+    const iHold = h && h.id === this.me.id;
+    const canPass = iHold && !tr && t >= this.lockUntil;
+
+    this.P.filter(p => p.id !== this.me.id).forEach(p => {
+      const u = p.ui; if (!u.root) return;
+      u.root.classList.toggle('out', p.out);
+      u.root.classList.toggle('holder', !!h && h.id === p.id);
+      u.root.classList.toggle('target', !!canPass && !p.out);
+      u.root.classList.toggle('incoming', !!tr && tr.to === p.id);
+      u.badge.style.display = (h && h.id === p.id) ? 'block' : 'none';
+      u.score.textContent = Math.floor(p.score);
+      u.hint.textContent = (canPass && !p.out) ? '탭하여 전달' : '';
+      u.stt.textContent = p.out ? 'OFFLINE'
+        : (tr && tr.to === p.id) ? '수신 중'
+        : (h && h.id === p.id) ? '장치 보유 (점수 정지)' : '안전';
+    });
+
+    /* 내 콘솔 */
+    this.ui.myScore.textContent = Math.floor(this.me.score);
+    this.ui.console.classList.toggle('holding', !!iHold);
+    this.ui.cover.style.display = this.me.out ? 'grid' : 'none';
+    this.ui.myBig.style.display = iHold ? 'block' : 'none';
+    this.ui.myFig.style.display = iHold ? 'none' : 'block';
+    this.ui.myFig.classList.toggle('dead', this.me.out);
+    if (iHold) {
+      const lockSpan = Math.max(1, this.lockUntil - (this.lockUntil - LOCK_MAX));
+      const lockLeft = clamp((this.lockUntil - t) / LOCK_MAX, 0, 1);
+      if (tr) {
+        const prog = clamp(1 - (tr.end - t) / tr.total, 0, 1);
+        this.ui.myMsg.textContent = '전달 중…';
+        this.ui.myMsg.className = 'bomb-msg warn';
+        this.ui.mySub.textContent = hot ? '과열 — 전달이 느리다. 터지면 내 책임' : '손을 떠나기 전까지는 내 것이다';
+        this.ui.myLockBox.style.visibility = 'visible';
+        this.ui.myLock.style.width = (prog * 100) + '%';
+      } else {
+        this.ui.myMsg.textContent = lockLeft > 0 ? '잠금 해제 중…' : '내가 들고 있다!';
+        this.ui.myMsg.className = 'bomb-msg warn';
+        this.ui.mySub.textContent = lockLeft > 0 ? '수령 직후에는 전달할 수 없다'
+          : hot ? '과열 — 지금 던지면 0.8초가 걸린다' : '들고 있으면 점수가 멈춘다 · 빨리 넘겨라';
+        this.ui.myLockBox.style.visibility = lockLeft > 0 ? 'visible' : 'hidden';
+        this.ui.myLock.style.width = (lockLeft * 100) + '%';
+      }
+    } else {
+      this.ui.myMsg.textContent = this.me.out ? '탈락' : '안전';
+      this.ui.myMsg.className = 'bomb-msg';
+      this.ui.mySub.textContent = this.me.out ? '' : '장치를 받으면 위쪽 카드를 탭해 넘겨라';
+      this.ui.myLockBox.style.visibility = 'hidden';
+    }
+  }
+
+  log(msg) { this.ctx.log(msg); }
+
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    cancelAnimationFrame(this.raf);
+    $('#alarm').classList.remove('on');
+
+    const alive = this.P.filter(p => !p.out);
+    if (alive.length === 1) alive[0].score += PT_LAST;
+
+    const scores = this.P.map(p => ({
+      playerId: p.id,
+      score: Math.floor(p.score),
+      detail: `전달 ${p.passes}회 · ${p.out ? '폭발' : (alive.length === 1 ? `최후 생존 +${PT_LAST}` : '생존')}`,
+    }));
+    setTimeout(() => this.ctx.onEnd(scores), 750);
+  }
+}
+
+/* ============================================================
+ * M-04 두더지 잡기 (WHACK) — 공용 정비 패널
+ *
+ *  - 4명이 같은 3x3 패널을 본다. 튀어나온 밸브를 <먼저 친 사람>이 가져간다
+ *  - 정상 밸브 +25 / 과압 밸브 +60 (짧게 등장)
+ *  - 고전압 셀은 함정: 치면 -20점 + 해머 1초 잠금
+ *  - 빈 칸을 치면 헛손질 — 해머 0.35초 잠금 (연타 난사 방지)
+ * ============================================================ */
+const M_COLS = 3, M_ROWS = 3, M_CELLS = M_COLS * M_ROWS;
+const PT_VALVE = 12, PT_GOLD = 30, PT_HAZ = -25;
+const HIT_LOCK = 220;        // 타격 성공 후 해머 회수 시간
+const STREAK_LOCK = 110;     // 연속 독식 시 회수 시간 가중 (해머 과열)
+const STREAK_MAX = 4;
+const MISS_LOCK = 400, HAZ_LOCK = 1000;
+const GLYPH = { valve: '✛', gold: '✦', haz: '⚡' };
+const LABEL = { valve: '밸브', gold: '과압 밸브', haz: '고전압' };
+
+class MoleGame {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.net = ctx.net;
+    this.raf = null;
+    this.ended = false;
+    this.seq = 0;
+  }
+
+  mount() {
+    const { players, you } = this.ctx;
+    this.P = players.map(p => ({
+      ref: p, id: p.id, isBot: p.isBot,
+      score: 0, hits: 0, golds: 0, hz: 0, miss: 0, lockUntil: 0, streak: 0, ui: {},
+    }));
+    this.byId = Object.fromEntries(this.P.map(p => [p.id, p]));
+    this.me = this.byId[you.id];
+
+    this.t0 = nowMs() + (this.ctx.delay || 0);
+    this.endAt = this.t0 + GAMES.mole.duration;
+    this.cells = new Array(M_CELLS).fill(null);
+    this.spawnAt = this.t0 + 700;
+
+    this.buildDOM();
+    this.onAction = a => this.applyAction(a);
+    this.net.on('action', this.onAction);
+    this.loop();
+  }
+
+  roleInfo() {
+    return {
+      label: '패널 배정 · PANEL ASSIGNMENT',
+      title: '공용 정비 패널 <b>선착순</b>',
+      sub: '먼저 친 사람이 가져간다<br>고전압 셀과 헛손질은 해머가 잠긴다',
+    };
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.net.off('action');
+    $('#alarm').classList.remove('on');
+  }
+
+  /* ---------- DOM ---------- */
+  buildDOM() {
+    const root = this.ctx.root;
+    root.innerHTML = '';
+    const stage = el('div', 'stage');
+
+    /* 헤더 : 4인 스코어 스트립 */
+    const head = el('div', 'panel screwed mole-head');
+    head.innerHTML = `<div class="label" style="margin-bottom:7px">정비 패널 UNIT-04 · 선착순 타격</div>
+      <div class="score-strip"></div>`;
+    const strip = $('.score-strip', head);
+    this.P.forEach(p => {
+      const c = el('div', 'sc-chip' + (p.id === this.me.id ? ' me' : ''));
+      c.innerHTML = `<svg class="mnq"></svg>
+        <div class="sc-info"><div class="sc-nm">${esc(p.ref.name)}</div><div class="sc-pt">0</div></div>`;
+      paintMnq($('.mnq', c), p.ref.colorIdx, p.ref.no);
+      p.ui.chip = c; p.ui.pt = $('.sc-pt', c);
+      strip.appendChild(c);
+    });
+    stage.appendChild(head);
+
+    /* 3x3 패널 */
+    const grid = el('div', 'mole-grid');
+    this.cellEls = [];
+    for (let i = 0; i < M_CELLS; i++) {
+      const c = el('div', 'mcell');
+      c.innerHTML = `<div class="tgt"></div><div class="cell-tag"></div>`;
+      c.addEventListener('pointerdown', e => { e.preventDefault(); this.tryWhack(i); });
+      this.cellEls.push({ root: c, tgt: $('.tgt', c), tag: $('.cell-tag', c) });
+      grid.appendChild(c);
+    }
+    stage.appendChild(grid);
+
+    /* 콘솔 */
+    const z = el('div', 'panel screwed mole-console');
+    z.innerHTML = `
+      <div class="hammer">🔨</div>
+      <div style="flex:1;min-width:0">
+        <div class="bomb-msg" style="text-align:left">해머 정상</div>
+        <div class="bomb-sub" style="text-align:left">밸브 칸을 탭 · 빈 칸은 헛손질</div>
+        <div class="gauge lock" style="margin-top:7px"><i style="width:100%"></i></div>
+      </div>
+      <div class="bomb-score myp">0</div>`;
+    this.ui = {
+      console: z, hammer: $('.hammer', z), msg: $('.bomb-msg', z),
+      sub: $('.bomb-sub', z), lock: $('.lock i', z), lockBox: $('.lock', z), score: $('.myp', z),
+    };
+    stage.appendChild(z);
+
+    root.appendChild(stage);
+  }
+
+  /* ---------- 입력 ---------- */
+  tryWhack(idx) {
+    if (this.ended || nowMs() < this.t0) return;
+    if (nowMs() < this.me.lockUntil) { SFX.fail(); return; }
+    this.net.send('whack', { cell: idx });
+  }
+
+  applyAction(a) {
+    if (this.ended || a.type !== 'whack') return;
+    const p = this.byId[a.playerId];
+    const idx = a.payload && a.payload.cell;
+    const t = nowMs();
+    if (!p || idx == null || t < p.lockUntil) return;
+
+    const c = this.cells[idx];
+    if (!c) {                                   /* 헛손질 */
+      p.miss++; p.lockUntil = t + MISS_LOCK;
+      this.flash(idx, p, '헛손질', true);
+      if (p.id === this.me.id) { SFX.fail(); vibrate(20); }
+      return;
+    }
+
+    this.cells[idx] = null;
+    if (c.type === 'haz') {
+      p.hz++; p.score = Math.max(0, p.score + PT_HAZ); p.lockUntil = t + HAZ_LOCK;
+      this.flash(idx, p, `${PT_HAZ}`, true);
+      this.log(`<span class="bad">■ 감전</span> SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} 해머 잠금 1.0초`);
+      if (p.id === this.me.id) { SFX.fail(); vibrate([25, 40, 25]); } else SFX.alarm();
+    } else {
+      const pts = c.type === 'gold' ? PT_GOLD : PT_VALVE;
+      p.hits++; if (c.type === 'gold') p.golds++;
+      /* 연속으로 독식하면 해머가 과열돼 회수가 느려진다 (따라잡기 장치) */
+      this.P.forEach(o => { if (o.id !== p.id) o.streak = 0; });
+      p.streak++;
+      p.score += pts;
+      p.lockUntil = t + HIT_LOCK + Math.min(STREAK_MAX, p.streak - 1) * STREAK_LOCK;
+      this.flash(idx, p, `+${pts}`);
+      this.log(`SUBJ-${pad2(p.ref.no)} ${esc(p.ref.name)} ${LABEL[c.type]} 타격 <em>+${pts}</em>`);
+      if (p.id === this.me.id) { SFX.beep(); vibrate(10); } else SFX.clack();
+    }
+    this.paintCell(idx);
+  }
+
+  /* ---------- 표적 ---------- */
+  progress(t) { return clamp((t - this.t0) / GAMES.mole.duration, 0, 1); }
+
+  spawn(t) {
+    const empty = [];
+    this.cells.forEach((c, i) => { if (!c) empty.push(i); });
+    if (!empty.length) return;
+    const idx = pick(empty);
+    const r = Math.random();
+    const type = r < 0.10 ? 'gold' : r < 0.32 ? 'haz' : 'valve';
+    const life = type === 'gold' ? rnd(750, 1000) : rnd(1700, 2100) - this.progress(t) * 500;
+
+    this.cells[idx] = { id: ++this.seq, type, end: t + life };
+    this.paintCell(idx);
+    if (type === 'gold') SFX.beep();
+  }
+
+  /* 봇: 살아 있는 표적을 계속 노린다 (실력 = 반응 속도 · 함정 회피율) */
+  botThink(b, t) {
+    if (t < b.lockUntil) return;
+    if (b.pending) {
+      if (t < b.pending.at) return;
+      const c = this.cells[b.pending.cell];
+      /* 그 사이 다른 표적으로 바뀌었어도 안전하면 그대로 친다.
+         이미 사라졌으면 가끔 헛스윙(사람다운 실수). 고전압으로 바뀌었으면 멈춘다. */
+      if (c ? c.type !== 'haz' : Math.random() < 0.12) {
+        this.net.botSend(b.id, 'whack', { cell: b.pending.cell });
+      }
+      b.pending = null; b.cool = t + rnd(140, 260);        // 손 옮기는 시간
+      return;
+    }
+    if (t < (b.cool || 0)) return;
+    const live = [];
+    this.cells.forEach((c, i) => { if (c) live.push({ c, i }); });
+    if (!live.length) return;
+    const safe = live.filter(x => x.c.type !== 'haz');
+    const gold = live.filter(x => x.c.type === 'gold');
+    const target = gold.length ? gold[0] : (safe.length ? pick(safe) : live[0]);
+    if (target.c.type === 'haz' && Math.random() < 0.5 + b.ref.skill * 0.45) return;
+    b.pending = {
+      cell: target.i, cellId: target.c.id,
+      at: t + 300 + (1 - b.ref.skill) * 500 + rnd(0, 160),   // 사람 반응속도(0.3~0.5초)에 맞춤
+    };
+  }
+
+  paintCell(i) {
+    const c = this.cells[i], u = this.cellEls[i];
+    if (!c) { u.tgt.className = 'tgt'; u.tgt.textContent = ''; return; }
+    u.tgt.className = 'tgt on ' + c.type;
+    u.tgt.textContent = GLYPH[c.type];
+  }
+
+  flash(i, p, text, bad) {
+    const u = this.cellEls[i];
+    const col = PAINTS[p.ref.colorIdx % PAINTS.length].c;
+    u.root.style.boxShadow = `inset 0 0 0 2px ${col}, 0 0 18px ${col}55`;
+    setTimeout(() => { u.root.style.boxShadow = ''; }, 260);
+    const f = el('div', 'float' + (bad ? ' bad' : ''), text);
+    if (!bad) f.style.color = col;
+    u.root.appendChild(f);
+    setTimeout(() => f.remove(), 900);
+    u.tag.textContent = `SUBJ-${pad2(p.ref.no)}`;
+    setTimeout(() => { u.tag.textContent = ''; }, 500);
+  }
+
+  /* ---------- 루프 ---------- */
+  loop() {
+    this.raf = requestAnimationFrame(() => this.loop());
+    const t = nowMs();
+    if (this.ended) return;
+    if (t < this.t0) { this.ctx.hud(1, Math.ceil(GAMES.mole.duration / 1000)); this.render(t); return; }
+
+    const left = Math.max(0, this.endAt - t);
+    this.ctx.hud(left / GAMES.mole.duration, Math.ceil(left / 1000));
+
+    /* 스폰 — 후반으로 갈수록 빨라진다 */
+    if (t >= this.spawnAt) {
+      this.spawn(t);
+      if (this.progress(t) > .5 && Math.random() < .35) this.spawn(t);   // 후반 동시 다발
+      this.spawnAt = t + rnd(780, 1080) - this.progress(t) * 250;
+    }
+
+    /* 수명 종료 */
+    this.cells.forEach((c, i) => {
+      if (c && t >= c.end) { this.cells[i] = null; this.paintCell(i); }
+    });
+    /* 봇 */
+    this.P.forEach(b => { if (b.isBot) this.botThink(b, t); });
+
+    this.render(t);
+    if (left <= 0) this.end();
+  }
+
+  render(t) {
+    this.P.forEach(p => {
+      p.ui.pt.textContent = p.score;
+      p.ui.chip.classList.toggle('locked', t < p.lockUntil);
+    });
+    const lockLeft = clamp((this.me.lockUntil - t) / HAZ_LOCK, 0, 1);
+    const locked = t < this.me.lockUntil;
+    this.ui.console.classList.toggle('locked', locked);
+    this.ui.hammer.style.filter = locked ? 'grayscale(1) brightness(.6)' : '';
+    this.ui.msg.textContent = locked ? '해머 잠김' : '해머 정상';
+    this.ui.msg.className = 'bomb-msg' + (locked ? ' warn' : '');
+    this.ui.sub.textContent = locked
+      ? '잠금이 풀릴 때까지 칠 수 없다'
+      : '밸브 칸을 탭 · 빈 칸은 헛손질';
+    this.ui.lockBox.style.visibility = locked ? 'visible' : 'hidden';
+    this.ui.lock.style.width = (lockLeft * 100) + '%';
+    this.ui.score.textContent = this.me.score;
+  }
+
+  log(msg) { this.ctx.log(msg); }
+
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    cancelAnimationFrame(this.raf);
+    const scores = this.P.map(p => ({
+      playerId: p.id,
+      score: p.score,
+      detail: `타격 ${p.hits} · 과압 ${p.golds} · 감전 ${p.hz} · 헛손질 ${p.miss}`,
+    }));
+    setTimeout(() => this.ctx.onEnd(scores), 700);
+  }
+}
+
+/* ============================================================
+ * 6) 앱 흐름 : 부팅 → 타이틀 → 로비 → (브리핑 → 시험 → 리포트) x3 → 최종 평가
+ * ============================================================ */
+const BOOT_LINES = [
+  '[ OK ] 전원 계통 안정화 ................ 220V',
+  '[ OK ] 시험대 UNIT-04 연결 ............. LINK',
+  '[ OK ] 피험자 베이 점검 ................ 4 / 4',
+  '[ !! ] 안전 프로토콜 검증 .............. SKIP',
+  '[ OK ] 모듈 M-01/03/04 적재 ........... READY',
+  '',
+  'KONG//PARTY  v0.4   콩 시험동 제어 단말',
+];
+
+const App = {
+  profile: { name: '나', colorIdx: 0 },
+  net: null, players: [], you: null,
+  picks: [], roundIdx: 0, totals: {}, history: [], game: null, lastScores: null,
+
+  init() {
+    this.boot();
+
+    /* 도색 선택 */
+    const pr = $('#paintRow');
+    PAINTS.forEach(p => {
+      const b = el('button', 'paint' + (p.id === 0 ? ' on' : ''));
+      b.style.background = p.c;
+      b.onclick = () => {
+        this.profile.colorIdx = p.id;
+        $$('.paint').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        paintMnq($('#homeMnq'), p.id, 1);
+        SFX.clack();
+      };
+      pr.appendChild(b);
+    });
+    paintMnq($('#homeMnq'), 0, 1);
+
+    $('#nickInput').oninput = e => this.profile.name = e.target.value.trim() || '나';
+    $('#btnHost').onclick = () => this.startSession(false);
+    $('#btnQuick').onclick = () => this.startSession(true);
+    $('#btnHowto').onclick = () => this.howto();
+    $('#lobbyBack').onclick = () => { SFX.clack(); show('home'); };
+    $('#btnCopy').onclick = () => this.copyCode();
+    $('#btnRandom').onclick = () => this.randomPicks();
+    $('#btnStart').onclick = () => this.startRound();
+    $('#btnGo').onclick = () => this.enterPlay();
+    $('#btnNext').onclick = () => this.afterResult();
+    $('#btnSound').onclick = e => {
+      SFX.on = !SFX.on;
+      e.currentTarget.textContent = SFX.on ? '♪' : '✕';
+      if (SFX.on) SFX.beep();
+    };
+  },
+
+  /* ---------- 부팅 ----------
+   * 부팅 로그는 연출일 뿐이므로, 어떤 이유로든 중간에 실패해도
+   * 화면을 눌러 바로 홈으로 넘어갈 수 있게 먼저 핸들러를 건다.
+   */
+  boot() {
+    const log = $('#bootLog');
+    $('#boot').onclick = () => { SFX.init(); SFX.clack(); show('home'); };
+    let i = 0;
+    const step = () => {
+      if (i >= BOOT_LINES.length) return;
+      const line = BOOT_LINES[i++];
+      const d = el('div', line.includes('!!') ? 'w' : '', line || '&nbsp;');
+      log.appendChild(d);
+      if (line) SFX.beep();
+      setTimeout(step, line ? 230 : 110);
+    };
+    step();
+  },
+
+  /* ---------- 공용 UI ---------- */
+  modal(html) {
+    const w = el('div', 'overlay');
+    w.style.zIndex = 190;
+    const c = el('div', 'panel screwed', html);
+    c.style.cssText = 'padding:18px;max-width:330px;margin:0 18px';
+    const b = el('button', 'btn dark sm', '닫기');
+    b.style.marginTop = '14px'; b.style.width = '100%';
+    b.onclick = () => { SFX.clack(); w.remove(); };
+    c.appendChild(b);
+    w.appendChild(c);
+    $('#app').appendChild(w);
+  },
+
+  toast(msg) {
+    const t = el('div', '', msg);
+    t.style.cssText = 'position:absolute;left:50%;bottom:76px;transform:translateX(-50%);' +
+      'background:#0D1011;border:1px solid var(--line-2);color:var(--ink);padding:8px 14px;' +
+      'border-radius:3px;font-size:11.5px;letter-spacing:.08em;z-index:180;animation:fadeIn .18s';
+    $('#app').appendChild(t);
+    setTimeout(() => t.remove(), 1600);
+  },
+
+  howto() {
+    this.modal(`
+      <div class="label">시험 개요 · OVERVIEW</div>
+      <div class="hr"></div>
+      <div style="font-size:12.5px;line-height:1.75;color:var(--ink-2)">
+        피험자 <b>4명</b>이 미니게임 모듈 <b>3개</b>를 순서대로 통과하고,
+        각 시험에서 획득한 점수를 <b>합산</b>해 최종 순위를 산출한다.<br><br>
+        현재 가동 중인 모듈은 <b>M-01 몰래 콩 먹기</b>, <b>M-03 폭탄 돌리기</b>,
+        <b>M-04 두더지 잡기</b>이며,
+        나머지 모듈은 순차적으로 설치될 예정이다.
+      </div>`);
+  },
+
+  copyCode() {
+    const code = this.net ? this.net.roomCode : '';
+    try { navigator.clipboard.writeText(code); } catch (e) {}
+    SFX.beep();
+    this.toast('방 코드 복사됨 · ' + code);
+  },
+
+  /* ---------- 세션 ---------- */
+  async startSession(quick) {
+    SFX.init(); SFX.clack();
+    this.net = createNet();
+    const { you, players, roomCode } = await this.net.connect({
+      nickname: this.profile.name, colorIdx: this.profile.colorIdx,
+    });
+    this.you = you; this.players = players;
+    this.totals = {}; this.history = [];
+    this.picks = []; this.roundIdx = 0;
+
+    $('#roomCode').textContent = roomCode;
+    this.net.on('join', p => {
+      SFX.clack();
+      this.renderBays(); this.refreshStart();
+      this.toast(`SUBJ-${pad2(p.no)} ${p.name} 입장`);
+    });
+    this.net.on('ready', () => { SFX.beep(); this.renderBays(); this.refreshStart(); });
+
+    this.renderBays();
+    this.renderModules();
+    if (quick) this.randomPicks();
+    show('lobby');
+    this.net.startLobby();
+  },
+
+  renderBays() {
+    const host = $('#bays'); host.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const p = this.players[i];
+      const b = el('div', 'panel bay' + (!p ? ' empty' : '') + (p && p.id === this.you.id ? ' me' : ''));
+      const ledCls = !p ? '' : p.ready ? 'g' : 'a blink';
+      b.innerHTML = `
+        <i class="led ${ledCls} bay-led"></i>
+        <svg class="mnq"></svg>
+        <div class="bay-info">
+          <div class="bay-name">${p ? esc(p.name) : '대기 중'}</div>
+          <div class="bay-sub">${p ? `SUBJ-${pad2(p.no)} · ${p.ready ? 'READY' : 'STANDBY'}${p.id === this.you.id ? ' · YOU' : ''}` : `EMPTY BAY 0${i + 1}`}</div>
+        </div>`;
+      if (p) paintMnq($('.mnq', b), p.colorIdx, p.no);
+      else $('.mnq', b).style.opacity = .12;
+      host.appendChild(b);
+    }
+  },
+
+  renderModules() {
+    const host = $('#moduleList'); host.innerHTML = '';
+    this.moduleEls = {};
+    Object.values(GAMES).forEach(g => {
+      const m = el('button', 'panel module' + (g.ready ? '' : ' off'));
+      m.innerHTML = `
+        <div class="em">${g.emoji}</div>
+        <div class="module-info">
+          <div class="nm">${g.code} · ${g.name}</div>
+          <div class="dc">${g.en} — ${g.tagline}</div>
+          <div class="st"><i class="led ${g.ready ? 'g' : ''}"></i>${g.ready ? 'ONLINE' : 'OFFLINE · 설치 예정'}</div>
+        </div>`;
+      m.onclick = () => {
+        if (!g.ready) { SFX.fail(); this.toast('해당 모듈은 아직 설치되지 않았다'); return; }
+        if (this.picks.length >= 3) { this.toast('시퀀스는 3개까지 편성된다'); return; }
+        this.picks.push(g.id); SFX.clack(); this.renderSeq();
+      };
+      this.moduleEls[g.id] = m;
+      host.appendChild(m);
+    });
+    this.renderSeq();
+  },
+
+  renderSeq() {
+    const row = $('#seqSlots'); row.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const g = this.picks[i] ? GAMES[this.picks[i]] : null;
+      const s = el('button', 'seq-slot' + (g ? ' filled' : ''));
+      s.innerHTML = g
+        ? `<div class="em">${g.emoji}</div><div class="nm">${g.name}</div><div style="font-size:8.5px;color:var(--muted)">${g.code}</div>`
+        : `<div class="em" style="opacity:.35">＋</div><div>SLOT ${i + 1}</div>`;
+      s.onclick = () => { if (g) { this.picks.splice(i, 1); SFX.clack(); this.renderSeq(); } };
+      row.appendChild(s);
+    }
+    /* 모듈 카드에 편성 횟수 */
+    Object.entries(this.moduleEls || {}).forEach(([id, m]) => {
+      const n = this.picks.filter(x => x === id).length;
+      let tag = $('.cnt', m);
+      if (n > 0) {
+        if (!tag) { tag = el('div', 'cnt'); m.appendChild(tag); }
+        tag.textContent = '×' + n;
+      } else if (tag) tag.remove();
+    });
+    this.refreshStart();
+  },
+
+  refreshStart() {
+    const allIn = this.players.length === 4 && this.players.every(p => p.ready);
+    const btn = $('#btnStart');
+    btn.disabled = !(allIn && this.picks.length === 3);
+    btn.textContent = !allIn
+      ? `피험자 대기 중 … ${this.players.filter(p => p.ready).length}/4`
+      : this.picks.length < 3 ? `모듈 ${3 - this.picks.length}개 더 편성` : '시퀀스 개시';
+  },
+
+  randomPicks() {
+    const pool = READY_GAMES();
+    this.picks = [0, 1, 2].map(() => pick(pool).id);
+    SFX.clack(); setTimeout(() => SFX.beep(), 90);
+    this.renderSeq();
+  },
+
+  /* ---------- 라운드 ---------- */
+  startRound() {
+    const g = GAMES[this.picks[this.roundIdx]];
+    SFX.clack();
+    $('#introRound').textContent = `TRIAL ${this.roundIdx + 1} / 3`;
+    $('#introEm').textContent = g.emoji;
+    $('#introName').textContent = g.name;
+    $('#introTag').textContent = `${g.code} · ${g.en}`;
+    $('#introRules').innerHTML = g.rules.map(r => `<li>${r}</li>`).join('');
+    show('intro');
+  },
+
+  enterPlay() {
+    const g = GAMES[this.picks[this.roundIdx]];
+    show('play');
+    $('#hudRound').textContent = 'T' + (this.roundIdx + 1);
+    $('#logLine').innerHTML = '';
+    this.game = g.create({
+      root: $('#gameRoot'), net: this.net, players: this.players, you: this.you,
+      delay: 3600,
+      forceSeekerId: window.__forceSeeker,           // 디버그용
+      hud: (ratio, sec) => {
+        $('#hudGauge i').style.width = (ratio * 100) + '%';
+        $('#hudGauge').classList.toggle('warn', ratio < .3);
+        $('#hudTime').textContent = pad2(sec);
+      },
+      log: msg => { $('#logLine').innerHTML = `<div>${msg}</div>`; },
+      onEnd: scores => this.roundEnd(scores),
+    });
+    this.game.mount();
+    this.assignSequence(this.game.roleInfo ? this.game.roleInfo(this.you) : null);
+  },
+
+  assignSequence(info) {
+    const w = el('div', 'overlay');
+    info = info || { title: '시험 개시', sub: '' };
+    w.innerHTML = `<div class="center">
+        <div class="label">${info.label || '역할 배정 · ROLE ASSIGNMENT'}</div>
+        <div class="assign-role" style="margin-top:10px">${info.title}</div>
+        <div class="assign-sub">${info.sub || ''}</div>
+      </div>`;
+    $('#play').appendChild(w);
+    SFX.servo();
+    setTimeout(() => {
+      let n = 3;
+      const step = () => {
+        if (n === 0) { w.remove(); SFX.alarm(); return; }
+        w.innerHTML = `<div class="count-num">${n}</div>`;
+        SFX.clack(); n--; setTimeout(step, 620);
+      };
+      step();
+    }, 1600);
+  },
+
+  roundEnd(scores) {
+    this.game.destroy(); this.game = null;
+    this.lastScores = scores;
+    this.history.push(scores);
+    scores.forEach(s => { this.totals[s.playerId] = (this.totals[s.playerId] || 0) + s.score; });
+    this.showResult(this.roundIdx >= 2);
+  },
+
+  showResult(isFinal) {
+    const rows = this.players.map(p => ({
+      p,
+      round: (this.lastScores.find(s => s.playerId === p.id) || {}).score || 0,
+      detail: isFinal
+        ? this.history.map((h, i) => `T${i + 1} ${(h.find(s => s.playerId === p.id) || {}).score || 0}`).join(' · ')
+        : (this.lastScores.find(s => s.playerId === p.id) || {}).detail || '',
+      total: this.totals[p.id] || 0,
+    })).sort((a, b) => isFinal ? b.total - a.total : b.round - a.round);
+
+    $('#resTitle').textContent = isFinal ? '최종 평가' : '평가 리포트';
+    $('#resSub').textContent = isFinal ? 'FINAL EVALUATION' : `TRIAL ${this.roundIdx + 1} / 3`;
+
+    const list = $('#rankList'); list.innerHTML = '';
+    rows.forEach((r, i) => {
+      const it = el('div', 'rank-row' + (i === 0 ? ' first' : '') + (r.p.id === this.you.id ? ' me' : ''));
+      it.style.animationDelay = (i * 70) + 'ms';
+      it.innerHTML = `
+        <div class="pos">${pad2(i + 1)}</div>
+        <svg class="mnq"></svg>
+        <div style="flex:1;min-width:0">
+          <div class="nm">${esc(r.p.name)}${r.p.id === this.you.id ? ' <span class="dim">· YOU</span>' : ''}</div>
+          <div class="detail">${r.detail}</div>
+        </div>
+        <div>
+          <div class="pts">${isFinal ? r.total : '+' + r.round}</div>
+          <div class="sum">${isFinal ? 'TOTAL' : '누적 ' + r.total}</div>
+        </div>`;
+      paintMnq($('.mnq', it), r.p.colorIdx, r.p.no);
+      list.appendChild(it);
+    });
+
+    $('#btnNext').textContent = isFinal ? '시퀀스 재편성' : `다음 시험 (${this.roundIdx + 2}/3)`;
+    show('result');
+    if (isFinal) SFX.done(); else SFX.beep();
+  },
+
+  afterResult() {
+    SFX.clack();
+    if (this.roundIdx >= 2) {
+      this.picks = []; this.roundIdx = 0; this.history = [];
+      this.totals = {};
+      this.renderSeq(); this.renderBays();
+      show('lobby');
+    } else {
+      this.roundIdx++;
+      this.startRound();
+    }
+  },
+};
+
+/* 초기화 — 문서가 이미 파싱된 뒤에 스크립트가 실행되는 경우도 대비 */
+function bootApp() {
+  try { App.init(); }
+  catch (e) { showFatal(e && e.message ? e.message : String(e)); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
+else bootApp();
+
+/* 어떤 오류든 화면에 띄워서 원인을 볼 수 있게 한다 */
+function showFatal(msg) {
+  const log = document.getElementById('bootLog');
+  if (log) {
+    const d = document.createElement('div');
+    d.style.color = '#FF4A3D';
+    d.textContent = '[ ERR ] ' + msg;
+    log.appendChild(d);
+  }
+}
+window.addEventListener('error', e => showFatal(e.message));
+window.addEventListener('unhandledrejection', e => showFatal('promise: ' + (e.reason && e.reason.message || e.reason)));
+
+/* 디버깅/테스트용 전역 노출 */
+window.App = App; window.GAMES = GAMES; window.SFX = SFX;
+
+</script>
+</body>
+</html>
