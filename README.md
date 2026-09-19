@@ -590,3 +590,20 @@ LAG=200 node test-lag.mjs    # 지연 보정 A/B (브라우저 2대, 한쪽만 �
 - [ ] 마네킨 커스터마이즈(부품/도색 패턴) 및 이모트
 - [ ] 사운드 리소스 교체 (현재는 WebAudio 합성음)
 - [ ] 접근성: 색약 대비, 큰 글씨 옵션
+
+---
+
+## 10. 별책 — 톡톡 타워 (`toktok-tower/`)
+
+KONG//PARTY 와는 별개인 **3D ASMR 점프 클라이머** 프로토타입이다.
+멀티플레이도, `shared/` 규칙 코어도 쓰지 않는다. `toktok-tower/index.html` 파일 하나를
+브라우저로 열면 바로 돌아간다 (WebGL2 + WebAudio 직접 구현 · 외부 의존성 0).
+
+```
+toktok-tower/
+├── index.html   목업 본체 — 렌더러 · 물리 · 오디오 · UI 전부
+└── DESIGN.md    설계 문서 (발판 10종 · 사운드 · 섹터 · 물리 상수)
+```
+
+설계 의도와 수치는 `toktok-tower/DESIGN.md` 를 본다.
+루트의 Vite 빌드(`npm run build`)는 이 폴더를 건드리지 않는다.
