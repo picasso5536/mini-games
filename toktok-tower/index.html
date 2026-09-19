@@ -38,26 +38,39 @@
 }
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg)}
+html,body{height:100%;overflow:hidden;background:#07050E}
 body{
   font-family:var(--font); color:var(--ink);
   -webkit-user-select:none; user-select:none;
-  touch-action:none; overscroll-behavior:none;
+  /* none 으로 두면 일부 기기에서 탭이 click 으로 이어지지 않는다 */
+  touch-action:manipulation; overscroll-behavior:none;
 }
-canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 
-#ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+/* 모바일 전용 — 큰 화면에서는 폰 크기 틀 안에 가둔다 */
+#stage{
+  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:100%; height:100%; overflow:hidden; background:var(--bg);
+}
+@media (min-width:600px) and (min-height:720px){
+  #stage{
+    width:min(440px, 92vw); height:min(880px, 94vh);
+    border-radius:32px; box-shadow:0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.07);
+  }
+}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+#ui{position:absolute;inset:0;z-index:10;pointer-events:none}
 .scr{position:absolute;inset:0;display:none;flex-direction:column}
 .scr.on{display:flex}
 .scr.sheet{
-  pointer-events:auto;
+  pointer-events:auto; touch-action:pan-y;
   background:linear-gradient(180deg,rgba(18,12,34,.94),rgba(10,6,20,.98));
   backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
   padding:var(--pad-t) var(--pad) var(--pad-b);
   overflow-y:auto; overscroll-behavior:contain;
 }
 .scr.modal{
-  pointer-events:auto; align-items:center; justify-content:center;
+  pointer-events:auto; touch-action:pan-y; align-items:center; justify-content:center;
   background:rgba(10,6,20,.66);
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   padding:var(--pad);
@@ -65,7 +78,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 
 /* ---------- 공통 부품 ---------- */
 .btn{
-  pointer-events:auto; cursor:pointer; border:0; font-family:inherit;
+  pointer-events:auto; cursor:pointer; border:0; font-family:inherit; touch-action:manipulation;
   font-size:17px; font-weight:800; letter-spacing:-.01em;
   color:#2A1B3D; background:var(--gold);
   padding:16px 22px; border-radius:var(--r-m);
@@ -136,7 +149,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .combo-bars i{width:4px;border-radius:2px;background:rgba(255,255,255,.18);transition:height .12s ease,background .12s ease}
 .combo-n{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--gold);text-shadow:0 0 14px rgba(255,209,102,.6)}
 .icon-btn{
-  pointer-events:auto;cursor:pointer;flex:none;
+  pointer-events:auto;cursor:pointer;flex:none;touch-action:manipulation;
   width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
   background:rgba(20,14,38,.6);color:var(--ink);font-size:16px;
   display:flex;align-items:center;justify-content:center;
@@ -192,12 +205,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .jump.live .jump-btn{transform:scale(.93)}
 .jump-btn svg{position:absolute;inset:-3px;transform:rotate(-90deg)}
 .jump-btn circle{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round}
-.kb-hint{
-  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pad-b) + 4px);
-  text-align:center;font-size:11px;color:rgba(255,255,255,.62);letter-spacing:.06em;
-  padding:7px 14px;border-radius:999px;
-  background:rgba(12,8,24,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+#rotate{
+  position:fixed;inset:0;z-index:98;display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  background:var(--bg);color:var(--ink);text-align:center;font-size:15px;font-weight:700;
 }
+#rotate .ico{font-size:40px;animation:rot 2s ease-in-out infinite}
+@keyframes rot{0%,60%,100%{transform:rotate(0)}80%{transform:rotate(-90deg)}}
+@media (orientation:landscape) and (max-height:560px){ #rotate{display:flex} }
 
 /* ---------- 모달 ---------- */
 .dialog{width:100%;max-width:400px;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--r-l);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -216,7 +231,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .sheet-head h2{font-size:20px;font-weight:900;flex:1}
 .pads{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .pad{
-  pointer-events:auto;cursor:pointer;border:1px solid var(--line);
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);
   background:var(--panel);border-radius:var(--r-m);padding:14px;
   text-align:left;color:var(--ink);font-family:inherit;
   display:flex;gap:11px;align-items:center;
@@ -232,11 +247,11 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .opt:last-child{border-bottom:0}
 .opt .nm{flex:1;font-size:14px;font-weight:700}
 .opt .ds{font-size:11px;color:var(--ink-dim);margin-top:3px;font-weight:400}
-input[type=range]{pointer-events:auto;-webkit-appearance:none;appearance:none;width:132px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+input[type=range]{pointer-events:auto;touch-action:pan-x;-webkit-appearance:none;appearance:none;width:132px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--gold)}
 .tgl{
-  pointer-events:auto;cursor:pointer;flex:none;width:50px;height:29px;border-radius:15px;
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;flex:none;width:54px;height:31px;border-radius:16px;
   background:rgba(255,255,255,.16);border:0;position:relative;transition:background .16s
 }
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .16s}
@@ -244,7 +259,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .tgl[aria-pressed=true]::after{transform:translateX(21px)}
 .seg{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:11px;padding:3px}
 .seg button{
-  pointer-events:auto;cursor:pointer;border:0;background:transparent;color:var(--ink-dim);
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;border:0;background:transparent;color:var(--ink-dim);
   font-family:inherit;font-size:12px;font-weight:700;padding:7px 12px;border-radius:9px;transition:.14s
 }
 .seg button[aria-pressed=true]{background:var(--gold);color:#2A1B3D}
@@ -263,17 +278,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 }
 .flash{position:fixed;inset:0;z-index:9;pointer-events:none;background:#fff;opacity:0}
 
-@media (min-width:760px){
-  .stick,.jump{display:none}
-  .kb-hint{display:block}
-  .pads{grid-template-columns:repeat(3,1fr)}
-  .scr.sheet{padding-left:max(var(--pad),calc(50vw - 300px));padding-right:max(var(--pad),calc(50vw - 300px))}
-  #scr-title{padding-left:max(var(--pad),calc(50vw - 220px));padding-right:max(var(--pad),calc(50vw - 220px))}
-}
-@media (max-width:759px){ .kb-hint{display:none} }
+/* 손가락이 닿는 것만 남긴다 — 마우스에서도 같은 조작으로 돈다 */
 </style>
 </head>
 <body>
+<div id="stage">
 <canvas id="gl"></canvas>
 <div class="flash" id="flash"></div>
 
@@ -296,8 +305,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
       <button class="btn ghost sm" id="btnSettings">⚙ 설정</button>
     </div>
     <p class="hint" style="text-align:center;margin-top:14px">
-      왼쪽 화면을 끌어 이동 · 오른쪽을 눌러 점프<br>
-      길게 누르면 더 높이 · PC 는 <b>WASD</b> + <b>Space</b>
+      왼쪽을 끌어 <b>이동</b> · 오른쪽을 눌러 <b>점프</b><br>
+      길게 누르면 더 높이 · 오른쪽을 옆으로 쓸면 카메라
     </p>
   </section>
 
@@ -328,7 +337,6 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
         JUMP
       </div>
     </div>
-    <div class="kb-hint">WASD 이동 · SPACE 점프(길게=차지) · Q/E 또는 드래그로 카메라 · R 복귀 · ESC 일시정지</div>
   </section>
 
   <!-- ============ 일시정지 ============ -->
@@ -341,6 +349,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
         <div class="stat"><span class="label">최대 콤보</span><b id="pCombo">0</b></div>
       </div>
       <button class="btn" id="btnResume">계속하기</button>
+      <button class="btn ghost sm" id="btnCheck" style="margin-top:10px">체크포인트로 돌아가기</button>
       <div class="row" style="margin-top:10px">
         <button class="btn ghost sm" id="btnRestart">처음부터</button>
         <button class="btn ghost sm" id="btnQuit">기록 보기</button>
@@ -412,29 +421,49 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
   </section>
 
 </div>
+</div>
 
+<div id="rotate"><div class="ico">📱</div>세로로 돌려주세요</div>
 <div id="fatal">이 브라우저는 <b>WebGL2</b> 를 지원하지 않는다.<br>최신 크롬 · 사파리 · 엣지에서 열어야 한다.</div>
 <div id="errbar" role="alert"></div>
 
 <script>
+/* ────────────────────────────────────────────────────────────────
+   부팅 감시 — 메인 스크립트보다 먼저 돈다.
+   메인이 파싱 단계에서 죽어도 여기는 살아서 이유를 화면에 띄운다.
+   ──────────────────────────────────────────────────────────────── */
+(function(){
+  var count = 0;
+  window.__stage = '시작 전';
+  window.__booted = false;
+  window.__report = function(msg){
+    try{
+      if(count++ > 3) return;
+      var el = document.getElementById('errbar');
+      if(!el) return;
+      el.textContent = '오류 · [' + window.__stage + '] ' + msg;
+      el.style.display = 'block';
+    }catch(e){}
+  };
+  window.addEventListener('error', function(e){
+    window.__report((e.message || String(e.error || e)) + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function(e){ window.__report('promise · ' + String(e.reason)); });
+  /* 3초 안에 부팅이 끝나지 않으면 그것도 알린다 */
+  setTimeout(function(){
+    if(!window.__booted) window.__report('부팅이 [' + window.__stage + '] 에서 멈췄다');
+  }, 3000);
+})();
+</script>
+
+<script>
 'use strict';
+var boot = function(name){ window.__stage = name; };
 /* ==========================================================================
    톡톡 타워 — 목업
    0. 유틸 / 수학
    ========================================================================== */
-/* 조용히 죽는 화면을 만들지 않는다 — 무슨 오류든 화면에 띄운다 */
-let errCount = 0;
-function reportError(msg){
-  try{
-    if(errCount++ > 3) return;
-    const el = document.getElementById('errbar');
-    if(!el) return;
-    el.textContent = (errCount>1 ? '['+errCount+'] ' : '') + '오류 · ' + msg;
-    el.style.display = 'block';
-  }catch(e){}
-}
-addEventListener('error', e => reportError(e.message || String(e.error||e)));
-addEventListener('unhandledrejection', e => reportError('promise · ' + String(e.reason)));
+const reportError = window.__report;
 /* 소리가 안 나는 건 참을 수 있지만, 소리 때문에 게임이 멈추면 안 된다 */
 let sfxFails = 0;
 function quiet(fn){
@@ -524,12 +553,18 @@ const hex2rgb = h => [
 /* ==========================================================================
    1. WebGL2 렌더러 — 의존성 0
    ========================================================================== */
+boot('WebGL2 컨텍스트');
 const canvas = $('#gl');
-const gl = canvas.getContext('webgl2', {antialias:true, alpha:false, powerPreference:'high-performance'});
-if(!gl){ $('#fatal').style.display='flex'; throw new Error('no webgl2'); }
-/* 이 파일의 지오메트리는 전부 시계방향 감김이다 */
-gl.frontFace(gl.CW);
-gl.enable(gl.DEPTH_TEST);
+let GL_OK = false;
+let gl = null;
+try{ gl = canvas.getContext('webgl2', {antialias:true, alpha:false, powerPreference:'high-performance'}); }
+catch(e){ gl = null; }
+if(!gl) $('#fatal').style.display = 'flex';
+else{
+  /* 이 파일의 지오메트리는 전부 시계방향 감김이다 */
+  gl.frontFace(gl.CW);
+  gl.enable(gl.DEPTH_TEST);
+}
 
 function compile(type, src){
   const s = gl.createShader(type);
@@ -554,7 +589,11 @@ function uniforms(p, names){
 }
 
 /* ---- 본 셰이더: 램버트 + 반구 앰비언트 + 림 + 거리 포그 ---- */
-const PROG = program(
+boot('셰이더 컴파일');
+let PROG=null, U=null, SKY=null, SU=null, GEO=null;
+try{
+if(!gl) throw new Error('WebGL2 를 쓸 수 없다');
+PROG = program(
 `#version 300 es
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNormal;
@@ -586,10 +625,10 @@ void main(){
   float f   = smoothstep(uFog.x, uFog.y, length(uCam - vW));
   o = vec4(mix(col, uFogCol, f), uAlpha);
 }`);
-const U = uniforms(PROG, ['uVP','uModel','uRot','uInvScale','uColor','uCam','uFogCol','uSun','uSkyCol','uGndCol','uFog','uEmis','uAlpha']);
+U = uniforms(PROG, ['uVP','uModel','uRot','uInvScale','uColor','uCam','uFogCol','uSun','uSkyCol','uGndCol','uFog','uEmis','uAlpha']);
 
 /* ---- 하늘: 정점 속성 없는 풀스크린 삼각형 ---- */
-const SKY = program(
+SKY = program(
 `#version 300 es
 out vec2 vUv;
 void main(){
@@ -608,7 +647,7 @@ void main(){
   float v = 1.0 - 0.28*length(vUv-0.5);              /* 은은한 비네트 */
   o = vec4(c*v, 1.0);
 }`);
-const SU = uniforms(SKY, ['uTop','uBot']);
+SU = uniforms(SKY, ['uTop','uBot']);
 
 /* ---- 지오메트리 빌더 ---- */
 function mesh(pos, nrm, idx){
@@ -703,7 +742,8 @@ function ringGeo(inner, seg){
   return mesh(pos,nrm,idx);
 }
 
-const GEO = {
+boot('지오메트리 생성');
+GEO = {
   box:    boxGeo(),
   cyl:    cylGeo(20),
   cylHi:  cylGeo(36),
@@ -712,6 +752,12 @@ const GEO = {
   ring:   ringGeo(.72, 40),
   disc:   cylGeo(28),
 };
+GL_OK = true;
+}catch(e){
+  /* 그림이 안 나와도 메뉴는 눌려야 한다 */
+  GL_OK = false;
+  reportError('그래픽 초기화 실패 · ' + (e.message || e));
+}
 
 /* ---- 드로우 ---- */
 const _m  = new Float32Array(16);
@@ -1185,7 +1231,7 @@ const P = {
   face:0, sq:1, sqv:0, slime:1, dead:0,
 };
 const CAM = { yaw:0, x:0, y:0, z:0, tx:0, ty:0, tz:0, dist:8.6, hgt:3.6, shake:0, lookUp:0 };
-const IN = { sx:0, sy:0, kx:0, ky:0, charge:0, charging:false, camDrag:0 };
+const IN = { sx:0, sy:0, charge:0, charging:false };
 
 /* ---- 저장 ---- */
 const SAVE = {
@@ -1381,7 +1427,7 @@ function step(dt){
   S.t += dt;
 
   /* --- 입력을 월드 방향으로 --- */
-  let ix = IN.sx + IN.kx, iz = IN.sy + IN.ky;
+  let ix = IN.sx, iz = IN.sy;
   const il = Math.hypot(ix, iz);
   if(il > 1){ ix/=il; iz/=il; }
   const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw);
@@ -1529,7 +1575,8 @@ function distMul(){ return clamp(.62/ASPECT, 1, 1.7); }
 
 function resize(){
   const dpr = Math.min(window.devicePixelRatio||1, QUALITY==='low'?1:QUALITY==='mid'?1.5:2);
-  const w = Math.round(innerWidth*dpr), h = Math.round(innerHeight*dpr);
+  const cw = canvas.clientWidth || innerWidth, ch = canvas.clientHeight || innerHeight;
+  const w = Math.round(cw*dpr), h = Math.round(ch*dpr);
   if(canvas.width!==w || canvas.height!==h){ canvas.width=w; canvas.height=h; }
   gl.viewport(0,0,w,h);
   ASPECT = w/h;
@@ -1675,6 +1722,7 @@ function drawDust(){
 }
 
 function render(dt){
+  if(!GL_OK) return;
   const asp = resize();
   skyAt(P.y);
 
@@ -1855,38 +1903,10 @@ function updateHUD(){
 /* ==========================================================================
    14. 입력
    ========================================================================== */
-const keys = Object.create(null);
 function releaseJump(){
   P.bufPow = IN.charge >= CHARGE_MIN ? 1 : 0;
   P.buffer = BUFFER;
   IN.charging = false; IN.charge = 0;
-}
-addEventListener('keydown', e=>{
-  A.resume();
-  const k = e.key.toLowerCase();
-  if(k === ' ' || e.code === 'Space'){
-    e.preventDefault();
-    if(!keys.space){ keys.space = true; IN.charging = true; IN.charge = 0; }
-    return;
-  }
-  if(k === 'escape'){ S.mode==='play' ? pauseRun() : (S.mode==='pause' && resumeRun()); return; }
-  if(k === 'r' && S.mode === 'play'){ respawn(); return; }
-  keys[k] = true;
-});
-addEventListener('keyup', e=>{
-  const k = e.key.toLowerCase();
-  if(k === ' ' || e.code === 'Space'){ keys.space = false; if(S.mode==='play') releaseJump(); else { IN.charging=false; IN.charge=0; } return; }
-  keys[k] = false;
-});
-function readKeys(dt){
-  let x=0,y=0;
-  if(keys['a']||keys['arrowleft'])  x-=1;
-  if(keys['d']||keys['arrowright']) x+=1;
-  if(keys['w']||keys['arrowup'])    y-=1;
-  if(keys['s']||keys['arrowdown'])  y+=1;
-  IN.kx = x; IN.ky = y;
-  if(keys['q']) CAM.yaw += dt*1.9*S.camSens;
-  if(keys['e']) CAM.yaw -= dt*1.9*S.camSens;
 }
 
 /* ---- 가상 스틱 ---- */
@@ -1949,37 +1969,51 @@ function readKeys(dt){
   zone.addEventListener('pointercancel', end);
 })();
 
-/* ---- 데스크톱: 캔버스 드래그로 카메라 ---- */
-(function(){
-  let dragging = false, lx = 0;
-  canvas.addEventListener('pointerdown', e=>{ A.resume(); dragging = true; lx = e.clientX; });
-  addEventListener('pointermove', e=>{ if(dragging){ CAM.yaw -= (e.clientX - lx)*.0065*S.camSens; lx = e.clientX; } });
-  addEventListener('pointerup', ()=> dragging = false);
-})();
 
 /* ==========================================================================
    15. 버튼 · 사운드 랩 · 설정
    ========================================================================== */
-function bind(sel, fn){
-  const el = $(sel);
+/* 기기에 따라 탭이 click 으로 이어지지 않는다 (:active 만 뜨고 끝난다).
+   그래서 포인터 · 터치 · click 셋 다 받고, 400ms 안의 중복만 걸러낸다. */
+function tap(el, fn){
   if(!el) return;
-  el.addEventListener('click', ()=>{
+  let id = null, sx = 0, sy = 0, moved = false, last = 0;
+  const fire = e => {
+    const now = Date.now();
+    if(now - last < 400) return;
+    last = now;
     quiet(()=>{ A.resume(); if(A.ready) SFX.ui(); });   /* 소리는 실패해도 되고 */
-    try{ fn(); }                                        /* 동작은 반드시 실행된다 */
-    catch(e){ reportError(e.message || String(e)); throw e; }
-  });
+    try{ fn(e); }                                       /* 동작은 반드시 실행된다 */
+    catch(err){ reportError(err.message || String(err)); }
+  };
+  const far = (x,y) => Math.hypot(x-sx, y-sy) > 16;
+  el.addEventListener('pointerdown', e=>{ id=e.pointerId; sx=e.clientX; sy=e.clientY; moved=false; });
+  el.addEventListener('pointermove', e=>{ if(e.pointerId===id && far(e.clientX,e.clientY)) moved=true; });
+  el.addEventListener('pointerup',   e=>{ if(e.pointerId===id && !moved) fire(e); id=null; });
+  el.addEventListener('pointercancel', ()=>{ id=null; });
+  el.addEventListener('touchstart', e=>{
+    if(id!==null) return;
+    const t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY; moved=false;
+  }, {passive:true});
+  el.addEventListener('touchmove', e=>{
+    const t=e.changedTouches[0]; if(far(t.clientX,t.clientY)) moved=true;
+  }, {passive:true});
+  el.addEventListener('touchend', e=>{ if(!moved) fire(e); }, {passive:true});
+  el.addEventListener('click', fire);
 }
+function bind(sel, fn){ tap($(sel), fn); }
 
 bind('#btnPlay',     ()=> startRun());
 bind('#btnLab',      ()=>{ prevSheet='scr-title'; show('scr-lab'); });
 bind('#btnSettings', ()=>{ prevSheet='scr-title'; show('scr-settings'); });
 bind('#btnPause',    ()=> pauseRun());
 bind('#btnResume',   ()=> resumeRun());
+bind('#btnCheck',    ()=>{ respawn(); resumeRun(); });
 bind('#btnRestart',  ()=> startRun());
 bind('#btnQuit',     ()=> endRun());
 bind('#btnAgain',    ()=> startRun());
 bind('#btnHome',     ()=> toTitle());
-$$('[data-back]').forEach(b => b.addEventListener('click', ()=>{ quiet(SFX.ui); show(prevSheet); }));
+$$('[data-back]').forEach(b => tap(b, ()=> show(prevSheet)));
 
 /* ---- 사운드 랩 ---- */
 const LAB_LIST = Object.keys(TYPES).map(k => ({key:k, sfx:TYPES[k].sfx, T:TYPES[k]}));
@@ -1993,8 +2027,7 @@ let labType = 'bubble';
     b.className = 'pad'; b.style.color = it.T.col;
     b.innerHTML = '<span class="chip" style="background:'+it.T.col+'"></span>'
                 + '<span><span class="nm">'+it.T.nm+'</span><span class="ds">'+it.T.ds+'</span></span>';
-    b.addEventListener('pointerdown', ()=>{
-      A.resume();
+    tap(b, ()=>{
       labType = it.sfx;
       playSfx(it.sfx, +$('#labCombo').value);
       b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping');
@@ -2031,10 +2064,10 @@ slider('#setRev', ()=>A.rev, v=>A.rev=v);
 function toggle(sel, get, set){
   const el = $(sel);
   el.setAttribute('aria-pressed', String(!!get()));
-  el.addEventListener('click', ()=>{
+  tap(el, ()=>{
     set(!get());
     el.setAttribute('aria-pressed', String(!!get()));
-    A.resume(); quiet(SFX.ui); SAVE.save();
+    SAVE.save();
   });
 }
 toggle('#setHap',   ()=>A.hap,     v=>A.hap=v);
@@ -2044,10 +2077,7 @@ toggle('#setFlip',  ()=>S.flip,    v=>{ S.flip=v; document.body.classList.toggle
 (function(){
   const seg = $('#setQual');
   const paint = ()=> Array.from(seg.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q===QUALITY)));
-  seg.addEventListener('click', e=>{
-    const b = e.target.closest('button'); if(!b) return;
-    QUALITY = b.dataset.q; paint(); SAVE.save(); A.resume(); quiet(SFX.ui);
-  });
+  Array.from(seg.children).forEach(b => tap(b, ()=>{ QUALITY = b.dataset.q; paint(); SAVE.save(); }));
   paint();
 })();
 (function(){
@@ -2071,7 +2101,6 @@ function frameBody(now){
   const dt = Math.min((now - lastT)/1000, .05);
   lastT = now;
 
-  readKeys(dt);
   if(IN.charging) IN.charge = Math.min(IN.charge + dt, CHARGE_MAX);
 
   if(S.mode === 'play'){
@@ -2097,13 +2126,16 @@ function frameBody(now){
 /* ==========================================================================
    17. 부팅
    ========================================================================== */
+boot('설정 읽기');
 SAVE.load();
 document.body.classList.toggle('flip', S.flip);
 levelReset((Math.random()*1e9)|0);
 P.x = L.startX; P.y = 0; P.z = L.startZ; P.face = .6;
 CAM.tx = P.x; CAM.ty = 7.6; CAM.tz = P.z;
+boot('타이틀');
 toTitle();
 requestAnimationFrame(frame);
+window.__booted = true;
 
 /* 첫 사용자 제스처에서 오디오 해제 */
 /* 목업 점검용 핸들 — 콘솔에서 상태를 들여다볼 수 있다 */
