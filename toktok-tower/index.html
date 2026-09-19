@@ -250,6 +250,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .seg button[aria-pressed=true]{background:var(--gold);color:#2A1B3D}
 
 /* ---------- 부팅 / 에러 ---------- */
+#errbar{
+  position:fixed;left:8px;right:8px;top:8px;z-index:100;display:none;
+  padding:10px 13px;border-radius:12px;
+  background:#5A1030;border:1px solid #A8305A;color:#FFE3EC;
+  font-size:12px;line-height:1.55;font-family:var(--mono);
+  word-break:break-word;pointer-events:auto;
+}
 #fatal{
   position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
   padding:30px;text-align:center;font-size:14px;line-height:1.8;color:var(--ink-dim);background:var(--bg)
@@ -407,6 +414,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 </div>
 
 <div id="fatal">이 브라우저는 <b>WebGL2</b> 를 지원하지 않는다.<br>최신 크롬 · 사파리 · 엣지에서 열어야 한다.</div>
+<div id="errbar" role="alert"></div>
 
 <script>
 'use strict';
@@ -414,6 +422,26 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
    톡톡 타워 — 목업
    0. 유틸 / 수학
    ========================================================================== */
+/* 조용히 죽는 화면을 만들지 않는다 — 무슨 오류든 화면에 띄운다 */
+let errCount = 0;
+function reportError(msg){
+  try{
+    if(errCount++ > 3) return;
+    const el = document.getElementById('errbar');
+    if(!el) return;
+    el.textContent = (errCount>1 ? '['+errCount+'] ' : '') + '오류 · ' + msg;
+    el.style.display = 'block';
+  }catch(e){}
+}
+addEventListener('error', e => reportError(e.message || String(e.error||e)));
+addEventListener('unhandledrejection', e => reportError('promise · ' + String(e.reason)));
+/* 소리가 안 나는 건 참을 수 있지만, 소리 때문에 게임이 멈추면 안 된다 */
+let sfxFails = 0;
+function quiet(fn){
+  try{ return fn(); }
+  catch(e){ if(++sfxFails === 3) reportError('효과음을 낼 수 없다 · ' + (e.message||e)); }
+}
+
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const clamp = (v,a,b) => v<a?a:(v>b?b:v);
@@ -725,8 +753,8 @@ const A = {
     const C = window.AudioContext || window.webkitAudioContext;
     if(!C){ this.dead = true; return; }
     let ctx;
-    try{ ctx = this.ctx = new C(); }
-    catch(e){ this.dead = true; return; }   /* 오디오가 막힌 환경에서도 게임은 돌아간다 */
+    try{                                    /* 오디오가 막힌 환경에서도 게임은 돌아간다 */
+    ctx = this.ctx = new C();
 
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -12; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .18;
@@ -759,8 +787,17 @@ const A = {
 
     this.ready = true;
     this.applyVol();
+    }catch(e){
+      /* WebAudio 노드 하나가 막혔을 뿐이다. 음소거로 계속 간다 */
+      this.ready = false; this.dead = true; this.ctx = null;
+    }
   },
-  resume(){ this.init(); if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  resume(){
+    try{
+      this.init();
+      if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }catch(e){ this.dead = true; }
+  },
   applyVol(){
     if(!this.ready) return;
     this.dry.gain.value = this.sfx;
@@ -930,12 +967,15 @@ const SFX = {
 function playSfx(type, step){
   if(!A.ready) return;
   const fn = SFX[type];
-  if(fn) fn(noteHz(step||0));
+  if(fn) quiet(()=> fn(noteHz(step||0)));
 }
 
 /* ---- 앰비언트 패드 ---- */
 function ambientStart(){
   if(!A.ready || A.ambNodes) return;
+  quiet(ambientBuild);
+}
+function ambientBuild(){
   const ctx = A.ctx;
   const g = ctx.createGain(); g.gain.value = A.amb*.085;
   const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=620; f.Q.value=.7;
@@ -1334,7 +1374,7 @@ function doJump(pow){
   P.vy = v;
   P.grounded = false; P.ground = null; P.coyote = 0; P.buffer = 0;
   P.sq = 1.28;
-  if(A.ready) (pow>=1 ? SFX.chargeGo() : SFX.jump());
+  if(A.ready) quiet(()=> pow>=1 ? SFX.chargeGo() : SFX.jump());
 }
 
 function step(dt){
@@ -1415,7 +1455,7 @@ function step(dt){
   /* --- 낙사 --- */
   if(P.y < S.checkY - FALL_KILL && P.dead <= 0){
     P.dead = .45;
-    if(A.ready) SFX.fall();
+    if(A.ready) quiet(SFX.fall);
     S.combo = 0; S.comboStep = 0;
   }
   if(P.dead > 0){
@@ -1454,7 +1494,7 @@ function step(dt){
 function respawn(){
   P.x = S.checkX; P.y = S.checkY + 1.4; P.z = S.checkZ;
   P.vx = P.vy = P.vz = 0; P.grounded = false; P.ground = null; P.slime = 1;
-  if(A.ready) SFX.respawn();
+  if(A.ready) quiet(SFX.respawn);
   burst(P.x, P.y, P.z, 12, TYPES.check.rgb, {spd:2.4, up:3.0, size:.12, ttl:.8, emis:.5});
 }
 
@@ -1920,7 +1960,15 @@ function readKeys(dt){
 /* ==========================================================================
    15. 버튼 · 사운드 랩 · 설정
    ========================================================================== */
-function bind(sel, fn){ const el=$(sel); if(el) el.addEventListener('click', ()=>{ A.resume(); if(A.ready) SFX.ui(); fn(); }); }
+function bind(sel, fn){
+  const el = $(sel);
+  if(!el) return;
+  el.addEventListener('click', ()=>{
+    quiet(()=>{ A.resume(); if(A.ready) SFX.ui(); });   /* 소리는 실패해도 되고 */
+    try{ fn(); }                                        /* 동작은 반드시 실행된다 */
+    catch(e){ reportError(e.message || String(e)); throw e; }
+  });
+}
 
 bind('#btnPlay',     ()=> startRun());
 bind('#btnLab',      ()=>{ prevSheet='scr-title'; show('scr-lab'); });
@@ -1931,7 +1979,7 @@ bind('#btnRestart',  ()=> startRun());
 bind('#btnQuit',     ()=> endRun());
 bind('#btnAgain',    ()=> startRun());
 bind('#btnHome',     ()=> toTitle());
-$$('[data-back]').forEach(b => b.addEventListener('click', ()=>{ if(A.ready) SFX.ui(); show(prevSheet); }));
+$$('[data-back]').forEach(b => b.addEventListener('click', ()=>{ quiet(SFX.ui); show(prevSheet); }));
 
 /* ---- 사운드 랩 ---- */
 const LAB_LIST = Object.keys(TYPES).map(k => ({key:k, sfx:TYPES[k].sfx, T:TYPES[k]}));
@@ -1974,7 +2022,7 @@ function slider(sel, get, set){
   const el = $(sel);
   el.value = Math.round(get()*100);
   el.addEventListener('input', ()=>{ set(el.value/100); A.resume(); A.applyVol(); SAVE.save(); });
-  el.addEventListener('change', ()=>{ if(A.ready) playSfx('keycap', 8); });
+  el.addEventListener('change', ()=> playSfx('keycap', 8));
 }
 slider('#setSfx', ()=>A.sfx, v=>A.sfx=v);
 slider('#setAmb', ()=>A.amb, v=>A.amb=v);
@@ -1986,7 +2034,7 @@ function toggle(sel, get, set){
   el.addEventListener('click', ()=>{
     set(!get());
     el.setAttribute('aria-pressed', String(!!get()));
-    A.resume(); if(A.ready) SFX.ui(); SAVE.save();
+    A.resume(); quiet(SFX.ui); SAVE.save();
   });
 }
 toggle('#setHap',   ()=>A.hap,     v=>A.hap=v);
@@ -1998,7 +2046,7 @@ toggle('#setFlip',  ()=>S.flip,    v=>{ S.flip=v; document.body.classList.toggle
   const paint = ()=> Array.from(seg.children).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q===QUALITY)));
   seg.addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
-    QUALITY = b.dataset.q; paint(); SAVE.save(); A.resume(); if(A.ready) SFX.ui();
+    QUALITY = b.dataset.q; paint(); SAVE.save(); A.resume(); quiet(SFX.ui);
   });
   paint();
 })();
@@ -2015,6 +2063,11 @@ const FIXED = 1/120;
 let lastT = performance.now(), accT = 0;
 
 function frame(now){
+  try{ frameBody(now); }
+  catch(e){ reportError(e.message || String(e)); }
+  requestAnimationFrame(frame);
+}
+function frameBody(now){
   const dt = Math.min((now - lastT)/1000, .05);
   lastT = now;
 
@@ -2039,7 +2092,6 @@ function frame(now){
   updateCam(dt);
   render(dt);
   if(S.mode !== 'title') updateHUD();
-  requestAnimationFrame(frame);
 }
 
 /* ==========================================================================
@@ -2058,7 +2110,7 @@ requestAnimationFrame(frame);
 window.TOKTOK = { S, P, L, CAM, IN, A, SFX, TYPES, SECTORS, startRun, respawn, noteHz, levelReset, levelGrow };
 
 ['pointerdown','keydown','touchstart'].forEach(ev =>
-  addEventListener(ev, ()=>A.resume(), {once:false, passive:true}));
+  addEventListener(ev, ()=>quiet(()=>A.resume()), {once:false, passive:true}));
 addEventListener('visibilitychange', ()=>{ if(document.hidden && S.mode==='play') pauseRun(); });
 addEventListener('contextmenu', e=>e.preventDefault());
 </script>
