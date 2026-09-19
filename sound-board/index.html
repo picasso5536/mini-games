@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#E9ECE8" />
+<meta name="description" content="누르면 소리가 나는 ASMR 사운드 보드. 녹음 파일 없이 전부 실시간 합성." />
+<title>소리 도감</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* ==========================================================================
+   소리 도감 — 표본 시트
+   크로마는 물체의 재질색에서만 나온다. UI 는 전부 무채색이다.
+   ========================================================================== */
+:root{
+  --bg:#E9ECE8;
+  --card:#F8FAF7;
+  --card-press:#EEF2ED;
+  --line:#D3D9D2;
+  --line-soft:#E2E7E1;
+  --text:#141A16;
+  --dim:#6A736D;
+  --wave-base:#C6CFC6;
+  --shadow:0 1px 2px rgba(20,30,24,.07), 0 10px 26px rgba(20,30,24,.06);
+  --shadow-press:0 1px 2px rgba(20,30,24,.10);
+  --sans:"IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D110F;
+    --card:#161B18;
+    --card-press:#1D2420;
+    --line:#252D28;
+    --line-soft:#1D2420;
+    --text:#E5ECE7;
+    --dim:#848F88;
+    --wave-base:#2B352F;
+    --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.5);
+    --shadow-press:0 1px 0 rgba(255,255,255,.03);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D110F;
+  --card:#161B18;
+  --card-press:#1D2420;
+  --line:#252D28;
+  --line-soft:#1D2420;
+  --text:#E5ECE7;
+  --dim:#848F88;
+  --wave-base:#2B352F;
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.5);
+  --shadow-press:0 1px 0 rgba(255,255,255,.03);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:var(--sans); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.wrap{ max-width:1080px; margin:0 auto; padding:0 16px; padding-block:22px 40px; }
+
+/* ---------- 머리말 ---------- */
+header{ display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
+.eyebrow{
+  font-family:var(--mono); font-size:11px; font-weight:500;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--dim);
+}
+h1{
+  font-size:clamp(28px,7vw,40px); font-weight:700; line-height:1.15;
+  letter-spacing:-.02em; margin:0; text-wrap:balance;
+}
+.lede{ color:var(--dim); font-size:14px; max-width:60ch; margin:0; }
+
+.controls{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px;
+  padding:14px 16px; border:1px solid var(--line); border-radius:14px;
+  background:var(--card); box-shadow:var(--shadow);
+}
+.ctl{ display:flex; align-items:center; gap:10px; flex:1 1 180px; min-width:0; }
+.ctl label{
+  font-family:var(--mono); font-size:10.5px; font-weight:500;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--dim);
+  flex:none; width:44px;
+}
+.ctl output{ font-family:var(--mono); font-size:12px; color:var(--dim); width:34px; text-align:right; flex:none; font-variant-numeric:tabular-nums; }
+input[type=range]{
+  -webkit-appearance:none; appearance:none; flex:1; min-width:70px;
+  height:3px; border-radius:2px; background:var(--line); touch-action:pan-x;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:19px; height:19px; border-radius:50%;
+  background:var(--text); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{ width:19px; height:19px; border:0; border-radius:50%; background:var(--text); cursor:pointer; }
+.btn{
+  font-family:var(--sans); font-size:13px; font-weight:600;
+  padding:10px 16px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--line); background:transparent; color:var(--text);
+  touch-action:manipulation; flex:none;
+}
+.btn:active{ background:var(--card-press); }
+.btn[aria-pressed=true]{ background:var(--text); color:var(--card); border-color:var(--text); }
+:where(button,input,a):focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+
+/* ---------- 표본 격자 ---------- */
+.board{
+  display:grid; gap:12px; margin-top:22px;
+  grid-template-columns:repeat(auto-fill, minmax(152px, 1fr));
+}
+.pad{
+  position:relative; display:flex; flex-direction:column; gap:8px;
+  padding:13px 13px 11px; border:1px solid var(--line); border-radius:14px;
+  background:var(--card); box-shadow:var(--shadow);
+  font-family:inherit; color:inherit; text-align:left; cursor:pointer;
+  touch-action:none; overflow:hidden;
+  transition:transform .07s ease, box-shadow .07s ease, background .07s ease;
+}
+.pad.hit{ transform:translateY(2px) scale(.985); box-shadow:var(--shadow-press); background:var(--card-press); }
+.pad::after{                       /* 재질색 띠 — 이 카드의 유일한 크로마 */
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--mat);
+  opacity:.55; transition:opacity .12s ease;
+}
+.pad.hit::after{ opacity:1; }
+.pad-top{ display:flex; align-items:baseline; gap:8px; }
+.num{
+  font-family:var(--mono); font-size:10.5px; font-weight:500; color:var(--dim);
+  font-variant-numeric:tabular-nums; flex:none;
+}
+.nm{ font-size:14.5px; font-weight:600; letter-spacing:-.01em; flex:1; min-width:0; }
+.tag{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--mat); flex:none; font-weight:500;
+}
+.wavebox{ position:relative; height:52px; }
+.wavebox svg{ display:block; width:100%; height:100%; overflow:visible }
+.wavebox path{ fill:var(--wave-base); transition:fill .2s ease; }
+.pad.hit .wavebox path{ fill:var(--mat); transition:none; }
+.head{
+  position:absolute; top:-2px; bottom:-2px; left:0; width:1.5px;
+  background:var(--mat); opacity:0; will-change:transform;
+}
+.head.run{ opacity:.9; }
+.spec{
+  font-family:var(--mono); font-size:9.5px; line-height:1.5; color:var(--dim);
+  font-variant-numeric:tabular-nums; word-break:keep-all;
+}
+
+/* ---------- 꼬리말 ---------- */
+footer{
+  margin-top:34px; padding-top:20px; border-top:1px solid var(--line);
+  color:var(--dim); font-size:13px; display:flex; flex-direction:column; gap:12px;
+}
+footer b{ color:var(--text); font-weight:600; }
+.note{ max-width:66ch; margin:0; }
+.legend{ font-family:var(--mono); font-size:11px; letter-spacing:.02em; }
+
+@media (prefers-reduced-motion:reduce){
+  .pad, .pad::after, .wavebox path{ transition:none; }
+  .head{ display:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Synthesized ASMR · 12 specimens</p>
+      <h1>소리 도감</h1>
+    </div>
+    <p class="lede">
+      누르면 소리가 납니다. 녹음 파일은 한 개도 쓰지 않았고,
+      전부 <b>충격 → 공진</b> 방식으로 그 자리에서 합성합니다.
+      카드에 그려진 파형은 그 소리를 실제로 렌더링한 결과입니다.
+    </p>
+    <div class="controls">
+      <div class="ctl">
+        <label for="vol">음량</label>
+        <input type="range" id="vol" min="0" max="100" value="80" />
+        <output id="volOut">80</output>
+      </div>
+      <div class="ctl">
+        <label for="rev">공간</label>
+        <input type="range" id="rev" min="0" max="100" value="14" />
+        <output id="revOut">14</output>
+      </div>
+      <button class="btn" id="btnAll">전부 들어보기</button>
+    </div>
+  </header>
+
+  <div class="board" id="board"></div>
+
+  <footer>
+    <p class="note">
+      <b>어떻게 만들었나.</b> 실제 물체는 부딪힌 순간의 아주 짧은 충격이
+      물체 고유의 공진 주파수들을 때리고, 그 공진이 각자 다른 속도로 사그라들면서 소리가 됩니다.
+      그래서 2~5 ms 짜리 노이즈 임펄스로 여러 개의 고Q 대역통과 필터를 때리고,
+      각 필터의 Q 를 원하는 감쇠 시간에서 역산해(<span class="legend">Q = π·f·τ</span>) 물체마다 다르게 울리게 했습니다.
+      유리처럼 음정이 뚜렷한 것은 비조화 배음을 직접 쌓았고,
+      바삭거림·모래처럼 수많은 미세 파열로 이루어진 소리는 입자 합성으로 만들었습니다.
+    </p>
+    <p class="note">
+      <b>같은 소리가 두 번 나지 않습니다.</b> 누를 때마다 공진 주파수를 ±5 %,
+      세기를 ±18 % 흔들고 좌우 위치도 조금씩 바꿉니다. 똑같이 반복되는 소리는 금방 가짜로 들리기 때문입니다.
+      <span class="legend">뽁뽁이 · 왁뿌볼 · 모래 · 슬라임</span> 은 손가락을 끌면 연속으로 납니다.
+    </p>
+    <p class="note legend" id="statLine">표본 렌더링 중…</p>
+  </footer>
+</div>
+
+<script>
+/* 무슨 오류든 화면에 보이게 — 조용히 죽는 화면을 만들지 않는다 */
+(function(){
+  var n=0;
+  window.__say=function(m){
+    try{
+      if(n++>2) return;
+      var e=document.getElementById('statLine'); if(!e) return;
+      e.textContent='오류 · '+m; e.style.color='#E85A4F';
+    }catch(_){}
+  };
+  window.addEventListener('error',function(e){ window.__say(e.message||String(e.error||e)); });
+})();
+</script>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const R = (a,b) => a + Math.random()*(b-a);
+
+/* ==========================================================================
+   1. 합성 기본 블록
+   실제 물체는 "아주 짧은 충격이 고유 공진을 때리고 각자 다른 속도로 사그라드는"
+   방식으로 소리를 낸다. 아래 ring() 이 그 구조를 그대로 옮긴 것이다.
+   ========================================================================== */
+
+function noiseBuf(ctx){
+  if(ctx.__nb) return ctx.__nb;
+  const n = Math.floor(ctx.sampleRate*1.2);
+  const b = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = Math.random()*2-1;
+  ctx.__nb = b;
+  return b;
+}
+function noise(ctx, t, dur, rate){
+  const s = ctx.createBufferSource();
+  s.buffer = noiseBuf(ctx); s.loop = true;
+  s.playbackRate.value = rate || 1;
+  s.start(t, Math.random(), Math.max(.002, dur));   /* 시작 위치를 흔들어 매번 다른 파형 */
+  return s;
+}
+
+/* 때리는 힘 — 2~5 ms 짜리 임펄스 */
+function impulse(ctx, t, ms, tone){
+  const src = noise(ctx, t, ms/1000 + .01, 1);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(.0001, t);
+  env.gain.linearRampToValueAtTime(1, t + .0003);
+  env.gain.exponentialRampToValueAtTime(.0005, t + ms/1000);
+  src.connect(env);
+  if(tone){                                          /* 임펄스의 색: 딱딱함 ↔ 둔탁함 */
+    const f = ctx.createBiquadFilter();
+    f.type='lowpass'; f.frequency.value=tone; f.Q.value=.7;
+    env.connect(f); return f;
+  }
+  return env;
+}
+
+/* 충격 → 공진기 묶음.  modes = [주파수, 감쇠시간 τ(초), 세기]
+   Q 는 감쇠시간에서 역산한다:  τ = Q / (π·f)  →  Q = π·f·τ */
+function ring(ctx, out, t, modes, o){
+  o = o || {};
+  const exc = impulse(ctx, t, o.ms || 3, o.tone || 0);
+  const jit = o.jitter === undefined ? .05 : o.jitter;
+  for(const m of modes){
+    const f = m[0] * (1 + (Math.random()-.5)*jit*2);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = f;
+    bp.Q.value = Math.min(160, Math.max(.7, Math.PI*f*m[1]));
+    const gn = ctx.createGain();
+    /* 대역통과는 중심에서 0 dB 라 Q 가 높을수록 통과 에너지가 준다 → 보정 */
+    gn.gain.value = m[2] * (o.gain===undefined?1:o.gain) * Math.min(7, Math.sqrt(bp.Q.value)*.55);
+    exc.connect(bp); bp.connect(gn); gn.connect(out);
+  }
+}
+
+/* 음정이 뚜렷한 것(유리·금속)은 비조화 배음을 직접 쌓는다 */
+function partials(ctx, out, t, f0, parts, gain){
+  for(const p of parts){
+    const o = ctx.createOscillator(); o.type='sine';
+    o.frequency.value = f0*p[0]*(1 + (Math.random()-.5)*.006);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(p[2]*gain, t+.0015);
+    g.gain.exponentialRampToValueAtTime(.0001, t+p[1]);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t+p[1]+.05);
+  }
+}
+
+/* 대역 잡음 한 덩어리 (필터 스윕 · 임의 엔벨로프) */
+function band(ctx, out, t, o){
+  const dur = o.dur;
+  const src = noise(ctx, t, dur+.02, o.rate||1);
+  const bp = ctx.createBiquadFilter();
+  bp.type = o.type || 'bandpass'; bp.Q.value = o.q || 1;
+  bp.frequency.setValueAtTime(o.f0, t);
+  if(o.f1) bp.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1), t+dur);
+  const gn = ctx.createGain();
+  if(o.curve){
+    gn.gain.setValueCurveAtTime(Float32Array.from(o.curve, v => Math.max(.0001, v*o.gain)), t, dur);
+  }else{
+    gn.gain.setValueAtTime(.0001, t);
+    gn.gain.linearRampToValueAtTime(o.gain, t+(o.atk||.002));
+    gn.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  }
+  src.connect(bp); bp.connect(gn); gn.connect(out);
+}
+
+/* 입자 합성 — 바삭거림·모래처럼 수많은 미세 파열로 된 소리 */
+function grains(ctx, out, t, o){
+  for(let i=0;i<o.n;i++){
+    const off = Math.pow(Math.random(), o.skew||.6) * o.dur;   /* 앞쪽에 몰린다 */
+    const f   = o.f0 * Math.pow(o.f1/o.f0, Math.random());
+    const a   = o.gain * (.12 + Math.pow(Math.random(), 2.2)*.88);
+    ring(ctx, out, t+off, [[f, o.tau||.004, a]], {ms:o.ms||2.4, jitter:.1});
+  }
+}
+
+/* ==========================================================================
+   2. 표본 12종
+   ========================================================================== */
+const SOUNDS = {
+
+/* 갈축 키캡 — 바닥 충돌 뒤 70 ms 쯤 지나 스프링이 밀어 올린 복귀음이 따라온다 */
+keycapBrown(ctx,out,t){
+  const k=R(.96,1.05);
+  ring(ctx,out,t,[[92*k,.055,1],[168*k,.045,.80],[311*k,.028,.45],[690*k,.016,.22]],{ms:2.6,tone:5200,gain:.9});
+  band(ctx,out,t,{dur:.004,f0:3400,q:.8,gain:.22,type:'highpass'});
+  const u=t+R(.062,.085);
+  ring(ctx,out,u,[[176*k,.026,.70],[352*k,.020,.50],[940*k,.012,.30]],{ms:1.8,tone:7000,gain:.42});
+},
+
+/* 청축 키캡 — 금속 리프의 딸깍이 먼저 튀고 둔탁한 몸통이 4 ms 뒤에 붙는다 */
+keycapBlue(ctx,out,t){
+  const k=R(.97,1.04);
+  band(ctx,out,t,{dur:.0025,f0:5200,q:.7,gain:.30,type:'highpass'});
+  ring(ctx,out,t,[[2450*k,.018,1],[3820*k,.012,.70],[5600*k,.008,.40]],{ms:1.2,gain:.55});
+  ring(ctx,out,t+.004,[[104*k,.040,.60],[190*k,.030,.40],[430*k,.020,.25]],{ms:2.4,tone:4200,gain:.6});
+  const u=t+R(.070,.095);
+  band(ctx,out,u,{dur:.002,f0:6000,q:.7,gain:.18,type:'highpass'});
+  ring(ctx,out,u,[[2900*k,.012,1],[4400*k,.008,.60]],{ms:1,gain:.3});
+},
+
+/* 뽁뽁이 — 막이 찢기고(딱) 갇힌 공기가 수축하며 음이 위로 휜다 */
+bubble(ctx,out,t){
+  const k=R(.80,1.30);
+  band(ctx,out,t,{dur:.0018,f0:2600,q:.7,gain:.34,type:'highpass'});
+  band(ctx,out,t,{dur:.016,f0:760*k,f1:2500*k,q:5.5,gain:.95});
+  const o=ctx.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(880*k,t);
+  o.frequency.exponentialRampToValueAtTime(2700*k,t+.011);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.26,t+.001);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.022);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+.06);
+  grains(ctx,out,t+.012,{n:4,dur:.05,f0:4200,f1:9000,gain:.07,ms:1.6,tau:.002});   /* 비닐 잔주름 */
+},
+
+/* 왁뿌볼 — 34 개의 미세 파열이 앞쪽에 몰려 터지고 낮은 으스러짐이 깔린다 */
+crunch(ctx,out,t){
+  for(let i=0;i<4;i++){                                   /* 큰 파열 4 번 */
+    const u=t+Math.pow(Math.random(),.6)*.15, k=R(.7,1.5);
+    ring(ctx,out,u,[[330*k,.022,1],[760*k,.014,.65],[1650*k,.008,.35]],{ms:3,tone:7000,gain:.5});
+  }
+  grains(ctx,out,t,{n:22,dur:.22,f0:1100,f1:6800,gain:.55,skew:.45,ms:2.2,tau:.006});
+  ring(ctx,out,t,[[72,.090,1],[133,.060,.60]],{ms:4,tone:900,gain:.42});
+  band(ctx,out,t,{dur:.13,f0:2600,f1:900,q:.9,gain:.08});
+},
+
+/* 슬라임 — 젖은 변형이 불규칙하게 이어지다 끝에 쪽 하고 떨어진다 */
+slime(ctx,out,t){
+  band(ctx,out,t,{dur:.42,f0:340,f1:1500,q:1.4,gain:.34,curve:[0,.35,.85,.6,.9,.45,.7,.3,.12,0]});
+  band(ctx,out,t+.02,{dur:.36,f0:1700,f1:420,q:2.2,gain:.16});
+  ring(ctx,out,t+.05,[[210,.12,1],[96,.18,.70]],{ms:6,tone:700,gain:.30});
+  for(let i=0;i<3;i++) band(ctx,out,t+R(.05,.33),{dur:.012,f0:R(700,1500),f1:R(300,600),q:4,gain:.12});
+  const u=t+.38;
+  const o=ctx.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(R(500,700),u);
+  o.frequency.exponentialRampToValueAtTime(190,u+.05);
+  const g=ctx.createGain(); g.gain.setValueAtTime(.0001,u);
+  g.gain.linearRampToValueAtTime(.12,u+.004); g.gain.exponentialRampToValueAtTime(.0001,u+.07);
+  o.connect(g); g.connect(out); o.start(u); o.stop(u+.10);
+},
+
+/* 유리컵 — 비조화 배음 1 : 2.32 : 4.25 : 6.63 : 9.38, 높은 배음일수록 먼저 사라진다 */
+glass(ctx,out,t){
+  const f0=R(760,880);
+  band(ctx,out,t,{dur:.003,f0:6500,q:.7,gain:.16,type:'highpass'});
+  partials(ctx,out,t,f0,[[1,1.9,1],[2.32,1.15,.42],[4.25,.62,.22],[6.63,.34,.12],[9.38,.20,.06]],.30);
+},
+
+/* 얼음 — 맑게 부딪힌 뒤 0.6 초에 걸쳐 갈라지는 소리가 드문드문 남는다 */
+ice(ctx,out,t){
+  const k=R(.92,1.10);
+  ring(ctx,out,t,[[1750*k,.10,1],[2680*k,.070,.70],[4120*k,.045,.40],[6300*k,.030,.20]],{ms:1.6,gain:.5});
+  grains(ctx,out,t+.02,{n:12,dur:.62,f0:3200,f1:9500,gain:.13,skew:1.1,ms:1.4,tau:.0035});
+},
+
+/* 나무 블록 */
+wood(ctx,out,t){
+  const k=R(.93,1.08);
+  ring(ctx,out,t,[[420*k,.085,1],[1130*k,.050,.55],[2180*k,.028,.30],[3400*k,.016,.15]],{ms:2.2,tone:6000,gain:.62});
+  band(ctx,out,t,{dur:.003,f0:2800,q:.8,gain:.14,type:'highpass'});
+},
+
+/* 물방울 — 수축하는 기포 공동. 음이 올라가는 게 물소리의 정체다 */
+drop(ctx,out,t){
+  const f0=R(420,620);
+  const o=ctx.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(f0*2.15,t+.055);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.42,t+.003);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.10);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+.14);
+  band(ctx,out,t,{dur:.004,f0:1800,q:1.2,gain:.10});
+  if(Math.random()<.5){                                   /* 뒤따르는 작은 방울 */
+    const u=t+R(.07,.13), f1=f0*R(1.5,2.1);
+    const o2=ctx.createOscillator(); o2.type='sine';
+    o2.frequency.setValueAtTime(f1,u); o2.frequency.exponentialRampToValueAtTime(f1*2,u+.03);
+    const g2=ctx.createGain(); g2.gain.setValueAtTime(.0001,u);
+    g2.gain.linearRampToValueAtTime(.14,u+.002); g2.gain.exponentialRampToValueAtTime(.0001,u+.05);
+    o2.connect(g2); g2.connect(out); o2.start(u); o2.stop(u+.08);
+  }
+},
+
+/* 모래 — 입자를 아주 곱고 촘촘하게 (70 알) */
+sand(ctx,out,t){
+  grains(ctx,out,t,{n:70,dur:.30,f0:2600,f1:9500,gain:.16,skew:.85,ms:1.2,tau:.002});
+  band(ctx,out,t,{dur:.28,f0:900,f1:2400,q:.8,gain:.10,atk:.05});
+},
+
+/* 스위치 — 12 ms 간격으로 두 번 딸깍인다 */
+switchClick(ctx,out,t){
+  const k=R(.95,1.06);
+  ring(ctx,out,t,[[1380*k,.008,1],[3150*k,.005,.60]],{ms:1,gain:.55});
+  ring(ctx,out,t,[[185*k,.022,.50]],{ms:2,tone:3000,gain:.4});
+  const u=t+R(.010,.016);
+  ring(ctx,out,u,[[1650*k,.006,1],[3600*k,.004,.50]],{ms:.9,gain:.38});
+},
+
+/* 성냥 — 긁는 소리가 불규칙하게 튀다가 0.11 초에 불이 붙는다 */
+match(ctx,out,t){
+  band(ctx,out,t,{dur:.13,f0:1500,f1:4200,q:1.1,gain:.30,curve:[0,.5,.25,.8,.45,1,.6,.85,.35,.15,0]});
+  grains(ctx,out,t,{n:16,dur:.13,f0:2200,f1:8000,gain:.14,skew:.8,ms:1.4,tau:.002});
+  band(ctx,out,t+.11,{dur:.50,f0:1100,f1:420,q:.7,gain:.24,curve:[0,.15,.55,1,.85,.6,.42,.3,.2,.12,.06,0]});
+  grains(ctx,out,t+.13,{n:10,dur:.40,f0:1800,f1:6000,gain:.08,skew:1,ms:1.6,tau:.003});
+}
+};
+
+/* ==========================================================================
+   3. 표본 목록 — 카드에 적히는 숫자는 위 코드에서 그대로 가져온 값이다
+   ========================================================================== */
+const META = [
+  {id:'keycapBrown', no:'01', nm:'갈축 키캡',  tag:'THOCK',   mat:'#C08E52', dur:.15,  spec:'92·168·311·690 Hz · 복귀음 +70 ms'},
+  {id:'keycapBlue',  no:'02', nm:'청축 키캡',  tag:'CLICK',   mat:'#4E90CE', dur:.15,  spec:'리프 2.45 kHz · 몸통 104 Hz'},
+  {id:'bubble',      no:'03', nm:'뽁뽁이',     tag:'POP',     mat:'#5FB8CF', dur:.07,  spec:'760 → 2500 Hz 스윕 · 16 ms', rep:1},
+  {id:'crunch',      no:'04', nm:'왁뿌볼',     tag:'CRUNCH',  mat:'#DE6B3C', dur:.28,  spec:'큰 파열 4 + 입자 22 알',  rep:1},
+  {id:'slime',       no:'05', nm:'슬라임',     tag:'SQUISH',  mat:'#77BE33', dur:.48,  spec:'340 → 1500 Hz · 흡착음 +380 ms', rep:1},
+  {id:'glass',       no:'06', nm:'유리컵',     tag:'TING',    mat:'#3FC4AC', dur:1.2,  spec:'1 : 2.32 : 4.25 : 6.63 : 9.38'},
+  {id:'ice',         no:'07', nm:'얼음',       tag:'CLINK',   mat:'#7FB0E6', dur:.70,  spec:'1.75 kHz 충돌 · 크래클 620 ms'},
+  {id:'wood',        no:'08', nm:'나무 블록',  tag:'TAP',     mat:'#B9793C', dur:.16,  spec:'420·1130·2180·3400 Hz'},
+  {id:'drop',        no:'09', nm:'물방울',     tag:'BLOOP',   mat:'#4AA6E0', dur:.19,  spec:'f₀ → 2.15 f₀ · 55 ms 상승'},
+  {id:'sand',        no:'10', nm:'모래',       tag:'GRAIN',   mat:'#C9A46F', dur:.35,  spec:'입자 70 알 · 2.6–9.5 kHz', rep:1},
+  {id:'switchClick', no:'11', nm:'스위치',     tag:'TOGGLE',  mat:'#98A2A8', dur:.06,  spec:'1.38 kHz · 두 번째 +12 ms'},
+  {id:'match',       no:'12', nm:'성냥',       tag:'STRIKE',  mat:'#DE4B40', dur:.66,  spec:'긁힘 130 ms → 점화 +110 ms'},
+];
+
+/* ==========================================================================
+   4. 재생 — 세기 · 공진 주파수 · 좌우 위치를 매번 흔든다
+   ========================================================================== */
+let AC=null, dry=null, revSend=null, dead=false;
+let VOL=.80, REV=.14;
+const NORM={};
+META.forEach(m => NORM[m.id]=.6);            /* 정규화 끝나기 전의 안전값 */
+
+function ensure(){
+  if(AC || dead) return AC;
+  try{
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C){ dead=true; return null; }
+    AC = new C();
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value=-10; comp.knee.value=18; comp.ratio.value=5;
+    comp.attack.value=.002; comp.release.value=.15;
+    comp.connect(AC.destination);
+
+    dry = AC.createGain(); dry.gain.value=VOL; dry.connect(comp);
+
+    const len = Math.floor(AC.sampleRate*.9), pre = Math.floor(AC.sampleRate*.008);
+    const ir = AC.createBuffer(2, len, AC.sampleRate);
+    for(let c=0;c<2;c++){
+      const d = ir.getChannelData(c);
+      for(let i=pre;i<len;i++){ const x=(i-pre)/(len-pre); d[i]=(Math.random()*2-1)*Math.pow(1-x,3.2); }
+    }
+    const conv=AC.createConvolver(); conv.buffer=ir;
+    const wet=AC.createGain(); wet.gain.value=1; conv.connect(wet); wet.connect(comp);
+    revSend=AC.createGain(); revSend.gain.value=REV*VOL; revSend.connect(conv);
+  }catch(e){
+    dead=true; AC=null;
+    window.__say && window.__say('오디오를 열 수 없다 · '+(e.message||e));
+  }
+  return AC;
+}
+function applyVol(){ if(!AC) return; dry.gain.value=VOL; revSend.gain.value=REV*VOL; }
+
+function play(id){
+  const ctx=ensure(); if(!ctx) return;
+  if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
+  const fn=SOUNDS[id]; if(!fn) return;
+  const g=ctx.createGain();
+  g.gain.value = NORM[id] * R(.82,1.18);                  /* 세기 ±18 % */
+  let tail=g;
+  if(ctx.createStereoPanner){                             /* 좌우도 조금씩 */
+    const p=ctx.createStereoPanner(); p.pan.value=(Math.random()-.5)*.40;
+    g.connect(p); tail=p;
+  }
+  tail.connect(dry); tail.connect(revSend);
+  try{ fn(ctx, g, ctx.currentTime+.005); }
+  catch(e){ window.__say && window.__say('합성 실패 · '+(e.message||e)); }
+}
+
+/* ==========================================================================
+   5. 파형 — 재생과 똑같은 코드를 오프라인에 돌려 그린다
+   ========================================================================== */
+function offline(id, dur){
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if(!OC) return Promise.resolve(null);
+  const sr=44100;
+  const oc = new OC(1, Math.ceil(sr*(dur+.15)), sr);
+  const g = oc.createGain(); g.gain.value=1; g.connect(oc.destination);
+  SOUNDS[id](oc, g, .005);
+  const p = oc.startRendering();
+  if(p && p.then) return p;
+  return new Promise(res=>{ oc.oncomplete = e => res(e.renderedBuffer); });   /* 구형 사파리 */
+}
+function analyse(buf){
+  const d=buf.getChannelData(0);
+  let peak=0, sum=0;
+  for(let i=0;i<d.length;i++){ const a=d[i]<0?-d[i]:d[i]; if(a>peak) peak=a; sum+=d[i]*d[i]; }
+  return {peak, rms:Math.sqrt(sum/d.length), data:d};
+}
+function peaks(d, n){
+  const out=new Array(n), step=d.length/n;
+  let mx=0;
+  for(let i=0;i<n;i++){
+    let m=0;
+    const a=Math.floor(i*step), b=Math.min(d.length, Math.floor((i+1)*step));
+    for(let j=a;j<b;j++){ const v=d[j]<0?-d[j]:d[j]; if(v>m) m=v; }
+    out[i]=m; if(m>mx) mx=m;
+  }
+  if(!mx) mx=1;
+  return out.map(v => Math.pow(v/mx, .62));                /* 꼬리도 눈에 보이게 */
+}
+function wavePath(ps){
+  const W=300, mid=26;
+  let top='', bot='';
+  for(let i=0;i<ps.length;i++){
+    const x=(i/(ps.length-1))*W;
+    const y=Math.max(.5, ps[i]*24);
+    top += (i?'L':'M')+x.toFixed(1)+' '+(mid-y).toFixed(2)+' ';
+    bot  = 'L'+x.toFixed(1)+' '+(mid+y).toFixed(2)+' ' + bot;
+  }
+  return top+bot+'Z';
+}
+
+/* ==========================================================================
+   6. 화면
+   ========================================================================== */
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const board = $('#board');
+const cards = {};
+
+for(const m of META){
+  const el=document.createElement('button');
+  el.className='pad'; el.type='button';
+  el.style.setProperty('--mat', m.mat);
+  if(m.rep) el.dataset.rep='1';
+  el.setAttribute('aria-label', m.nm+' 소리 내기');
+  el.innerHTML =
+    '<span class="pad-top"><span class="num">'+m.no+'</span>'+
+    '<span class="nm">'+m.nm+'</span><span class="tag">'+m.tag+'</span></span>'+
+    '<span class="wavebox"><svg viewBox="0 0 300 52" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="M0 25.5 L300 25.5 L300 26.5 L0 26.5 Z"/></svg><i class="head"></i></span>'+
+    '<span class="spec">'+m.spec+'</span>';
+  board.appendChild(el);
+  cards[m.id] = {el, path:el.querySelector('path'), head:el.querySelector('.head'), meta:m, t1:0, t2:0};
+}
+
+function hit(id){
+  play(id);
+  const c=cards[id]; if(!c) return;
+  c.el.classList.remove('hit'); void c.el.offsetWidth; c.el.classList.add('hit');
+  clearTimeout(c.t1);
+  c.t1 = setTimeout(()=>c.el.classList.remove('hit'), Math.min(900, c.meta.dur*1000));
+  if(reduced) return;
+  const h=c.head;
+  h.style.transition='none'; h.style.left='0%'; h.classList.add('run');
+  void h.offsetWidth;
+  h.style.transition='left '+c.meta.dur+'s linear';
+  h.style.left='100%';
+  clearTimeout(c.t2);
+  c.t2 = setTimeout(()=>h.classList.remove('run'), c.meta.dur*1000);
+}
+
+/* 누름 받기 — click 이 오지 않는 기기가 있어 포인터 · 터치 · click 셋 다 받는다.
+   click 은 포인터/터치가 이미 처리한 제스처면 700 ms 동안 무시한다. */
+function onPress(el, fn){
+  let pid=null, lastAny=0, lx=0, ly=0;
+  const go = src => {
+    const n = performance.now();
+    if(src==='click' && n-lastAny < 700) return;
+    if(n-lastAny < 55) return;
+    lastAny=n; fn();
+  };
+  el.addEventListener('pointerdown', e=>{
+    pid=e.pointerId; lx=e.clientX; ly=e.clientY; go('p');
+    try{ el.setPointerCapture(pid); }catch(_){}
+  });
+  el.addEventListener('pointermove', e=>{
+    if(e.pointerId!==pid || !el.dataset.rep) return;
+    if(Math.hypot(e.clientX-lx, e.clientY-ly) < 24) return;
+    lx=e.clientX; ly=e.clientY; go('p');
+  });
+  const end=()=>{ pid=null; };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('touchstart', ()=>go('t'), {passive:true});
+  el.addEventListener('click', ()=>go('click'));
+}
+for(const m of META) onPress(cards[m.id].el, ()=>hit(m.id));
+
+/* 슬라이더 */
+function slider(sel, outSel, set){
+  const el=$(sel), out=$(outSel);
+  el.addEventListener('input', ()=>{ out.textContent=el.value; set(+el.value/100); ensure(); applyVol(); });
+}
+slider('#vol','#volOut', v=>VOL=v);
+slider('#rev','#revOut', v=>REV=v);
+
+/* 전부 들어보기 */
+const btnAll=$('#btnAll');
+let allTimer=null, allOn=false;
+function stopAll(){ allOn=false; clearTimeout(allTimer); btnAll.setAttribute('aria-pressed','false'); btnAll.textContent='전부 들어보기'; }
+function playAll(){
+  if(allOn){ stopAll(); return; }
+  allOn=true; btnAll.setAttribute('aria-pressed','true'); btnAll.textContent='멈추기';
+  let i=0;
+  (function step(){
+    if(!allOn || i>=META.length){ stopAll(); return; }
+    const m=META[i++];
+    hit(m.id);
+    allTimer=setTimeout(step, Math.min(1500, m.dur*1000+280));
+  })();
+}
+onPress(btnAll, playAll);
+
+/* ==========================================================================
+   7. 부팅 — 표본을 한 번씩 오프라인 렌더해 파형을 그리고 음량을 맞춘다
+   ========================================================================== */
+(function boot(){
+  const t0 = (performance && performance.now) ? performance.now() : Date.now();
+  let ok=0, total=0;
+  const next = i => {
+    if(i >= META.length){
+      const now = (performance && performance.now) ? performance.now() : Date.now();
+      $('#statLine').textContent = ok
+        ? ok+' 표본 · 오프라인 렌더 '+Math.round(now-t0)+' ms · 평균 길이 '
+          + Math.round(total/ok*1000)+' ms · 오디오 파일 0 개'
+        : '이 브라우저는 파형 미리보기를 지원하지 않는다. 소리는 정상으로 난다.';
+      return;
+    }
+    const m = META[i];
+    let p;
+    try{ p = offline(m.id, m.dur); }catch(e){ p = Promise.resolve(null); }
+    Promise.resolve(p).then(buf=>{
+      if(buf){
+        const a = analyse(buf);
+        /* 짧고 날카로운 소리는 봉우리로, 길게 이어지는 소리는 실효값으로 묶인다 */
+        if(a.peak > .0001){
+          NORM[m.id] = Math.min(.78/a.peak, a.rms>1e-6 ? .055/a.rms : 99);
+        }
+        cards[m.id].path.setAttribute('d', wavePath(peaks(a.data, 110)));
+        ok++; total += m.dur;
+      }
+    }).catch(()=>{}).then(()=> next(i+1));
+  };
+  next(0);
+})();
+
+/* 점검용 */
+window.SORI = {SOUNDS, META, NORM, offline, analyse, peaks, hit, play};
+</script>
+</body>
+</html>

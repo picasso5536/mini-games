@@ -593,17 +593,16 @@ LAG=200 node test-lag.mjs    # 지연 보정 A/B (브라우저 2대, 한쪽만 �
 
 ---
 
-## 10. 별책 — 톡톡 타워 (`toktok-tower/`)
+## 10. 별책 — 소리 도감 (`sound-board/`)
 
-KONG//PARTY 와는 별개인 **3D ASMR 점프 클라이머** 프로토타입이다.
-멀티플레이도, `shared/` 규칙 코어도 쓰지 않는다. `toktok-tower/index.html` 파일 하나를
-브라우저로 열면 바로 돌아간다 (WebGL2 + WebAudio 직접 구현 · 외부 의존성 0).
+KONG//PARTY 와는 별개인 **ASMR 사운드 보드**다. 누르면 소리가 난다.
+`sound-board/index.html` 파일 하나를 브라우저로 열면 바로 돌아간다 —
+녹음 파일 0 개, 외부 의존성 0 (글꼴만 Google Fonts).
 
-```
-toktok-tower/
-├── index.html   목업 본체 — 렌더러 · 물리 · 오디오 · UI 전부
-└── DESIGN.md    설계 문서 (발판 10종 · 사운드 · 섹터 · 물리 상수)
-```
+12 종 전부 WebAudio 로 그 자리에서 합성한다. 충격 임펄스로 고Q 공진기를 때리고
+Q 를 감쇠 시간에서 역산하는 방식이다. 자세한 것은 `sound-board/README.md` 를 본다.
 
-설계 의도와 수치는 `toktok-tower/DESIGN.md` 를 본다.
 루트의 Vite 빌드(`npm run build`)는 이 폴더를 건드리지 않는다.
+
+> 이전에 있던 `toktok-tower/` (3D 점프 클라이머)는 폐기했다.
+> 이력에는 남아 있으니 `git log -- toktok-tower` 로 되찾을 수 있다.
