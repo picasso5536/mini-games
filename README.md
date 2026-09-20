@@ -593,14 +593,15 @@ LAG=200 node test-lag.mjs    # 지연 보정 A/B (브라우저 2대, 한쪽만 �
 
 ---
 
-## 10. 별책 — 소리 도감 (`sound-board/`)
+## 10. 별책 — 밤의 소리 (`sound-board/`)
 
-KONG//PARTY 와는 별개인 **ASMR 사운드 보드**다. 누르면 소리가 난다.
+KONG//PARTY 와는 별개인 **ASMR 사운드 보드**다. 누르면 켜지고 천천히 이어진다.
 `sound-board/index.html` 파일 하나를 브라우저로 열면 바로 돌아간다 —
 녹음 파일 0 개, 외부 의존성 0 (글꼴만 Google Fonts).
 
-12 종 전부 WebAudio 로 그 자리에서 합성한다. 충격 임펄스로 고Q 공진기를 때리고
-Q 를 감쇠 시간에서 역산하는 방식이다. 자세한 것은 `sound-board/README.md` 를 본다.
+16 종 전부 WebAudio 로 합성한다. 충격 임펄스로 고Q 공진기를 때리고 Q 를 감쇠
+시간에서 역산하는 방식이다. 여러 개를 겹쳐 틀 수 있고 수면 타이머가 붙어 있다.
+자세한 것은 `sound-board/README.md` 를 본다.
 
 루트의 Vite 빌드(`npm run build`)는 이 폴더를 건드리지 않는다.
 
